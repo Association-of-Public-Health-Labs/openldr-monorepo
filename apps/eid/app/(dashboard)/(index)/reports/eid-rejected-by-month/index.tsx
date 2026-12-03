@@ -1,19 +1,21 @@
 "use client";
 
 import { ReportCard } from "@repo/design_system/app/organisms/report/report-card";
+import { useI18n } from "@repo/design_system/i18n/store";
 import { StackedChart } from "@repo/design_system/app/organisms/report/charts/stacked-chart";
 import { useRangeReport } from "@repo/design_system/hooks/report/use-report";
 import { chartDomId } from "@repo/design_system/lib/report/export/chart-id";
-import { CARD_ID, TITLE } from "./constants";
+import { CARD_ID, TITLE, TITLE_EN } from "./constants";
 import { fetchData, toChart, toExcel } from "./actions";
 import Docs from "./docs";
 
 export default function EidRejectedByMonth() {
+  const { locale, t } = useI18n();
   const r = useRangeReport(fetchData);
   const rows = r.data ?? [];
   return (
     <ReportCard
-      title={TITLE}
+      title={t(TITLE, TITLE_EN)}
       subtitle={r.subtitle}
       exportSubtitle={r.exportSubtitle}
       cardId={CARD_ID}
@@ -24,10 +26,10 @@ export default function EidRejectedByMonth() {
       onRetry={r.retry}
       onSubmit={r.onSubmit}
       onRestart={r.onRestart}
-      excel={() => toExcel(rows)}
+      excel={() => toExcel(rows, locale)}
       documentation={<Docs />}
     >
-      <StackedChart id={chartDomId(CARD_ID)} model={toChart(rows)} />
+      <StackedChart id={chartDomId(CARD_ID)} model={toChart(rows, locale)} />
     </ReportCard>
   );
 }

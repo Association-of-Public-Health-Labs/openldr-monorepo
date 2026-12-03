@@ -1,6 +1,8 @@
 import { MAX_PER_PAGE, formatDateTimePt, patientCells, text, type PatientColumn, type PatientsPage as KitPatientsPage } from "@repo/design_system/lib/report/patients";
 import type { Cell } from "@repo/design_system/lib/report/export/excel";
+import { tr, type Locale } from "@repo/design_system/i18n/locale";
 import { eidGet, type Params } from "./api";
+import { LAB_TYPE_LABELS } from "./series";
 
 export { MAX_PER_PAGE };
 
@@ -44,10 +46,31 @@ export type EidPatientRow = {
 /** "2026-03-04T10:22:00" → "04/03/2026"; null → "—". */
 export const formatDatePt = (v: unknown): string => formatDateTimePt(v as string | null | undefined) || "—";
 
-const LAB_TYPE_LABEL: Record<string, string> = { poc: "PoC", conventional: "Convencional" };
+/** "poc" → "PoC", "conventional" → "Convencional" ("Conventional" in English), anything else → "—". */
+export const formatLabType = (v: unknown, locale: Locale = "pt"): string => {
+  const key = String(v);
+  return key === "poc" || key === "conventional" ? tr(locale, LAB_TYPE_LABELS[key]) : "—";
+};
 
-/** "poc" → "PoC", "conventional" → "Convencional", anything else → "—". */
-export const formatLabType = (v: unknown): string => LAB_TYPE_LABEL[String(v)] ?? "—";
+const COLUMN_EN: Record<keyof EidPatientRow, string> = {
+  request_id: "Request no.",
+  name: "Name",
+  sex: "Sex",
+  age_in_days: "Age (days)",
+  requesting_province: "Province",
+  requesting_district: "District",
+  requesting_facility: "HF",
+  testing_facility: "Laboratory",
+  specimen_date: "Collection date",
+  registered_date: "Registration",
+  analysis_date: "Analysis",
+  authorised_date: "Validation",
+  lab_type: "Type",
+  result: "Result",
+  rejection_reason: "Rejection reason",
+  caregiver_phone: "Caregiver contact",
+  mother_ptv_id: "Mother's PMTCT ID",
+};
 
 /** Patient list columns (ruling C4). Names are shown in full (C5): the list is admin-only. */
 export const PATIENT_COLUMNS: PatientColumn[] = [
@@ -72,6 +95,17 @@ export const PATIENT_COLUMNS: PatientColumn[] = [
 
 export const PATIENT_HEADERS = PATIENT_COLUMNS.map((c) => c.label);
 
+const PATIENT_COLUMNS_EN: PatientColumn[] = PATIENT_COLUMNS.map((c) => ({
+  ...c,
+  label: COLUMN_EN[c.key as keyof EidPatientRow] ?? c.label,
+  ...(c.key === "lab_type" ? { format: (v: unknown) => formatLabType(v, "en") } : {}),
+}));
+
+/** PATIENT_COLUMNS in `locale` (same keys and formats; the lab type is shown in `locale`). One stable array per locale. */
+export const patientColumns = (locale: Locale = "pt"): PatientColumn[] => (locale === "en" ? PATIENT_COLUMNS_EN : PATIENT_COLUMNS);
+
+export const patientHeaders = (locale: Locale = "pt"): string[] => patientColumns(locale).map((c) => c.label);
+
 /** One page of /hiv/eid/patients/<endpoint>/; per_page is capped at the API's 500. Never log the rows (contacts). */
 export const fetchPage = (
   endpoint: string,
@@ -83,4 +117,4 @@ export const fetchPage = (
   eidGet<KitPatientsPage<EidPatientRow>>(`/patients/${endpoint}/`, { ...params, page, per_page: Math.min(perPage, MAX_PER_PAGE) }, token);
 
 /** The page's Excel row: all 17 columns, full name and contacts included (admin-only page). */
-export const toSheetRow = (row: EidPatientRow): Cell[] => patientCells(PATIENT_COLUMNS, row);
+export const toSheetRow = (row: EidPatientRow, locale: Locale = "pt"): Cell[] => patientCells(patientColumns(locale), row);

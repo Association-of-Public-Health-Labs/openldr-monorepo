@@ -17,7 +17,8 @@ import { SuggestionProvider } from "@repo/design_system/app/organisms/cards/sugg
 import { eidGetList } from "@/lib/eid/api"
 import { fetchPatients } from "@/lib/eid/patients"
 import { EidAdminProvider, useAdminStatus, useIsAdmin } from "@/lib/eid/admin"
-import { buildNavItems, PAGE_LABELS, type NavItem } from "@/lib/eid/nav"
+import { buildNavItems, pageLabel, type NavItem } from "@/lib/eid/nav"
+import { useI18n } from "@repo/design_system/i18n/store"
 
 const ICONS: Record<NavItem["icon"], React.ReactNode> = {
   grid: <IconlyGrid style="two-tone" size={18} />,
@@ -34,11 +35,12 @@ function Shell({ children }: { children: React.ReactNode }) {
   const { openUserProfile } = useClerk();
   const pathname = usePathname();
   const isAdmin = useIsAdmin();
+  const { locale, t } = useI18n();
   useUsageBeacon("eid", pathname, () => getToken(), isLoaded && !!isSignedIn);
 
   const nav: ShellNavItem[] = buildNavItems(pathname, isAdmin).map((item) => ({
-    label: item.label,
-    shortLabel: item.shortLabel,
+    label: t(item.label, item.labelEn),
+    shortLabel: item.shortLabel === undefined ? undefined : t(item.shortLabel, item.shortLabelEn),
     href: item.href,
     active: item.active,
     icon: ICONS[item.icon],
@@ -52,7 +54,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       onLanguageChange={onLanguageChange}
       access={parseAccess(user?.publicMetadata)}
       dashboard="eid"
-      pageTitle={PAGE_LABELS[pathname]}
+      pageTitle={pageLabel(pathname, locale)}
       nav={nav}
       user={{
         name: user?.fullName || "",

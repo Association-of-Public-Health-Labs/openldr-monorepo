@@ -25,4 +25,29 @@ export const DOCS = {
   ],
 } as const satisfies Record<"total" | "registered" | "tested" | "rejected", readonly string[]>;
 
+const MONTH_EN = "Each bar is a month of the registration date; the last day of the period counts in full.";
+
+export const DOCS_EN = {
+  total: [
+    "Counts all early infant diagnosis (EID) samples registered in the period, in conventional and PoC laboratories.",
+    "Shows the same number as Registered Samples, as in the old dashboard.",
+    MONTH_EN,
+  ],
+  registered: [
+    "Counts the early infant diagnosis (EID) samples registered in the period, by registration date.",
+    "Includes conventional and PoC laboratories.",
+    MONTH_EN,
+  ],
+  tested: [
+    "Counts the samples registered in the period that already have an analysis date.",
+    "The month is the registration month, not the analysis month: a sample registered at the end of one month and analysed in the next counts in the registration month.",
+    "The % of registered is total tested over total registered in the period, rounded to the nearest whole number.",
+  ],
+  rejected: [
+    "Counts the samples registered in the period with a rejection code or description filled in.",
+    "The month is that of the registration date; a rejected sample that has an analysis date also counts as tested.",
+    "The % of registered is total rejected over total registered in the period, rounded to the nearest whole number.",
+  ],
+} as const satisfies Record<keyof typeof DOCS, readonly string[]>;
+
 export type TileId = keyof typeof DOCS;

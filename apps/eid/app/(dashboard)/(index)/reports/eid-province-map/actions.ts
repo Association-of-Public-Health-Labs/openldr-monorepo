@@ -6,7 +6,8 @@ import { DISTRICT_CODES, PROVINCE_NAMES } from "@repo/design_system/lib/report/d
 import type { ExcelSheet } from "@repo/design_system/lib/report/export/excel";
 import { num } from "@repo/design_system/lib/report/format";
 import { normalizeName, provinceKey, type ProvinceKey } from "@repo/design_system/lib/report/geo";
-import { DRILL_ENDPOINT, ENDPOINT, LABELS, MIN_RATIO, NO_DATA_COLOR } from "./constants";
+import { tr, type Locale } from "@repo/design_system/i18n/locale";
+import { DRILL_ENDPOINT, ENDPOINT, labelsFor, MIN_RATIO, NO_DATA_COLOR } from "./constants";
 
 export type MapProvince = { highlighted: boolean; highlightedColor: string; ratio: number };
 type PlaceRow = IndicatorsByProvince | KeyIndicators;
@@ -154,29 +155,31 @@ export function toDistrictColors(province: string, rows: KeyIndicators[]) {
 }
 
 /** Facility rows with no name are kept, under "Sem unidade sanitária", so the total adds up. */
-export const facilityName = (row: KeyIndicators) => row.requesting_facility?.trim() || LABELS.NO_FACILITY;
+export const facilityName = (row: KeyIndicators, locale: Locale = "pt") => row.requesting_facility?.trim() || labelsFor(locale).NO_FACILITY;
 
 const COUNT_HEADER = ["Registadas", "Testadas", "Rejeitadas", "Pendentes", "Positivas", "Positividade (%)"];
+const COUNT_HEADER_EN = ["Registered", "Tested", "Rejected", "Pending", "Positive", "Positivity (%)"];
+const countHeader = (locale: Locale) => (locale === "en" ? COUNT_HEADER_EN : COUNT_HEADER);
 const counts = (r: Omit<KeyIndicators, "requesting_facility">) => [
   num(r.registered), num(r.tested), num(r.rejected), num(r.pending), num(r.positive), num(r.positivity),
 ];
 
 /** The facility table as a sheet, with the district total. */
-export function toFacilityExcel(rows: KeyIndicators[]): ExcelSheet {
+export function toFacilityExcel(rows: KeyIndicators[], locale: Locale = "pt"): ExcelSheet {
   return {
-    header: ["Unidade Sanitária", ...COUNT_HEADER],
-    rows: [...rows.map((r) => [facilityName(r), ...counts(r)]), [LABELS.FACILITY_TOTAL, ...counts(sumFacilities(rows))]],
+    header: [tr(locale, "Unidade Sanitária", "Health Facility"), ...countHeader(locale)],
+    rows: [...rows.map((r) => [facilityName(r, locale), ...counts(r)]), [labelsFor(locale).FACILITY_TOTAL, ...counts(sumFacilities(rows))]],
   };
 }
 
 /** The map level being viewed: provinces (with the Convencional and PoC split) or a province's districts. */
-export function toExcel(rows: MapData["rows"], national = rows.length > 0 && "province" in rows[0]): ExcelSheet {
+export function toExcel(rows: MapData["rows"], national = rows.length > 0 && "province" in rows[0], locale: Locale = "pt"): ExcelSheet {
   const kept = (rows as PlaceRow[]).filter((r) => placeOf(r)?.trim());
   if (national) {
     return {
-      header: ["Província", ...COUNT_HEADER, "Convencional", "PoC"],
+      header: [tr(locale, "Província", "Province"), ...countHeader(locale), tr(locale, "Convencional", "Conventional"), "PoC"],
       rows: (kept as IndicatorsByProvince[]).map((r) => [r.province as string, ...counts(r), num(r.conventional), num(r.poc)]),
     };
   }
-  return { header: ["Distrito", ...COUNT_HEADER], rows: (kept as KeyIndicators[]).map((r) => [r.requesting_facility as string, ...counts(r)]) };
+  return { header: [tr(locale, "Distrito", "District"), ...countHeader(locale)], rows: (kept as KeyIndicators[]).map((r) => [r.requesting_facility as string, ...counts(r)]) };
 }
