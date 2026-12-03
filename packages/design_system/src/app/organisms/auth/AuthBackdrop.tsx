@@ -1,3 +1,6 @@
+"use client";
+
+import { useT } from "../../../i18n/store";
 import type { ReactNode } from "react";
 
 export const ADPP_URL = "https://www.adpp-mozambique.org/";
@@ -13,11 +16,12 @@ export interface AuthBackdropProps {
 
 /** Full-screen photo with the ADPP credit and a right-hand slot for the auth card. */
 export function AuthBackdrop({ backgroundSrc, tint, children }: AuthBackdropProps) {
+  const t = useT();
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-[#0b0f0e]">
       <img
         src={backgroundSrc}
-        alt="Crianças sorridentes numa escola em Moçambique"
+        alt={t("Crianças sorridentes numa escola em Moçambique", "Smiling children at a school in Mozambique")}
         className="absolute inset-0 h-full w-full object-cover"
         fetchPriority="high"
       />
@@ -32,7 +36,7 @@ export function AuthBackdrop({ backgroundSrc, tint, children }: AuthBackdropProp
       </div>
 
       <p className="absolute bottom-3 left-4 z-20 rounded-md bg-black/40 px-2.5 py-1 text-[11px] text-white/90 backdrop-blur-sm">
-        Fotografia: ©{" "}
+        {t("Fotografia", "Photo")}: ©{" "}
         <a
           href={ADPP_URL}
           target="_blank"

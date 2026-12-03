@@ -1,7 +1,10 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { ArrowUpRight, TrendingDown, TrendingUp } from "lucide-react";
 import { cn } from "../../../lib/utils";
 import { CARD_FRAME } from "./MainCard";
+import { useT } from "../../../i18n/store";
 
 export type KpiTrend = {
   /** "+4.0%", "−0.4 p.p.", "−1 dia". */
@@ -51,6 +54,7 @@ export function KpiTrendLine({ trend }: { trend: KpiTrend }) {
  * a small chart at the bottom right.
  */
 export function KpiCard({ title, icon, color, value, trend, subtitle, onExpand, expandLabel, children, id, className }: KpiCardProps) {
+  const t = useT();
   return (
     <section id={id} data-slot="kpi-card" className={cn(CARD_FRAME, "gap-5 p-5", className)}>
       <div className="flex min-w-0 items-center gap-3">
@@ -70,7 +74,7 @@ export function KpiCard({ title, icon, color, value, trend, subtitle, onExpand, 
         <button
           type="button"
           onClick={onExpand}
-          aria-label={expandLabel ?? `Expandir ${title}`}
+          aria-label={expandLabel ?? `${t("Expandir", "Expand")} ${title}`}
           className="-mr-1.5 flex size-8 shrink-0 items-center justify-center rounded-full text-[#637381] transition-colors hover:bg-[rgba(145,158,171,0.08)] hover:text-[#1C252E] focus-visible:bg-[rgba(145,158,171,0.16)] focus-visible:outline-none dark:text-[#919EAB] dark:hover:text-white"
         >
           <ArrowUpRight aria-hidden className="size-[18px]" />

@@ -11,6 +11,7 @@ import { exportSheet, type ExcelSheet } from "../../../lib/report/export/excel";
 import { exportCardImage } from "../../../lib/report/export/image";
 import { CardMessage } from "./card-message";
 import { useReportServices } from "../../../hooks/report/report-context";
+import { useT } from "../../../i18n/store";
 
 type PopupOption = { value?: string; label: string };
 
@@ -41,45 +42,48 @@ export type ReportCardProps = {
 
 export function ReportCard(props: ReportCardProps) {
   const { user } = useReportServices();
+  const t = useT();
   const [exportError, setExportError] = useState<string | null>(null);
   const { title, subtitle, exportSubtitle, cardId, imageTargetId, excel, onRestart, onSelectLabs, extraOptions } = props;
 
   const options = useMemo<MainCardHeaderOptions[]>(
     () => [
       {
-        label: "Exportar para Excel",
+        label: t("Exportar para Excel", "Export to Excel"),
         icon: <PiMicrosoftExcelLogoFill size={20} />,
         type: "primary",
         action: () => {
           try {
             setExportError(null);
-            exportSheet(title, exportSubtitle ?? subtitle, excel()).catch(() => setExportError("Não foi possível exportar para Excel."));
+            exportSheet(title, exportSubtitle ?? subtitle, excel()).catch(() =>
+              setExportError(t("Não foi possível exportar para Excel.", "Could not export to Excel.")),
+            );
           } catch {
-            setExportError("Não foi possível exportar para Excel.");
+            setExportError(t("Não foi possível exportar para Excel.", "Could not export to Excel."));
           }
         },
       },
       {
-        label: "Exportar imagem",
+        label: t("Exportar imagem", "Export image"),
         icon: <IoImageOutline size={20} />,
         type: "primary",
         action: () => {
           setExportError(null);
           exportCardImage(cardId, title, { targetId: imageTargetId }).catch((error) => {
             console.error("Image export failed:", error);
-            setExportError("Não foi possível exportar a imagem.");
+            setExportError(t("Não foi possível exportar a imagem.", "Could not export the image."));
           });
         },
       },
       ...(onSelectLabs
-        ? [{ label: "Seleccionar laboratórios", icon: <MdOutlineScience size={20} />, type: "primary" as const, action: onSelectLabs }]
+        ? [{ label: t("Seleccionar laboratórios", "Select laboratories"), icon: <MdOutlineScience size={20} />, type: "primary" as const, action: onSelectLabs }]
         : []),
       ...(onRestart
-        ? [{ label: "Reiniciar o relatório", icon: <VscDebugRestart size={20} />, type: "primary" as const, action: onRestart }]
+        ? [{ label: t("Reiniciar o relatório", "Reset report"), icon: <VscDebugRestart size={20} />, type: "primary" as const, action: onRestart }]
         : []),
       ...(extraOptions ?? []),
     ],
-    [title, subtitle, exportSubtitle, cardId, imageTargetId, excel, onRestart, onSelectLabs, extraOptions],
+    [title, subtitle, exportSubtitle, cardId, imageTargetId, excel, onRestart, onSelectLabs, extraOptions, t],
   );
 
   return (
@@ -103,7 +107,7 @@ export function ReportCard(props: ReportCardProps) {
         {props.error ? (
           <CardMessage tone="error" message={props.error} onRetry={props.onRetry} />
         ) : props.empty && !props.loading ? (
-          <CardMessage tone="empty" message="Sem dados para o período e filtros seleccionados." />
+          <CardMessage tone="empty" message={t("Sem dados para o período e filtros seleccionados.", "No data for the selected period and filters.")} />
         ) : props.empty ? (
           // Loading with nothing to show yet: MainCard draws the skeleton on the first load and the
           // progress bar on later loads (filters, tabs, drill-down); never a full-card skeleton here.

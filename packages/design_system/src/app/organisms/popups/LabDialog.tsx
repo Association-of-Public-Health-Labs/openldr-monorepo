@@ -33,6 +33,7 @@ import { useId, useState, useEffect } from "react"
 import { DateRange } from "react-day-picker"
 import { getLocalTimeZone, toCalendarDate } from "@internationalized/date"
 import { CommandSeparator } from "cmdk"
+import { useI18n } from "../../../i18n/store"
 
 const labs = [
   {
@@ -854,6 +855,7 @@ export type LabDialogProps = {
 }
 
 export function LabDialog({onCancel, onApply, open, setOpen}: LabDialogProps) {
+  const { t, intl } = useI18n()
   const id = useId()
   // The calendar renders inside the dialog: outside it, the modal dialog blocks its clicks.
   const [calendarAnchor, setCalendarAnchor] = useState<HTMLElement | null>(null)
@@ -975,17 +977,20 @@ export function LabDialog({onCancel, onApply, open, setOpen}: LabDialogProps) {
       {/* <DialogTrigger>Open</DialogTrigger> */}
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Pesquisar por Laboratório</DialogTitle>
+          <DialogTitle>{t("Pesquisar por Laboratório", "Search by Laboratory")}</DialogTitle>
           <DialogDescription>
-            Pesquise por Provincia e Distrito para selecionar o Laboratório desejado.
+            {t(
+              "Pesquise por Provincia e Distrito para selecionar o Laboratório desejado.",
+              "Search by Province and District to select the desired Laboratory.",
+            )}
           </DialogDescription>
         </DialogHeader>
 
         <div className="*:not-first:mt-2">
-          <Label className={DIALOG_LABEL}>Provincia onde localiza-se o Laboratório</Label>
+          <Label className={DIALOG_LABEL}>{t("Provincia onde localiza-se o Laboratório", "Province where the Laboratory is located")}</Label>
           <MultipleSelector
             commandProps={{
-              label: "Selecionar Provincia",
+              label: t("Selecionar Provincia", "Select Province"),
               shouldFilter: true
             }}
             value={selectedProvinces}
@@ -998,51 +1003,51 @@ export function LabDialog({onCancel, onApply, open, setOpen}: LabDialogProps) {
               value: provinceName,
               label: provinceName
             }))}
-            placeholder="Selecionar Provincia"
+            placeholder={t("Selecionar Provincia", "Select Province")}
             hidePlaceholderWhenSelected
-            emptyIndicator={<p className="text-center text-sm">Nenhuma Província encontrada</p>}
+            emptyIndicator={<p className="text-center text-sm">{t("Nenhuma Província encontrada", "No Province found")}</p>}
           />
         </div>
         <div className="*:not-first:mt-2">
-          <Label className={DIALOG_LABEL}>Distrito onde localiza-se o Laboratório</Label>
+          <Label className={DIALOG_LABEL}>{t("Distrito onde localiza-se o Laboratório", "District where the Laboratory is located")}</Label>
           <MultipleSelector
             commandProps={{
-              label: "Selecionar Distrito",
+              label: t("Selecionar Distrito", "Select District"),
               shouldFilter: true
             }}
             value={selectedDistricts}
             onChange={handleDistrictChange}
             options={filteredDistricts}
-            placeholder="Selecionar Distrito"
+            placeholder={t("Selecionar Distrito", "Select District")}
             hidePlaceholderWhenSelected
-            emptyIndicator={<p className="text-center text-sm">Nenhuma Distrito encontrado</p>}
+            emptyIndicator={<p className="text-center text-sm">{t("Nenhuma Distrito encontrado", "No District found")}</p>}
           />
         </div>
         <div className="*:not-first:mt-2 hidden">
-          <Label className={DIALOG_LABEL}>Laboratório</Label>
+          <Label className={DIALOG_LABEL}>{t("Laboratório", "Laboratory")}</Label>
           <MultipleSelector
             commandProps={{
-              label: "Selecionar Laboratório",
+              label: t("Selecionar Laboratório", "Select Laboratory"),
               shouldFilter: true
             }}
             value={selectedLabs}
             onChange={setSelectedLabs}
             options={filteredLabs.filter(lab => lab.value != null && lab.label != null)}
-            placeholder="Selecionar Laboratório"
+            placeholder={t("Selecionar Laboratório", "Select Laboratory")}
             hidePlaceholderWhenSelected
-            emptyIndicator={<p className="text-center text-sm">Nenhum Laboratório encontrado</p>}
+            emptyIndicator={<p className="text-center text-sm">{t("Nenhum Laboratório encontrado", "No Laboratory found")}</p>}
             hideClearAllButton={false}
             maxSelected={1}
           />
         </div>
 
-        <I18nProvider locale="pt-PT">
+        <I18nProvider locale={intl}>
           <DateRangePicker 
             className="*:not-first:mt-2"
             value={dateRange}
             onChange={setDateRange}
           >
-            <Label  className={DIALOG_LABEL}>Intervalo de datas</Label>
+            <Label  className={DIALOG_LABEL}>{t("Intervalo de datas", "Date range")}</Label>
             <div ref={setCalendarAnchor} className="flex">
               <Group className={cn(dateInputStyle, "pe-9")}>
                 <DateInput slot="start" unstyled />
@@ -1054,7 +1059,7 @@ export function LabDialog({onCancel, onApply, open, setOpen}: LabDialogProps) {
               <ButtonARIA
                 slot="trigger"
                 className="z-10 -ms-9 -me-px flex w-9 items-center justify-center rounded-e-md text-muted-foreground/80 transition-[color,box-shadow] outline-none hover:text-foreground data-focus-visible:border-ring data-focus-visible:ring-[3px] data-focus-visible:ring-ring/50"
-                aria-label="Abrir calendário"
+                aria-label={t("Abrir calendário", "Open calendar")}
               >
                 <CalendarIcon size={16} />
               </ButtonARIA>
@@ -1074,7 +1079,7 @@ export function LabDialog({onCancel, onApply, open, setOpen}: LabDialogProps) {
         </I18nProvider>
 
         <DialogFooter>
-          <Button className={DIALOG_BUTTON_OUTLINE} variant="outline" onClick={onCancel}>Cancelar</Button>
+          <Button className={DIALOG_BUTTON_OUTLINE} variant="outline" onClick={onCancel}>{t("Cancelar", "Cancel")}</Button>
           <Button 
             className={DIALOG_BUTTON_PRIMARY}
             disabled={
@@ -1119,7 +1124,7 @@ export function LabDialog({onCancel, onApply, open, setOpen}: LabDialogProps) {
               setOpen(false)
             }}
           >
-            Aplicar
+            {t("Aplicar", "Apply")}
           </Button>
         </DialogFooter>
       </DialogContent>

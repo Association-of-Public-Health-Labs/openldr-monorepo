@@ -9,6 +9,7 @@ import { isSundayToSaturday, weekRangeParam, type Week, type WeekRange } from ".
 import type { Params } from "../params";
 import type { ReportServices } from "../../../hooks/report/report-context";
 import { addCounts, EMPTY, type TatCounts } from "../tat";
+import type { Locale } from "../../../i18n/locale";
 
 /** The app's list fetcher (`ReportServices.getList`): it adds the app's API base to the path. */
 export type GetList = ReportServices["getList"];
@@ -69,6 +70,9 @@ export type TransportData = {
 
 export const NATIONAL = "Moçambique";
 
+/** The country's name for display; NATIONAL stays the area's (Portuguese) name. */
+export const nationalLabel = (locale: Locale = "pt"): string => (locale === "en" ? "Mozambique" : NATIONAL);
+
 /** A row of either endpoint (place fields as the level asks). */
 export type TransportRow = {
   province?: string | null;
@@ -107,6 +111,23 @@ export const UNKNOWN_NAME: Record<ChildLevel, string> = {
   district: "Sem distrito",
   facility: "Sem unidade sanitária",
 };
+
+export const UNKNOWN_NAME_EN: Record<ChildLevel, string> = {
+  province: "No province",
+  district: "No district",
+  facility: "No health facility",
+};
+
+/** A unit's name for display: the unknown group and the country in the locale, places as recorded. */
+export function unitLabel(unit: { name: string; unknown?: true }, locale: Locale = "pt"): string {
+  if (locale !== "en") return unit.name;
+  if (unit.name === NATIONAL) return nationalLabel(locale);
+  if (unit.unknown) {
+    const level = (Object.keys(UNKNOWN_NAME) as ChildLevel[]).find((l) => UNKNOWN_NAME[l] === unit.name);
+    if (level) return UNKNOWN_NAME_EN[level];
+  }
+  return unit.name;
+}
 
 /** One unit per place; rows without a place name (the table has a few) are grouped as unknown, last. */
 export function toUnits(rows: TransportRow[], level: ChildLevel): TatUnit[] {

@@ -1,3 +1,4 @@
+import type { Locale } from "../../i18n/locale";
 import type { Params } from "./params";
 import { formatRangePt, intervalParam, type DateRange } from "./dates";
 
@@ -26,6 +27,15 @@ export const LEVEL_LABEL: Record<FacilityLevel, string> = {
   district: "Distrito",
   health_facility: "Unidade Sanitária",
 };
+
+export const LEVEL_LABEL_EN: Record<FacilityLevel, string> = {
+  province: "Province",
+  district: "District",
+  health_facility: "Health Facility",
+};
+
+export const levelLabel = (level: FacilityLevel, locale: Locale = "pt"): string =>
+  (locale === "en" ? LEVEL_LABEL_EN : LEVEL_LABEL)[level];
 
 const CHILD: Record<FacilityLevel, FacilityLevel> = {
   province: "district",
@@ -81,10 +91,15 @@ export function fromFilter(selection: PopupOption[], type: "province" | "distric
   };
 }
 
-export function drillSubtitle(range: DateRange, state: DrillState, period: (range: DateRange) => string = formatRangePt): string {
+export function drillSubtitle(
+  range: DateRange,
+  state: DrillState,
+  period: (range: DateRange) => string = formatRangePt,
+  locale: Locale = "pt",
+): string {
   const parts = [period(range)];
   if (state.trail.length > 0) parts.push(state.trail.join(" → "));
-  else if (state.names.length > 0) parts.push(`${LEVEL_LABEL[state.filterType]}: ${state.names.join(", ")}`);
+  else if (state.names.length > 0) parts.push(`${levelLabel(state.filterType, locale)}: ${state.names.join(", ")}`);
   return parts.join(" | ");
 }
 

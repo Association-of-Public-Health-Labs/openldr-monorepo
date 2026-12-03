@@ -13,6 +13,8 @@ export type DonutProps = {
   height?: number;
   /** Centre caption over the total ("Total"). */
   totalLabel?: string;
+  /** Accessible name of the legend ("Legenda"). */
+  legendLabel?: string;
 };
 
 // Slices under this share get no label on the ring (too thin to hold one); the legend lists them all.
@@ -36,7 +38,7 @@ export function donutPercent(value: number, total: number): string {
  * hovering), percentages on the slices big enough for them, and a legend with every category's count
  * and percentage, so the very small slices stay readable.
  */
-export function Donut({ id, labels, series, colors, height = 300, totalLabel = "Total" }: DonutProps) {
+export function Donut({ id, labels, series, colors, height = 300, totalLabel = "Total", legendLabel = "Legenda" }: DonutProps) {
   const total = series.reduce((sum, v) => sum + (v || 0), 0);
   // The ring is as wide as the card allows: on a narrow card a tall chart would only add empty bands
   // above and below it, so the height never exceeds the width.
@@ -92,7 +94,7 @@ export function Donut({ id, labels, series, colors, height = 300, totalLabel = "
       {/* @ts-ignore react-apexcharts option types */}
       <Chart options={withMinimalsChart(options, "pie")} series={series} type="donut" height={chartHeight} width="100%" />
       <ul
-        aria-label="Legenda"
+        aria-label={legendLabel}
         style={{
           display: "grid",
           gridTemplateColumns: `repeat(auto-fill, minmax(${LEGEND_MIN_COLUMN}px, 1fr))`,

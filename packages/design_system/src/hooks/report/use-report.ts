@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createRequestGate, type RequestGate } from "../../lib/report/request-gate";
 import { formatPeriodPt, formatRangePt, lastYear, type DateRange } from "../../lib/report/dates";
 import { useReportServices } from "./report-context";
+import { getLocale, useLocale } from "../../i18n/store";
 
 export type ReportState<T> = { data: T | null; loading: boolean; error: string | null; retry: () => void };
 
@@ -38,7 +39,11 @@ export function useReport<T>(load: (token: string | null) => Promise<T>, deps: u
         runLatest(gate.current, id, data, (d) => setState({ data: d, loading: false, error: null }));
       } catch (error) {
         runLatest(gate.current, id, error, (e) =>
-          setState({ data: null, loading: false, error: e instanceof Error ? e.message : "Ocorreu um erro." }),
+          setState({
+            data: null,
+            loading: false,
+            error: e instanceof Error ? e.message : getLocale() === "en" ? "An error occurred." : "Ocorreu um erro.",
+          }),
         );
       }
     })();
@@ -55,13 +60,14 @@ export function useRangeReport<T>(
   initial: () => DateRange = lastYear,
   deps: unknown[] = [],
 ) {
+  const locale = useLocale();
   const [range, setRange] = useState<DateRange>(initial);
   const report = useReport((token) => load(range, token), reportDeps(range, deps));
   return {
     ...report,
     range,
-    subtitle: formatPeriodPt(range),
-    exportSubtitle: formatRangePt(range),
+    subtitle: formatPeriodPt(range, undefined, locale),
+    exportSubtitle: formatRangePt(range, locale),
     onSubmit: (dates: [string, string]) => setRange({ start: dates[0], end: dates[1] }),
     onRestart: () => setRange(initial()),
   };
@@ -74,6 +80,7 @@ export function useLabReport<T>(
   initial: () => DateRange = lastYear,
   deps: unknown[] = [],
 ) {
+  const locale = useLocale();
   const [range, setRange] = useState<DateRange>(initial);
   const [labs, setLabs] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
@@ -82,8 +89,8 @@ export function useLabReport<T>(
     ...report,
     range,
     labs,
-    subtitle: labs.length ? `${formatPeriodPt(range)} | ${labs.join(", ")}` : formatPeriodPt(range),
-    exportSubtitle: labs.length ? `${formatRangePt(range)} | ${labs.join(", ")}` : formatRangePt(range),
+    subtitle: labs.length ? `${formatPeriodPt(range, undefined, locale)} | ${labs.join(", ")}` : formatPeriodPt(range, undefined, locale),
+    exportSubtitle: labs.length ? `${formatRangePt(range, locale)} | ${labs.join(", ")}` : formatRangePt(range, locale),
     onSubmit: (dates: [string, string]) => setRange({ start: dates[0], end: dates[1] }),
     onRestart: () => {
       setRange(initial());

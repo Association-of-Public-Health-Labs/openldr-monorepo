@@ -8,8 +8,9 @@ import { MapHint } from "../../../molecules/maps/MapHint";
 import { OVERLINE } from "../../../molecules/metrics/SummaryStrip";
 import { formatNumber } from "../../../../lib/format-number";
 import { ReportCard } from "../report-card";
-import { NATIONAL, type TatUnit, type TransportData } from "../../../../lib/report/transport/data";
-import { classify, classMeta, TAT_CLASSES, TAT_NO_DATA, totalOf, withinTarget } from "../../../../lib/report/tat";
+import { nationalLabel, type TatUnit, type TransportData } from "../../../../lib/report/transport/data";
+import { classify, classMeta, tatLabel, TAT_CLASSES, TAT_NO_DATA, totalOf, withinTarget } from "../../../../lib/report/tat";
+import { useLocale, useT } from "../../../../i18n/store";
 import { districtColors, formatShare, provinceColors, toExcel } from "./actions";
 import { PROVINCE_LABELS } from "../../../../lib/report/districts";
 import type { TransportIds, TransportLabels } from "./labels";
@@ -18,14 +19,16 @@ const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().to
 
 // Laid out as the Minimals chart tooltip: grey title bar, then label: value rows.
 function Tooltip({ name, unit }: { name: string; unit: TatUnit | undefined }) {
+  const t = useT();
+  const locale = useLocale();
   const meta = classMeta(unit ? classify(unit.counts) : -1);
   const rows: [string, string][] = unit
     ? [
-        ["Classe TAT", meta.label],
-        ["<15 dias", formatShare(withinTarget(unit.counts))],
-        ["Amostras", formatNumber(totalOf(unit.counts))],
+        [t("Classe TAT", "TAT class"), tatLabel(meta, locale)],
+        [t("<15 dias", "<15 days"), formatShare(withinTarget(unit.counts))],
+        [t("Amostras", "Samples"), formatNumber(totalOf(unit.counts))],
       ]
-    : [["Classe TAT", TAT_NO_DATA.label]];
+    : [[t("Classe TAT", "TAT class"), tatLabel(TAT_NO_DATA, locale)]];
   return (
     <div className="pb-1 text-xs leading-[18px]">
       <div className="minimals-popover-title">{name}</div>
@@ -41,13 +44,15 @@ function Tooltip({ name, unit }: { name: string; unit: TatUnit | undefined }) {
 }
 
 function Legend() {
+  const t = useT();
+  const locale = useLocale();
   return (
     <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-[#637381] dark:text-[#919EAB]">
-      <span className={OVERLINE}>Intervalo TAT</span>
+      <span className={OVERLINE}>{t("Intervalo TAT", "TAT interval")}</span>
       {[...TAT_CLASSES, TAT_NO_DATA].map((c) => (
         <span key={c.label} className="flex items-center gap-1.5">
           <span aria-hidden className="size-2.5 rounded-[3px]" style={{ background: c.color }} />
-          {c.label}
+          {tatLabel(c, locale)}
         </span>
       ))}
     </div>
@@ -71,6 +76,7 @@ export type TransportMapProps = {
 
 /** TAT class of every province, or of every district of the open province. */
 export function TransportMap({ labels: LABELS, ids, docs, view, loading, error, onRetry, province, district, period, onProvince, onDistrict }: TransportMapProps) {
+  const locale = useLocale();
   const units = useMemo(() => view?.mapUnits ?? [], [view]);
   const ProvinceMap = province ? PROVINCE_MAPS[province] : undefined;
   const provinceLabel = province ? PROVINCE_LABELS[province] ?? province : "";
@@ -91,7 +97,7 @@ export function TransportMap({ labels: LABELS, ids, docs, view, loading, error, 
       error={error}
       empty={false}
       onRetry={onRetry}
-      excel={() => (view ? toExcel(view.area, view.mapUnits, province ? "district" : "province") : { header: [], rows: [] })}
+      excel={() => (view ? toExcel(view.area, view.mapUnits, province ? "district" : "province", locale) : { header: [], rows: [] })}
       documentation={docs}
       footer={<Legend />}
     >
@@ -101,7 +107,7 @@ export function TransportMap({ labels: LABELS, ids, docs, view, loading, error, 
           {province ? (
             <DrillBreadcrumb
               items={[
-                { label: NATIONAL, onSelect: () => onProvince(null) },
+                { label: nationalLabel(locale), onSelect: () => onProvince(null) },
                 { label: provinceLabel, onSelect: district ? () => onDistrict(null) : undefined },
                 ...(district ? [{ label: district }] : []),
               ]}

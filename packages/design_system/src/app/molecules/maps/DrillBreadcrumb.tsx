@@ -2,6 +2,7 @@
 
 import { Fragment } from "react";
 import { ChevronLeft } from "lucide-react";
+import { useT } from "../../../i18n/store";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -23,6 +24,7 @@ export type DrillBreadcrumbItem = {
  * a round back button to the previous level, muted links, dot separators and the current level in bold.
  */
 export function DrillBreadcrumb({ items, className }: { items: DrillBreadcrumbItem[]; className?: string }) {
+  const t = useT();
   const previous = items.length > 1 ? items[items.length - 2] : undefined;
 
   return (
@@ -31,8 +33,8 @@ export function DrillBreadcrumb({ items, className }: { items: DrillBreadcrumbIt
         <button
           type="button"
           onClick={previous.onSelect}
-          aria-label={`Voltar a ${previous.label}`}
-          title={`Voltar a ${previous.label}`}
+          aria-label={`${t("Voltar a", "Back to")} ${previous.label}`}
+          title={`${t("Voltar a", "Back to")} ${previous.label}`}
           className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[rgba(145,158,171,0.08)] text-[#1C252E] transition-colors hover:bg-[rgba(145,158,171,0.16)] focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none dark:text-white"
         >
           <ChevronLeft className="size-4" />

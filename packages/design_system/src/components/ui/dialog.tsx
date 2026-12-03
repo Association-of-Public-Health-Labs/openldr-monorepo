@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useT } from "../../i18n/store"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { XIcon } from "lucide-react"
 
@@ -54,6 +55,7 @@ function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
+  const t = useT()
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
@@ -72,7 +74,7 @@ function DialogContent({
             className="absolute top-4 right-4 flex size-9 items-center justify-center rounded-full text-[#637381] transition-colors outline-none hover:bg-[rgba(145,158,171,0.08)] focus-visible:bg-[rgba(145,158,171,0.16)] disabled:pointer-events-none dark:text-[#919EAB] [&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0"
           >
             <XIcon />
-            <span className="sr-only">Fechar</span>
+            <span className="sr-only">{t("Fechar", "Close")}</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Content>

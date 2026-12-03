@@ -3,6 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Search } from "lucide-react";
 import { cn } from "../../../lib/utils";
+import { useT } from "../../../i18n/store";
 
 export type SortDirection = "asc" | "desc";
 
@@ -74,12 +75,14 @@ export function SortableTable<Row>({
   defaultSort,
   search,
   loading = false,
-  emptyMessage = "Sem dados.",
+  emptyMessage: emptyMessageProp,
   error,
   maxHeight = 360,
   id,
   className,
 }: SortableTableProps<Row>) {
+  const t = useT();
+  const emptyMessage = emptyMessageProp ?? t("Sem dados.", "No data.");
   const [sort, setSort] = useState(defaultSort);
   const [query, setQuery] = useState("");
 
@@ -180,7 +183,7 @@ export function SortableTable<Row>({
               {!waiting && visible.length === 0 && (
                 <tr>
                   <td colSpan={columns.length} className="px-3 py-10 text-center text-[#637381] dark:text-[#919EAB]">
-                    {query ? "Nenhum resultado para a pesquisa." : emptyMessage}
+                    {query ? t("Nenhum resultado para a pesquisa.", "No results for the search.") : emptyMessage}
                   </td>
                 </tr>
               )}

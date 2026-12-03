@@ -1,3 +1,6 @@
+"use client";
+
+import { useT } from "../../../i18n/store";
 import { cn } from "../../../lib/utils";
 
 export type TargetProgressProps = {
@@ -17,6 +20,7 @@ export type TargetProgressProps = {
  * the dashboard colour, a dark tick where the target sits.
  */
 export function TargetProgress({ value, target, size = "sm", color = "var(--primary)", className }: TargetProgressProps) {
+  const t = useT();
   const pct = Math.max(0, Math.min(1, value ?? 0)) * 100;
   const tick = Math.max(0, Math.min(1, target)) * 100;
   return (
@@ -25,7 +29,7 @@ export function TargetProgress({ value, target, size = "sm", color = "var(--prim
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={value === null ? undefined : Math.round(pct)}
-      aria-label={`${value === null ? "Sem dados" : `${Math.round(pct)}%`} (alvo ${Math.round(tick)}%)`}
+      aria-label={`${value === null ? t("Sem dados", "No data") : `${Math.round(pct)}%`} (${t("alvo", "target")} ${Math.round(tick)}%)`}
       className={cn("relative w-full", size === "md" && "pt-4", className)}
     >
       <div className={cn("overflow-hidden rounded-full bg-[rgba(145,158,171,0.16)]", size === "md" ? "h-2" : "h-1.5")}>
