@@ -1,5 +1,6 @@
 import { DISTRICT_CODES, PROVINCE_NAMES } from "@repo/design_system/lib/report/districts";
 import type { ExcelSheet } from "@repo/design_system/lib/report/export/excel";
+import { tr, type Locale } from "@repo/design_system/i18n/locale";
 import { provinceKey, type ProvinceKey } from "@repo/design_system/lib/report/geo";
 import { monitoringGet } from "@/lib/monitoring/api";
 import { CONNECTIVITY_COLOR } from "@/lib/monitoring/colors";
@@ -47,9 +48,13 @@ export function toDistrictColors(province: string, rows: Row[]) {
   return { districtRatios, customColors };
 }
 
-export function toExcel(rows: Row[], level: "province" | "district"): ExcelSheet {
+export function toExcel(rows: Row[], level: "province" | "district", locale: Locale = "pt"): ExcelSheet {
   return {
-    header: [level === "province" ? "Província" : "Distrito", "Sites", "Conectividade (%)"],
+    header: [
+      level === "province" ? tr(locale, "Província", "Province") : tr(locale, "Distrito", "District"),
+      "Sites",
+      tr(locale, "Conectividade (%)", "Connectivity (%)"),
+    ],
     rows: rows.map((r) => [r.name, r.hostCount, r.uptimePct]),
   };
 }

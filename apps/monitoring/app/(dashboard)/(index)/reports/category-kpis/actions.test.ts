@@ -35,6 +35,16 @@ describe("category-kpis actions", () => {
     expect(tiles[2]).toMatchObject({ value: "15%", color: "#F8A200", data: [80, 81] });
   });
 
+  it("builds the tiles in English", () => {
+    const tiles = toTiles(summary, trend, "en");
+    expect(tiles[0]).toMatchObject({
+      title: "All sites",
+      subtitle: "Time offline in the last 12 months · 383/422 offline now",
+      labels: ["Dec 2025", "Jan 2026"],
+    });
+    expect(monthLabel("2026-04", "en")).toBe("Apr 2026");
+  });
+
   it("toTiles works without trend", () => {
     for (const tile of toTiles(summary, null)) expect(tile).toMatchObject({ labels: [], data: [] });
   });

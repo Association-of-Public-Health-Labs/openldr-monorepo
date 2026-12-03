@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildNavItems, PAGE_LABELS, UNRELEASED_PAGES } from "./nav";
+import { buildNavItems, PAGE_LABELS, pageLabel, UNRELEASED_PAGES } from "./nav";
 
 describe("monitoring nav", () => {
   it("hides Histórico in production", () => {
@@ -14,5 +14,10 @@ describe("monitoring nav", () => {
   });
   it("labels each page", () => {
     expect(PAGE_LABELS).toEqual({ "/": "Sumário", "/estado": "Estado", "/historico": "Histórico" });
+  });
+  it("labels the pages in English", () => {
+    expect(buildNavItems("/", false, "en").map((i) => i.label)).toEqual(["Summary", "Status", "History"]);
+    expect(pageLabel("/estado", "en")).toBe("Status");
+    expect(pageLabel("/estado")).toBe("Estado");
   });
 });

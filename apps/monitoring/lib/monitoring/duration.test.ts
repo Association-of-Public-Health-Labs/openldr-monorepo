@@ -24,3 +24,11 @@ describe("humanizeDuration", () => {
     expect(humanizeDuration(3_570_000)).toBe("60 minutos");
   });
 });
+describe("humanizeDuration in English", () => {
+  it("uses English units, singular and plural", () => {
+    expect(humanizeDuration(60_000, "en")).toBe("1 minute");
+    expect(humanizeDuration(30 * 60_000, "en")).toBe("30 minutes");
+    expect(humanizeDuration(4 * 3600_000, "en")).toBe("4 hours");
+    expect(humanizeDuration(24 * 3_600_000, "en")).toBe("1 day");
+  });
+});

@@ -3,6 +3,7 @@ import { useMemo } from "react"
 import { History } from "lucide-react"
 import { useUser, useAuth, useClerk } from "@clerk/nextjs"
 import { useSyncUserLocale } from "@repo/design_system/i18n/user-locale"
+import { useLocale } from "@repo/design_system/i18n/store"
 import { usePathname } from "next/navigation"
 import { DashboardShell, type ShellNavItem } from "@repo/design_system/layout/DashboardShell"
 import { SplashScreen } from "@repo/design_system/layout/SplashScreen"
@@ -14,7 +15,7 @@ import { ReportProvider, type ReportServices } from "@repo/design_system/hooks/r
 import { SuggestionProvider } from "@repo/design_system/app/organisms/cards/suggestion-context"
 import type { Params } from "@repo/design_system/lib/report/params"
 import { monitoringGet } from "@/lib/monitoring/api"
-import { buildNavItems, PAGE_LABELS, type NavItem } from "@/lib/monitoring/nav"
+import { buildNavItems, pageLabel, type NavItem } from "@/lib/monitoring/nav"
 
 const ICONS: Record<NavItem["icon"], React.ReactNode> = {
   grid: <IconlyGrid style="two-tone" size={18} />,
@@ -38,9 +39,10 @@ function Shell({ children }: { children: React.ReactNode }) {
   const { signOut, getToken, isSignedIn } = useAuth();
   const { openUserProfile } = useClerk();
   const pathname = usePathname();
+  const locale = useLocale();
   useUsageBeacon("monitoring", pathname, () => getToken(), isLoaded && !!isSignedIn);
 
-  const nav: ShellNavItem[] = buildNavItems(pathname).map((item) => ({
+  const nav: ShellNavItem[] = buildNavItems(pathname, undefined, locale).map((item) => ({
     label: item.label,
     href: item.href,
     active: item.active,
@@ -55,7 +57,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       onLanguageChange={onLanguageChange}
       access={parseAccess(user?.publicMetadata)}
       dashboard="monitoring"
-      pageTitle={PAGE_LABELS[pathname]}
+      pageTitle={pageLabel(pathname, locale)}
       nav={nav}
       user={{
         name: user?.fullName || "",

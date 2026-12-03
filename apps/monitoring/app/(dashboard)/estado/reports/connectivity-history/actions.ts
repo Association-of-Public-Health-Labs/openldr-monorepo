@@ -1,5 +1,7 @@
 import type { DateRange } from "@repo/design_system/lib/report/dates";
 import type { ExcelSheet } from "@repo/design_system/lib/report/export/excel";
+import type { Locale } from "@repo/design_system/i18n/locale";
+import { humanizeDuration } from "@/lib/monitoring/duration";
 import { monitoringGet } from "@/lib/monitoring/api";
 import type { HistoryRow } from "@/lib/monitoring/types";
 
@@ -20,12 +22,24 @@ export const fetchData = (code: string, status: StateFilter, range: DateRange) =
   monitoringGet<{ rows: HistoryRow[] }>("/api/history", { code, status, startDate: range.start, endDate: range.end }).then((r) => r.rows ?? []);
 
 export const HEADER = ["ID", "Estado", "Ficou offline", "Ficou online", "Tempo offline", "Criado em", "Actualizado"];
+const HEADER_EN = ["ID", "Status", "Went offline", "Came online", "Time offline", "Created", "Updated"];
 
-export function toExcel(rows: HistoryRow[]): ExcelSheet {
+/** The row's state for display ("Pendente" / "Pending"); the route's value is Portuguese. */
+export function stateLabel(state: HistoryRow["state"], locale: Locale = "pt"): string {
+  if (locale !== "en") return state;
+  return state === "Pendente" ? "Pending" : "Completed";
+}
+
+/** The row's offline time in the locale; the route's label is Portuguese. */
+export function durationLabel(row: Pick<HistoryRow, "offlineDurationMs" | "offlineDurationLabel">, locale: Locale = "pt"): string {
+  return locale === "en" && row.offlineDurationMs != null ? humanizeDuration(row.offlineDurationMs, locale) : row.offlineDurationLabel;
+}
+
+export function toExcel(rows: HistoryRow[], locale: Locale = "pt"): ExcelSheet {
   return {
-    header: HEADER,
+    header: locale === "en" ? HEADER_EN : HEADER,
     rows: rows.map((r) => [
-      r.id, r.state, formatMaputo(r.wentOffline), formatMaputo(r.wentOnline), r.offlineDurationLabel, formatMaputo(r.createdAt), formatMaputo(r.updatedAt),
+      r.id, stateLabel(r.state, locale), formatMaputo(r.wentOffline), formatMaputo(r.wentOnline), durationLabel(r, locale), formatMaputo(r.createdAt), formatMaputo(r.updatedAt),
     ]),
   };
 }

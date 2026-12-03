@@ -29,3 +29,17 @@ describe("host labels", () => {
     expect(locationLabel({ ProvinceName: "", DistrictName: null })).toBe("Sem província · —");
   });
 });
+
+describe("host labels in English", () => {
+  it("labels the last check, online time and missing province", () => {
+    const now = new Date("2026-11-19T09:34:00Z");
+    expect(checkedLabel("2026-11-19T07:33:28Z", now, "en")).toBe("checked just now");
+    expect(checkedLabel("2026-11-19T07:30:00Z", now, "en")).toBe("checked 4 min ago");
+    expect(checkedLabel("2026-11-19T02:34:00Z", now, "en")).toBe("checked 5 h ago");
+    expect(checkedLabel("2026-10-27T07:34:00Z", now, "en")).toBe("checked 23 days ago");
+    expect(onlineSinceLabel(0, "en")).toBe("Online for less than 1 h");
+    expect(onlineSinceLabel(14, "en")).toBe("Online for 14 h");
+    expect(onlineSinceLabel(80, "en")).toBe("Online for 3 days");
+    expect(locationLabel({ ProvinceName: "", DistrictName: null }, "en")).toBe("No province · —");
+  });
+});

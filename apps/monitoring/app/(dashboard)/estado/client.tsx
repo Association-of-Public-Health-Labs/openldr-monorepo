@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CardMessage } from "@repo/design_system/app/organisms/report/card-message";
 import { useReport } from "@repo/design_system/hooks/report/use-report";
+import { useT } from "@repo/design_system/i18n/store";
 import { monitoringGet } from "@/lib/monitoring/api";
 import { estadoLoading, resolveEstado } from "@/lib/monitoring/estado";
 import type { Host, HostDetail } from "@/lib/monitoring/types";
@@ -14,6 +15,7 @@ import ConnectivityHistory from "./reports/connectivity-history";
 
 export default function EstadoClient() {
   const router = useRouter();
+  const t = useT();
   const codeParam = useSearchParams().get("code");
   const sites = useReport(() => monitoringGet<{ hosts: Host[] }>("/api/sites").then((r) => r.hosts ?? []), []);
   const hosts = sites.data ?? [];
@@ -42,12 +44,12 @@ export default function EstadoClient() {
   const select = (next: string) => router.push(`/estado?code=${encodeURIComponent(next)}`);
 
   if (sites.error) return <CardMessage tone="error" message={sites.error} onRetry={sites.retry} />;
-  if (view?.kind === "empty") return <CardMessage tone="empty" message="Sem sites disponíveis." />;
+  if (view?.kind === "empty") return <CardMessage tone="empty" message={t("Sem sites disponíveis.", "No sites available.")} />;
 
   return (
     <div className="w-full @container">
       <div className="grid grid-cols-1 gap-6">
-        {view?.kind === "not-found" && <CardMessage tone="empty" message="Site não encontrado." />}
+        {view?.kind === "not-found" && <CardMessage tone="empty" message={t("Site não encontrado.", "Site not found.")} />}
         <HostInfo
           hosts={hosts}
           code={code}
