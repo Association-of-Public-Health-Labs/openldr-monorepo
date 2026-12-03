@@ -9,7 +9,9 @@ import { BarValue, SortableTable, type SortableColumn } from "@repo/design_syste
 import { formatNumber } from "@repo/design_system/lib/format-number";
 import { ReportCard } from "@repo/design_system/app/organisms/report/report-card";
 import { useReport } from "@repo/design_system/hooks/report/use-report";
-import { formatPeriodPt, formatRangePt, lastYear, type DateRange } from "@repo/design_system/lib/report/dates";
+import { lastYear, type DateRange } from "@repo/design_system/lib/report/dates";
+import { useI18n } from "@repo/design_system/i18n/store";
+import { formatPeriod, formatRange } from "@/lib/vl/i18n";
 import { formatRate, suppressionBand, suppressionRate } from "@/lib/vl/suppression";
 import type { SuppressionByProvince, TestedByFacility } from "@/lib/vl/types";
 import { PROVINCE_LABELS } from "@repo/design_system/lib/report/districts";
@@ -20,15 +22,17 @@ import Docs from "./docs";
 
 // Laid out as the Minimals chart tooltip: grey title bar, then label: value rows.
 function Tooltip({ name, row }: { name: string; row: SuppressionByProvince | undefined }) {
+  const { t } = useI18n();
   const rate = suppressionRate(row);
+  const suppression = t("Supressão viral", "Viral suppression");
   const rows: [string, string | number][] = row
     ? [
-        ["Supressão viral", formatRate(rate)],
-        ["Amostras testadas", formatNumber(row.total)],
-        ["Rotina", formatNumber(row.routine)],
-        ["Falência terapêutica", formatNumber(row.treatment_failure)],
+        [suppression, formatRate(rate)],
+        [t("Amostras testadas", "Tested samples"), formatNumber(row.total)],
+        [t("Rotina", "Routine"), formatNumber(row.routine)],
+        [t("Falência terapêutica", "Treatment failure"), formatNumber(row.treatment_failure)],
       ]
-    : [["Supressão viral", "sem dados"]];
+    : [[suppression, t("sem dados", "no data")]];
   return (
     <div className="pb-1 text-xs leading-[18px]">
       <div className="minimals-popover-title">{name}</div>
@@ -47,6 +51,7 @@ function Tooltip({ name, row }: { name: string; row: SuppressionByProvince | und
 const shareOf = (r: { suppressed: number; not_suppressed: number }) => (suppressionRate(r) ?? 0) / 100;
 
 export default function VlSuppressionMap() {
+  const { locale, t } = useI18n();
   const [range, setRange] = useState<DateRange>(() => lastYear());
   const [province, setProvince] = useState<string | null>(null);
   const [district, setDistrict] = useState<string | null>(null);
@@ -76,15 +81,15 @@ export default function VlSuppressionMap() {
     return [
       {
         key: "facility",
-        header: "Unidade sanitária",
+        header: t("Unidade sanitária", "Health facility"),
         cell: (row) => row.requesting_facility,
         sortValue: (row) => row.requesting_facility,
-        footer: LABELS.FACILITY_TOTAL,
+        footer: t(LABELS.FACILITY_TOTAL),
         className: "min-w-[130px]",
       },
       {
         key: "total",
-        header: "Testadas",
+        header: t("Testadas", "Tested"),
         align: "right",
         cell: (row) => formatNumber(row.total || 0),
         sortValue: (row) => row.total || 0,
@@ -100,22 +105,22 @@ export default function VlSuppressionMap() {
       },
       {
         key: "rate",
-        header: "Supressão",
+        header: t("Supressão", "Suppression"),
         align: "right",
         cell: (row) => <BarValue value={shareOf(row)} color={MAP_COLOR} />,
         sortValue: shareOf,
         footer: <BarValue value={shareOf(total)} color={MAP_COLOR} />,
       },
     ];
-  }, [facilities]);
+  }, [facilities, t]);
 
   const provinceLabel = province ? PROVINCE_LABELS[province] ?? province : "";
 
   return (
     <ReportCard
-      title={TITLE}
-      subtitle={formatPeriodPt(range)}
-      exportSubtitle={district ? `${formatRangePt(range)} | ${provinceLabel} - ${district}` : formatRangePt(range)}
+      title={t(TITLE)}
+      subtitle={formatPeriod(range, locale)}
+      exportSubtitle={district ? `${formatRange(range, locale)} | ${provinceLabel} - ${district}` : formatRange(range, locale)}
       cardId={CARD_ID}
       reportType="national"
       loading={r.loading}
@@ -128,7 +133,7 @@ export default function VlSuppressionMap() {
         setRange(lastYear());
         goHome();
       }}
-      excel={() => (district ? toFacilityExcel(facilities) : toExcel(rows))}
+      excel={() => (district ? toFacilityExcel(facilities, locale) : toExcel(rows, locale))}
       documentation={<Docs />}
       footer={district ? undefined : <SuppressionLegend />}
     >
@@ -138,29 +143,29 @@ export default function VlSuppressionMap() {
           {province ? (
             <DrillBreadcrumb
               items={[
-                { label: LABELS.HOME, onSelect: goHome },
+                { label: t(LABELS.HOME), onSelect: goHome },
                 { label: provinceLabel, onSelect: district ? () => setDistrict(null) : undefined },
                 ...(district ? [{ label: district }] : []),
               ]}
             />
           ) : (
-            <MapHint>{LABELS.PROVINCE_HINT}</MapHint>
+            <MapHint>{t(LABELS.PROVINCE_HINT)}</MapHint>
           )}
-          {province && !district && <MapHint>{LABELS.DISTRICT_HINT}</MapHint>}
+          {province && !district && <MapHint>{t(LABELS.DISTRICT_HINT)}</MapHint>}
         </div>
 
         {district ? (
           <SortableTable
             id={`${CARD_ID}-facilities`}
             className="min-h-[400px]"
-            label={`${LABELS.FACILITY_TABLE}: ${district}`}
+            label={`${t(LABELS.FACILITY_TABLE)}: ${district}`}
             columns={columns}
             rows={facilities}
             rowKey={(row) => row.requesting_facility}
             defaultSort={{ key: "total", direction: "desc" }}
-            search={{ placeholder: LABELS.FACILITY_SEARCH, text: (row) => row.requesting_facility }}
+            search={{ placeholder: t(LABELS.FACILITY_SEARCH), text: (row) => row.requesting_facility }}
             loading={r.loading}
-            emptyMessage={LABELS.FACILITY_EMPTY}
+            emptyMessage={t(LABELS.FACILITY_EMPTY)}
             error={r.error ? { message: r.error, onRetry: r.retry } : null}
             maxHeight={400}
           />
@@ -178,7 +183,7 @@ export default function VlSuppressionMap() {
                 {...districtColors}
                 height="400px"
                 showPopover
-                legend="Supressão"
+                legend={t("Supressão", "Suppression")}
                 onDistrictClick={openDistrict}
                 getPopoverContent={popover}
               />
@@ -188,7 +193,7 @@ export default function VlSuppressionMap() {
                 useShortName
                 {...toProvinceColors(rows)}
                 showPopover
-                clickHint="Clique para ver os distritos"
+                clickHint={t("Clique para ver os distritos", "Click to see the districts")}
                 onClick={(value: { key: string }) => setProvince(value.key)}
                 getPopoverContent={popover}
               />

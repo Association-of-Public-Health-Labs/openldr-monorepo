@@ -7,6 +7,7 @@ import { Input } from "@repo/design_system/components/ui/input";
 import { Label } from "@repo/design_system/components/ui/label";
 import { DIALOG_BUTTON_OUTLINE, DIALOG_BUTTON_PRIMARY, DIALOG_LABEL } from "@repo/design_system/lib/dialog-styles";
 import { cn } from "@repo/design_system/lib/utils";
+import { useI18n } from "@repo/design_system/i18n/store";
 
 // Common ranges in HIV reporting, one click away; any other range is typed below.
 const PRESETS: { label: string; range: AgeRange }[] = [
@@ -28,6 +29,7 @@ export function AgeRangeDialog({
   value: AgeRange;
   onApply: (range: AgeRange) => void;
 }) {
+  const { locale, t } = useI18n();
   const [min, setMin] = useState(String(value[0]));
   const [max, setMax] = useState(String(value[1]));
   const [error, setError] = useState<string | null>(null);
@@ -41,7 +43,7 @@ export function AgeRangeDialog({
   }, [open, value]);
 
   const apply = () => {
-    const parsed = parseAgeRange(min, max);
+    const parsed = parseAgeRange(min, max, locale);
     if (typeof parsed === "string") {
       setError(parsed);
       return;
@@ -59,12 +61,12 @@ export function AgeRangeDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Faixa etária</DialogTitle>
-          <DialogDescription>Idades em anos, de 0 a 120.</DialogDescription>
+          <DialogTitle>{t("Faixa etária", "Age group")}</DialogTitle>
+          <DialogDescription>{t("Idades em anos, de 0 a 120.", "Ages in years, from 0 to 120.")}</DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-2">
-          <p className={DIALOG_LABEL}>Faixas frequentes</p>
+          <p className={DIALOG_LABEL}>{t("Faixas frequentes", "Common groups")}</p>
           <div className="flex flex-wrap gap-2">
             {PRESETS.map((preset) => {
               const active = min === String(preset.range[0]) && max === String(preset.range[1]);
@@ -90,8 +92,8 @@ export function AgeRangeDialog({
 
         <div className="grid grid-cols-2 gap-4">
           {[
-            { id: "age-min", label: "De", value: min, set: setMin },
-            { id: "age-max", label: "Até", value: max, set: setMax },
+            { id: "age-min", label: t("De", "From"), value: min, set: setMin },
+            { id: "age-max", label: t("Até", "To"), value: max, set: setMax },
           ].map((field) => (
             <div key={field.id} className="flex flex-col gap-2">
               <Label htmlFor={field.id} className={DIALOG_LABEL}>{field.label}</Label>
@@ -108,7 +110,7 @@ export function AgeRangeDialog({
                   onKeyDown={(e) => e.key === "Enter" && apply()}
                   className="h-10 pr-14 tabular-nums"
                 />
-                <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-[#919EAB]">anos</span>
+                <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-[#919EAB]">{t("anos", "years")}</span>
               </div>
             </div>
           ))}
@@ -116,8 +118,8 @@ export function AgeRangeDialog({
         {error && <p role="alert" className="text-sm text-[#B71D18] dark:text-[#FFAC82]">{error}</p>}
 
         <DialogFooter className="pt-2">
-          <button type="button" className={DIALOG_BUTTON_OUTLINE} onClick={() => onOpenChange(false)}>Cancelar</button>
-          <button type="button" className={DIALOG_BUTTON_PRIMARY} onClick={apply}>Aplicar</button>
+          <button type="button" className={DIALOG_BUTTON_OUTLINE} onClick={() => onOpenChange(false)}>{t("Cancelar", "Cancel")}</button>
+          <button type="button" className={DIALOG_BUTTON_PRIMARY} onClick={apply}>{t("Aplicar", "Apply")}</button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

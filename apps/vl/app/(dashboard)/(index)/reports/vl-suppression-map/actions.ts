@@ -3,6 +3,7 @@ import { DISTRICT_CODES, PROVINCE_NAMES } from "@/lib/vl/districts";
 
 export { DISTRICT_CODES, PROVINCE_NAMES };
 import { intervalParam, type DateRange } from "@repo/design_system/lib/report/dates";
+import { tr, type Locale } from "@repo/design_system/i18n/locale";
 import type { ExcelSheet } from "@repo/design_system/lib/report/export/excel";
 import { provinceKey, type ProvinceKey } from "@repo/design_system/lib/report/geo";
 import { NO_DATA, suppressionBand, suppressionRate } from "@/lib/vl/suppression";
@@ -71,17 +72,22 @@ export const sumFacilities = (rows: TestedByFacility[]) => ({
 });
 
 /** The facility table as a sheet: name, samples tested, under 1000 cp/ml and the suppression rate. */
-export function toFacilityExcel(rows: TestedByFacility[]): ExcelSheet {
+export function toFacilityExcel(rows: TestedByFacility[], locale: Locale = "pt"): ExcelSheet {
   const rate = (r: { suppressed: number; not_suppressed: number }) => {
     const value = suppressionRate(r);
     return value === null ? "" : Number(value.toFixed(1));
   };
   const total = sumFacilities(rows);
   return {
-    header: ["Unidade Sanitária", "Amostras Testadas", "Amostras <1000 cp/ml", "Supressão Viral (%)"],
+    header: [
+      tr(locale, "Unidade Sanitária", "Health Facility"),
+      tr(locale, "Amostras Testadas", "Tested Samples"),
+      tr(locale, "Amostras <1000 cp/ml", "Samples <1000 cp/ml"),
+      tr(locale, "Supressão Viral (%)", "Viral Suppression (%)"),
+    ],
     rows: [
       ...rows.map((r) => [r.requesting_facility, r.total, r.suppressed, rate(r)]),
-      ["Total do distrito", total.total, total.suppressed, rate(total)],
+      [tr(locale, "Total do distrito", "District total"), total.total, total.suppressed, rate(total)],
     ],
   };
 }
@@ -117,21 +123,21 @@ export function toDistrictColors(province: string, rows: SuppressionByProvince[]
 }
 
 /** Same sheet as before the drill-down; the columns are the provinces or the open province's districts. */
-export function toExcel(rows: SuppressionByProvince[]): ExcelSheet {
+export function toExcel(rows: SuppressionByProvince[], locale: Locale = "pt"): ExcelSheet {
   const kept = rows.filter((r) => labelOf(r));
   const rate = (r: SuppressionByProvince) => {
     const value = suppressionRate(r);
     return value === null ? "" : Number(value.toFixed(1));
   };
   return {
-    header: ["Motivo de Teste", ...kept.map((r) => labelOf(r) as string)],
+    header: [tr(locale, "Motivo de Teste", "Test Reason"), ...kept.map((r) => labelOf(r) as string)],
     rows: [
-      ["Rotina", ...kept.map((r) => r.routine)],
-      ["Falência Terapêutica", ...kept.map((r) => r.treatment_failure)],
-      ["Motivo não especificado", ...kept.map((r) => r.reason_not_specified)],
-      ["Supressão Viral", ...kept.map((r) => r.suppressed)],
-      ["Taxa de Supressão (%)", ...kept.map(rate)],
-      ["Amostras Testadas", ...kept.map((r) => r.total)],
+      [tr(locale, "Rotina", "Routine"), ...kept.map((r) => r.routine)],
+      [tr(locale, "Falência Terapêutica", "Treatment Failure"), ...kept.map((r) => r.treatment_failure)],
+      [tr(locale, "Motivo não especificado", "Reason not specified"), ...kept.map((r) => r.reason_not_specified)],
+      [tr(locale, "Supressão Viral", "Viral Suppression"), ...kept.map((r) => r.suppressed)],
+      [tr(locale, "Taxa de Supressão (%)", "Suppression Rate (%)"), ...kept.map(rate)],
+      [tr(locale, "Amostras Testadas", "Tested Samples"), ...kept.map((r) => r.total)],
     ],
   };
 }

@@ -17,7 +17,8 @@ import { SuggestionProvider } from "@repo/design_system/app/organisms/cards/sugg
 import { vlGetList } from "@/lib/vl/api"
 import { fetchPatients, MAX_PER_PAGE } from "@/lib/vl/patients"
 import { AdminProvider, useAdminStatus, useIsAdmin } from "@/lib/vl/admin"
-import { buildNavItems, PAGE_LABELS, type NavItem } from "@/lib/vl/nav"
+import { buildNavItems, pageLabel, type NavItem } from "@/lib/vl/nav"
+import { useLocale } from "@repo/design_system/i18n/store"
 
 const ICONS: Record<NavItem["icon"], React.ReactNode> = {
   grid: <IconlyGrid style="two-tone" size={18} />,
@@ -34,9 +35,10 @@ function Shell({ children }: { children: React.ReactNode }) {
   const { openUserProfile } = useClerk();
   const pathname = usePathname();
   const isAdmin = useIsAdmin();
+  const locale = useLocale();
   useUsageBeacon("vl", pathname, () => getToken(), isLoaded && !!isSignedIn);
 
-  const nav: ShellNavItem[] = buildNavItems(pathname, isAdmin).map((item) => ({
+  const nav: ShellNavItem[] = buildNavItems(pathname, isAdmin, undefined, locale).map((item) => ({
     label: item.label,
     shortLabel: item.shortLabel,
     href: item.href,
@@ -52,7 +54,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       onLanguageChange={onLanguageChange}
       access={parseAccess(user?.publicMetadata)}
       dashboard="vl"
-      pageTitle={PAGE_LABELS[pathname]}
+      pageTitle={pageLabel(pathname, locale)}
       nav={nav}
       user={{
         name: user?.fullName || "",

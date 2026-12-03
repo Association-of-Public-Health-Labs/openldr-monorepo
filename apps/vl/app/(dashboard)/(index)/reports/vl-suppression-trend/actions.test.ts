@@ -54,3 +54,13 @@ describe("vl-suppression-trend", () => {
     });
   });
 });
+
+describe("English labels", () => {
+  it("names the series and the sheet rows in English", () => {
+    const rows = [{ year: 2026, month: 2, month_name: "February", suppressed: 9, not_suppressed: 1, total: 10 }];
+    expect(toChart(rows, "en").labels).toEqual(["Feb/26"]);
+    expect(toChart(rows, "en").series.map((s) => s.name)).toEqual(["Suppressed", "Unsuppressed", "Suppression rate"]);
+    expect(toExcel(rows, "en").header[0]).toBe("Viral Suppression");
+    expect(toExcel(rows, "en").rows.map((r) => r[0])).toEqual(["Suppressed", "Unsuppressed", "Tested samples", "Suppression rate (%)"]);
+  });
+});

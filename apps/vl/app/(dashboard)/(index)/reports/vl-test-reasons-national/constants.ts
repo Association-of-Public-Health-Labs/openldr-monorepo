@@ -1,2 +1,4 @@
 export const CARD_ID = "vl-test-reasons-national";
-export const TITLE = "Motivo de Requisição de Teste";
+import type { Localized } from "@repo/design_system/i18n/locale";
+
+export const TITLE: Localized = { pt: "Motivo de Requisição de Teste", en: "Test Request Reason" };
