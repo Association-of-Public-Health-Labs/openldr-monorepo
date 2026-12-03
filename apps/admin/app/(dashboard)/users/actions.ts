@@ -3,12 +3,13 @@
 import { clerkClient } from "@clerk/nextjs/server";
 import { getDashboard } from "@repo/design_system/dashboards";
 import type { UserAccess } from "@repo/design_system/lib/access";
+import type { Locale } from "@repo/design_system/i18n/locale";
 import { recordAudit } from "@/lib/admin/audit";
 import { clerkErrorMessage } from "@/lib/admin/clerk-errors";
 import { NotAdminError, requireAdmin } from "@/lib/admin/server-auth";
 import { countInactiveUsers, type ResolvedUsers } from "@/lib/admin/usage";
 import {
-  countActiveAdmins, guardChange, isActiveAdmin, mergeRows, primaryEmail, readInvitedName,
+  countActiveAdmins, guardChange, isActiveAdmin, mergeRows, primaryEmail, readInvitedName, readLanguage,
   succeeded, validateUserInput, type ActionResult, type ClerkInvitationLike, type ClerkUserLike, type UserRow,
 } from "@/lib/admin/users";
 
@@ -48,8 +49,8 @@ async function pendingInvitations(client: Client): Promise<ClerkInvitationLike[]
 
 const redirectUrl = () => `${getDashboard("admin").url}/accept-invite`;
 
-function invitationMetadata(firstName: string, lastName: string, access: UserAccess) {
-  return { ...accessKeys(access), invitedName: { firstName, lastName } };
+function invitationMetadata(firstName: string, lastName: string, access: UserAccess, language: Locale) {
+  return { ...accessKeys(access), language, invitedName: { firstName, lastName } };
 }
 
 export async function listUsers(): Promise<UserRow[]> {
@@ -69,13 +70,13 @@ export async function inviteUser(raw: unknown): Promise<ActionResult> {
     const email = input.email;
     const invitation = await client.invitations.createInvitation({
       emailAddress: email,
-      publicMetadata: invitationMetadata(input.firstName, input.lastName, input.access),
+      publicMetadata: invitationMetadata(input.firstName, input.lastName, input.access, input.language),
       redirectUrl: redirectUrl(),
     });
     const audited = await recordAudit({
       action: "user_invite",
       target_user_id: invitation.id,
-      changes: { old: null, new: { email, firstName: input.firstName, lastName: input.lastName, ...accessKeys(input.access) } },
+      changes: { old: null, new: { email, firstName: input.firstName, lastName: input.lastName, ...accessKeys(input.access), language: input.language } },
     });
     return succeeded(audited);
   } catch (error) {
@@ -111,6 +112,7 @@ export async function updateUser(id: string, raw: unknown): Promise<ActionResult
     before = {
       firstName: target.firstName, lastName: target.lastName, email: oldEmail,
       dashboards: oldAccess?.dashboards ?? [], patientData: oldAccess?.patientData ?? false, admin: oldAccess?.admin ?? false,
+      language: readLanguage(target.publicMetadata),
     };
 
     // Email first: if creating the new address fails, nothing else has changed.
@@ -124,8 +126,13 @@ export async function updateUser(id: string, raw: unknown): Promise<ActionResult
       await client.users.updateUser(id, { firstName, lastName });
       applied = { ...applied, firstName, lastName };
     }
-    await client.users.updateUserMetadata(id, { publicMetadata: accessKeys(input.access) });
-    applied = { ...applied, ...accessKeys(input.access) };
+    // A new default language also clears the user's own choice (unsafeMetadata), so the admin's value applies.
+    const languageChanged = input.language !== before.language;
+    await client.users.updateUserMetadata(id, {
+      publicMetadata: { ...accessKeys(input.access), language: input.language },
+      ...(languageChanged ? { unsafeMetadata: { language: null } } : {}),
+    });
+    applied = { ...applied, ...accessKeys(input.access), language: input.language };
 
     const audited = await recordAudit({ action: "user_update", target_user_id: id, changes: { old: before, new: applied } });
     return succeeded(audited);

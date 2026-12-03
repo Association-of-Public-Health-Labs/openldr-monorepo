@@ -2,7 +2,10 @@
 
 import * as React from "react";
 import { useTheme } from "next-themes";
-import { getDashboard, type DashboardId } from "../dashboards";
+import { dashboardPortalTitle, getDashboard, type DashboardId } from "../dashboards";
+import { useLocale } from "../i18n/store";
+import type { Locale } from "../i18n/locale";
+import { LanguageChangeContext } from "./language-change";
 import type { UserAccess } from "../lib/access";
 import { SidebarProvider } from "../components/ui/sidebar";
 import { Sheet, SheetContent, SheetTitle } from "../components/ui/sheet";
@@ -35,6 +38,11 @@ export interface DashboardShellProps {
   pageTitle?: string;
   /** What the user may open (Clerk `publicMetadata`, via `parseAccess`); the switcher and account drawer list only that. */
   access?: UserAccess | null;
+  /**
+   * Saves the language picked in the settings drawer (e.g. to the Clerk profile, via `useSyncUserLocale`).
+   * Without it the choice is kept in this browser only.
+   */
+  onLanguageChange?: (locale: Locale) => void;
   /** Reserved for the future AI chat; nothing is rendered when undefined. */
   rightPanel?: React.ReactNode;
   children: React.ReactNode;
@@ -46,8 +54,17 @@ const CONTENT_BG: Record<LayoutSettings["contrast"], string> = {
   negative: "bg-white dark:bg-[#1d232a]",
 };
 
-export function DashboardShell({ dashboard, nav, user, onSignOut, onOpenProfile, pageTitle, access, rightPanel, children }: DashboardShellProps) {
+export function DashboardShell(props: DashboardShellProps) {
+  return (
+    <LanguageChangeContext.Provider value={props.onLanguageChange}>
+      <Shell {...props} />
+    </LanguageChangeContext.Provider>
+  );
+}
+
+function Shell({ dashboard, nav, user, onSignOut, onOpenProfile, pageTitle, access, rightPanel, children }: DashboardShellProps) {
   const info = getDashboard(dashboard);
+  const locale = useLocale();
   const { settings, setSettings } = useLayoutSettings();
   const { setTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = React.useState(false);
@@ -63,7 +80,7 @@ export function DashboardShell({ dashboard, nav, user, onSignOut, onOpenProfile,
 
   const setLayout = (layout: LayoutSettings["layout"]) => handleSettingsChange({ ...settings, layout });
 
-  const title = headerTitle(info.portalTitle, pageTitle);
+  const title = headerTitle(dashboardPortalTitle(info, locale), pageTitle);
   const openMenu = () => setMobileOpen(true);
 
   // Phones: the slide-in panel with the switcher and the menu, in every layout.

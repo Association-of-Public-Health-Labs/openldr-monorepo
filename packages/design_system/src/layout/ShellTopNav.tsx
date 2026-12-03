@@ -3,6 +3,7 @@
 import type { DashboardId } from "../dashboards";
 import type { UserAccess } from "../lib/access";
 import { DashboardSwitcher } from "./DashboardSwitcher";
+import { useT } from "../i18n/store";
 import type { ShellNavItem } from "./DashboardShell";
 import type { LayoutSettings } from "./layoutSettings";
 import { HeaderActions, MobileMenuButton, headerBackground, type ShellUser } from "./ShellHeader";
@@ -36,6 +37,7 @@ export function ShellTopNav({
   access?: UserAccess | null;
 }) {
   const apparent = settings.color === "apparent";
+  const t = useT();
   // "Aparente" makes both rows dark, as the old top layout did.
   // Light: override the (dark) --sidebar tokens so the switcher is legible, as in the light sidebar.
   const surface = apparent
@@ -57,7 +59,7 @@ export function ShellTopNav({
               {title}
             </h1>
             <p className={`truncate text-[13px] leading-[18px] font-semibold ${apparent ? "text-[#919EAB]" : "text-[#637381] dark:text-[#919EAB]"}`}>
-              Ministério da Saúde
+              {t("Ministério da Saúde", "Ministry of Health")}
             </p>
           </div>
         </div>

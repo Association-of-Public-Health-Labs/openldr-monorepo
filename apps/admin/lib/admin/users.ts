@@ -1,5 +1,6 @@
 import { parseAccess, type UserAccess } from "@repo/design_system/lib/access";
 import { DASHBOARDS, type DashboardId } from "@repo/design_system/dashboards";
+import { DEFAULT_LOCALE, LANGUAGE_KEY, isLocale, parseLocale, type Locale } from "@repo/design_system/i18n/locale";
 
 export type UserStatus = "active" | "invited" | "blocked";
 
@@ -10,6 +11,8 @@ export interface UserRow {
   lastName: string;
   email: string;
   access: UserAccess;
+  /** Default language the admin set (publicMetadata.language); Portuguese when unset. */
+  language: Locale;
   status: UserStatus;
   lastActiveAt: number | null;
 }
@@ -29,6 +32,11 @@ export interface ClerkInvitationLike {
   id: string;
   emailAddress: string;
   publicMetadata: Record<string, unknown> | null;
+}
+
+/** The admin-set language in Clerk publicMetadata; Portuguese when unset (users created before languages existed). */
+export function readLanguage(metadata: unknown): Locale {
+  return parseLocale(metadata && typeof metadata === "object" ? (metadata as Record<string, unknown>)[LANGUAGE_KEY] : undefined);
 }
 
 const NO_ACCESS: UserAccess = { dashboards: [], patientData: false, admin: false };
@@ -68,6 +76,7 @@ function userRow(u: ClerkUserLike): UserRow {
     lastName: u.lastName ?? "",
     email: primaryEmail(u),
     access: parseAccess(u.publicMetadata) ?? NO_ACCESS,
+    language: readLanguage(u.publicMetadata),
     status: u.banned ? "blocked" : "active",
     lastActiveAt: u.lastActiveAt,
   };
@@ -80,6 +89,7 @@ function invitationRow(i: ClerkInvitationLike): UserRow {
     ...readInvitedName(i.publicMetadata),
     email: i.emailAddress,
     access: parseAccess(i.publicMetadata) ?? NO_ACCESS,
+    language: readLanguage(i.publicMetadata),
     status: "invited",
     lastActiveAt: null,
   };
@@ -151,6 +161,8 @@ export interface UserInput {
   lastName: string;
   email: string;
   access: UserAccess;
+  /** The user's default language for the dashboards. */
+  language: Locale;
 }
 
 const GRANTABLE: readonly string[] = DASHBOARDS.filter((d) => d.id !== "admin").map((d) => d.id);
@@ -181,7 +193,9 @@ export function validateIdentity(v: IdentityFields): Record<string, string> {
 export function validateUserInput(raw: unknown): { ok: true; value: UserInput } | { ok: false; message: string } {
   const bad = { ok: false as const, message: INVALID };
   if (typeof raw !== "object" || raw === null) return bad;
-  const { firstName, lastName, email, access } = raw as Record<string, unknown>;
+  const { firstName, lastName, email, access, language } = raw as Record<string, unknown>;
+  // Missing = Portuguese (the default); anything else that is not a known language is refused.
+  if (language !== undefined && !isLocale(language)) return bad;
   if (typeof firstName !== "string" || typeof lastName !== "string" || typeof email !== "string") return bad;
   if (typeof access !== "object" || access === null || Array.isArray(access)) return bad;
   const { dashboards, patientData, admin } = access as Record<string, unknown>;
@@ -200,6 +214,7 @@ export function validateUserInput(raw: unknown): { ok: true; value: UserInput } 
       lastName: names[1],
       email: mail,
       access: { dashboards: [...new Set(dashboards as DashboardId[])], patientData, admin },
+      language: (language as Locale | undefined) ?? DEFAULT_LOCALE,
     },
   };
 }

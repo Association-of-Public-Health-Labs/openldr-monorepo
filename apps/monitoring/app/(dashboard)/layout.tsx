@@ -2,6 +2,7 @@
 import { useMemo } from "react"
 import { History } from "lucide-react"
 import { useUser, useAuth, useClerk } from "@clerk/nextjs"
+import { useSyncUserLocale } from "@repo/design_system/i18n/user-locale"
 import { usePathname } from "next/navigation"
 import { DashboardShell, type ShellNavItem } from "@repo/design_system/layout/DashboardShell"
 import { SplashScreen } from "@repo/design_system/layout/SplashScreen"
@@ -33,6 +34,7 @@ function toQuery(params: Params): Record<string, string> {
 
 function Shell({ children }: { children: React.ReactNode }) {
   const { user, isLoaded } = useUser();
+  const onLanguageChange = useSyncUserLocale(user);
   const { signOut, getToken, isSignedIn } = useAuth();
   const { openUserProfile } = useClerk();
   const pathname = usePathname();
@@ -50,6 +52,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <DashboardShell
+      onLanguageChange={onLanguageChange}
       access={parseAccess(user?.publicMetadata)}
       dashboard="monitoring"
       pageTitle={PAGE_LABELS[pathname]}

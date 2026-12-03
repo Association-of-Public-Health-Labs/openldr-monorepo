@@ -5,6 +5,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import type { LayoutSettings } from "./layoutSettings";
 import { SettingsGearIcon } from "./settings-drawer-icons";
 import { SettingsPanel } from "./SettingsPanel";
+import { useT } from "../i18n/store";
 
 /**
  * The settings drawer, in the Minimals style. Same settings as the old MUI drawer; it reads
@@ -23,6 +24,7 @@ export function SettingsDrawer({
   onOpenChange?: (open: boolean) => void;
 }) {
   const [openState, setOpenState] = React.useState(false);
+  const t = useT();
   const open = openProp ?? openState;
   const setOpen = (next: boolean) => {
     setOpenState(next);
@@ -50,7 +52,7 @@ export function SettingsDrawer({
           }}
           className="outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right fixed inset-y-0 right-0 z-[1200] h-full w-[360px] max-w-full bg-white/90 shadow-[-40px_40px_80px_-8px_rgba(145,158,171,0.24)] backdrop-blur-[20px] dark:bg-[#141A21]/90 dark:shadow-[-40px_40px_80px_-8px_rgba(0,0,0,0.24)]"
         >
-          <Dialog.Title className="sr-only">Configurações</Dialog.Title>
+          <Dialog.Title className="sr-only">{t("Configurações", "Settings")}</Dialog.Title>
           <SettingsPanel settings={settings} onChange={onChange} onClose={() => setOpen(false)} />
         </Dialog.Content>
       </Dialog.Portal>

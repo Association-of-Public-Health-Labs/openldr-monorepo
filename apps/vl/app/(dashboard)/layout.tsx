@@ -8,6 +8,7 @@ import { IconlyLocation } from "@repo/design_system/app/atoms/icons/Location"
 import { IconlyPatients } from "@repo/design_system/app/atoms/icons/Patients"
 import { IconlyTruck } from "@repo/design_system/app/atoms/icons/Truck"
 import { useUser, useAuth, useClerk } from "@clerk/nextjs"
+import { useSyncUserLocale } from "@repo/design_system/i18n/user-locale"
 import { usePathname } from "next/navigation"
 import { useUsageBeacon } from "@repo/design_system/hooks/report/use-usage-beacon"
 import { useMemo } from "react"
@@ -28,6 +29,7 @@ const ICONS: Record<NavItem["icon"], React.ReactNode> = {
 
 function Shell({ children }: { children: React.ReactNode }) {
   const { user, isLoaded } = useUser();
+  const onLanguageChange = useSyncUserLocale(user);
   const { signOut, getToken, isSignedIn } = useAuth();
   const { openUserProfile } = useClerk();
   const pathname = usePathname();
@@ -47,6 +49,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <DashboardShell
+      onLanguageChange={onLanguageChange}
       access={parseAccess(user?.publicMetadata)}
       dashboard="vl"
       pageTitle={PAGE_LABELS[pathname]}

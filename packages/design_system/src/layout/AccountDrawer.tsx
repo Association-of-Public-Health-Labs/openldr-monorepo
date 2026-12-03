@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "../components/ui/avatar";
 import { getDashboards, type DashboardId } from "../dashboards";
 import type { UserAccess } from "../lib/access";
 import { initials, switcherItems } from "./shell-utils";
+import { useT } from "../i18n/store";
 
 export interface AccountUser {
   name: string;
@@ -53,6 +54,7 @@ export function AccountDrawer({
   access?: UserAccess | null;
 }) {
   const [open, setOpen] = React.useState(false);
+  const t = useT();
   const dashboards = switcherItems(dashboard, getDashboards(), undefined, access);
   // Close first, so the next panel (profile or settings) is not stacked under this one.
   const then = (action: () => void) => () => {
@@ -62,7 +64,7 @@ export function AccountDrawer({
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger aria-label="Conta" className="relative flex size-10 items-center justify-center rounded-full">
+      <Dialog.Trigger aria-label={t("Conta", "Account")} className="relative flex size-10 items-center justify-center rounded-full">
         <span data-slot="avatar-ring" aria-hidden className={RING} />
         <AccountAvatar user={user} className="size-[34px]" />
       </Dialog.Trigger>
@@ -79,7 +81,7 @@ export function AccountDrawer({
           className="fixed inset-y-0 right-0 z-[1200] flex h-full w-[320px] max-w-full flex-col bg-white/90 shadow-[-40px_40px_80px_-8px_rgba(145,158,171,0.24)] outline-none backdrop-blur-[20px] data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:animate-in data-[state=open]:slide-in-from-right dark:bg-[#141A21]/90 dark:shadow-[-40px_40px_80px_-8px_rgba(0,0,0,0.24)]"
         >
           <Dialog.Close
-            aria-label="Fechar"
+            aria-label={t("Fechar", "Close")}
             className="absolute top-3 left-3 flex size-9 items-center justify-center rounded-full text-[#637381] transition-colors hover:bg-[rgba(145,158,171,0.08)] dark:text-[#919EAB]"
           >
             <X className="size-5" />
@@ -92,28 +94,28 @@ export function AccountDrawer({
                 <AccountAvatar user={user} className="size-[84px] text-2xl" />
               </span>
               <Dialog.Title className="mt-6 w-full truncate text-base leading-6 font-semibold text-[#1C252E] dark:text-white">
-                {user.name || "Utilizador"}
+                {user.name || t("Utilizador", "User")}
               </Dialog.Title>
               <p className="mt-1 w-full truncate text-sm text-[#637381] dark:text-[#919EAB]">{user.email}</p>
             </div>
 
-            <nav aria-label="Conta" className={`flex flex-col px-5 py-3 ${DASHED}`}>
+            <nav aria-label={t("Conta", "Account")} className={`flex flex-col px-5 py-3 ${DASHED}`}>
               {onOpenProfile && (
                 <button type="button" className={ROW} onClick={then(onOpenProfile)}>
                   <UserRound className="size-6 shrink-0" />
-                  Meu perfil
+                  {t("Meu perfil", "My profile")}
                 </button>
               )}
               <button type="button" className={ROW} onClick={then(onOpenSettings)}>
                 <Settings className="size-6 shrink-0" />
-                Configurações
+                {t("Configurações", "Settings")}
               </button>
             </nav>
 
             <div className={`px-5 py-3 ${DASHED}`}>
               <p className="flex items-center gap-4 px-2 pb-1 text-xs font-bold tracking-wide text-[#919EAB] uppercase">
                 <LayoutGrid className="size-4" aria-hidden />
-                Painéis
+                {t("Painéis", "Dashboards")}
               </p>
               <ul className="flex flex-col">
                 {dashboards.map((d) => (
@@ -121,19 +123,19 @@ export function AccountDrawer({
                     {d.current ? (
                       <span aria-current="page" className={`${ROW} font-semibold text-[#1C252E] hover:bg-transparent dark:text-white`}>
                         <span aria-hidden className="ml-2 size-2.5 shrink-0 rounded-full" style={{ backgroundColor: d.primary }} />
-                        <span className="flex-1 truncate">{d.name}</span>
-                        <Check className="size-4" aria-label="Painel atual" />
+                        <span className="flex-1 truncate">{t(d.name, d.nameEn)}</span>
+                        <Check className="size-4" aria-label={t("Painel atual", "Current dashboard")} />
                       </span>
                     ) : d.disabled ? (
                       <span aria-disabled="true" className={`${ROW} cursor-not-allowed opacity-48 hover:bg-transparent`}>
                         <span aria-hidden className="ml-2 size-2.5 shrink-0 rounded-full" style={{ backgroundColor: d.primary }} />
-                        <span className="flex-1 truncate">{d.name}</span>
-                        <span className="text-xs text-[#919EAB]">Em breve</span>
+                        <span className="flex-1 truncate">{t(d.name, d.nameEn)}</span>
+                        <span className="text-xs text-[#919EAB]">{t("Em breve", "Coming soon")}</span>
                       </span>
                     ) : (
                       <a href={d.href} className={ROW}>
                         <span aria-hidden className="ml-2 size-2.5 shrink-0 rounded-full" style={{ backgroundColor: d.primary }} />
-                        <span className="flex-1 truncate">{d.name}</span>
+                        <span className="flex-1 truncate">{t(d.name, d.nameEn)}</span>
                       </a>
                     )}
                   </li>
@@ -150,7 +152,7 @@ export function AccountDrawer({
               className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[rgba(255,86,48,0.16)] text-sm font-bold text-[#B71D18] transition-colors hover:bg-[rgba(255,86,48,0.32)] dark:text-[#FFAC82]"
             >
               <LogOut className="size-4" aria-hidden />
-              Sair da conta
+              {t("Sair da conta", "Sign out")}
             </button>
           </div>
         </Dialog.Content>

@@ -1,3 +1,5 @@
+import type { Locale } from "./i18n/locale";
+
 export type DashboardId = "vl" | "tb" | "eid" | "monitoring" | "admin";
 
 export interface DashboardInfo {
@@ -9,6 +11,8 @@ export interface DashboardInfo {
   primaryForeground: string;
   /** false: listed but not offered in production builds (switcher and account drawer show it as "Em breve"). */
   ready: boolean;
+  /** The name and portal title in English (the fields above are Portuguese, the default). */
+  en: { name: string; portalTitle: string };
   /** The portal title is feminine ("Monitoria…", "Administração"): "Entrar na …" rather than "Entrar no …". */
   feminine?: boolean;
 }
@@ -20,6 +24,7 @@ export const DASHBOARDS: readonly DashboardInfo[] = [
     id: "vl",
     name: "Carga Viral",
     portalTitle: "Portal de Carga Viral",
+    en: { name: "Viral Load", portalTitle: "Viral Load Portal" },
     url: "https://vl.openldr.org.mz",
     primary: "#00B000",
     primaryForeground: "#FFFFFF",
@@ -29,6 +34,7 @@ export const DASHBOARDS: readonly DashboardInfo[] = [
     id: "tb",
     name: "Tuberculose",
     portalTitle: "Portal de Testagem Laboratorial de TB",
+    en: { name: "Tuberculosis", portalTitle: "TB Laboratory Testing Portal" },
     url: "https://tb.openldr.org.mz",
     primary: "#FF3030",
     primaryForeground: "#FFFFFF",
@@ -38,6 +44,7 @@ export const DASHBOARDS: readonly DashboardInfo[] = [
     id: "eid",
     name: "Diagnóstico Precoce Infantil",
     portalTitle: "Portal de DPI",
+    en: { name: "Early Infant Diagnosis", portalTitle: "EID Portal" },
     url: "https://eid.openldr.org.mz",
     primary: "#fda92d",
     // Dark text: white on #fda92d is 1.9:1, #1C252E is 8.1:1 (AA).
@@ -48,6 +55,7 @@ export const DASHBOARDS: readonly DashboardInfo[] = [
     id: "monitoring",
     name: "Monitoria",
     portalTitle: "Monitoria de Conectividade",
+    en: { name: "Monitoring", portalTitle: "Connectivity Monitoring" },
     url: "https://monitoria.openldr.org.mz",
     // Distinct from the other primaries and from the online (green) / offline (red) status colours.
     primary: "#5B6CFF",
@@ -59,6 +67,7 @@ export const DASHBOARDS: readonly DashboardInfo[] = [
     id: "admin",
     name: "Administração",
     portalTitle: "Administração",
+    en: { name: "Administration", portalTitle: "Administration" },
     url: "https://admin.openldr.org.mz",
     primary: "#00d0f0",
     primaryForeground: "#1C252E",
@@ -98,4 +107,14 @@ export function getDashboard(id: DashboardId, overrides: UrlOverrides = ENV_OVER
   const found = getDashboards(overrides).find((d) => d.id === id);
   if (!found) throw new Error(`Unknown dashboard: ${id}`);
   return found;
+}
+
+/** The dashboard's name in a locale. */
+export function dashboardName(d: Pick<DashboardInfo, "name" | "en">, locale: Locale): string {
+  return locale === "en" ? d.en.name : d.name;
+}
+
+/** The dashboard's portal title in a locale. */
+export function dashboardPortalTitle(d: Pick<DashboardInfo, "portalTitle" | "en">, locale: Locale): string {
+  return locale === "en" ? d.en.portalTitle : d.portalTitle;
 }

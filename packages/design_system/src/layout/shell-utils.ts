@@ -6,6 +6,8 @@ export const EMBLEM_URL = "https://res.cloudinary.com/dduwau07t/image/upload/v16
 export interface SwitcherItem {
   id: DashboardId;
   name: string;
+  /** English name. */
+  nameEn: string;
   primary: string;
   current: boolean;
   /** Not ready for production: shown, but not a link. */
@@ -36,6 +38,7 @@ export function switcherItems(
     return {
       id: d.id,
       name: d.name,
+      nameEn: d.en.name,
       primary: d.primary,
       current: isCurrent,
       disabled,

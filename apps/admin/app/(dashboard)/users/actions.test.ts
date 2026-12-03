@@ -65,13 +65,17 @@ describe("inviteUser", () => {
     expect(r).toEqual({ ok: true });
     expect(m.createInvitation).toHaveBeenCalledWith(expect.objectContaining({
       emailAddress: "ana@x.org",
-      publicMetadata: { dashboards: ["tb"], patientData: true, admin: false, invitedName: { firstName: "Ana", lastName: "Silva" } },
+      publicMetadata: { dashboards: ["tb"], patientData: true, admin: false, language: "pt", invitedName: { firstName: "Ana", lastName: "Silva" } },
       redirectUrl: expect.stringMatching(/\/accept-invite$/),
     }));
     const [path, body] = m.post.mock.calls[0];
     expect(path).toBe("/admin/audit");
     expect(body.action.length).toBeLessThanOrEqual(50);
     expect(JSON.stringify(body)).not.toMatch(/password/i);
+  });
+  it("invites with the chosen language", async () => {
+    await inviteUser({ firstName: "Ana", lastName: "Silva", email: "ana@x.org", access, language: "en" });
+    expect(m.createInvitation).toHaveBeenCalledWith(expect.objectContaining({ publicMetadata: expect.objectContaining({ language: "en" }) }));
   });
   it("stays successful but warns when the audit POST fails", async () => {
     m.post.mockRejectedValue(new Error("down"));
@@ -126,10 +130,23 @@ describe("updateUser", () => {
     expect(m.updateUserMetadata).not.toHaveBeenCalled();
     expect(m.createEmailAddress).not.toHaveBeenCalled();
   });
+  it("sets a new default language and clears the user's own choice", async () => {
+    users([mkUser("me", { publicMetadata: meta(true) }), mkUser("o")]);
+    expect(await updateUser("o", { ...input, language: "en" })).toEqual({ ok: true });
+    expect(m.updateUserMetadata).toHaveBeenCalledWith("o", {
+      publicMetadata: { dashboards: ["vl"], patientData: false, admin: false, language: "en" },
+      unsafeMetadata: { language: null },
+    });
+  });
+  it("refuses an unknown language", async () => {
+    users([mkUser("me", { publicMetadata: meta(true) }), mkUser("o")]);
+    expect((await updateUser("o", { ...input, language: "fr" })).ok).toBe(false);
+    expect(m.updateUserMetadata).not.toHaveBeenCalled();
+  });
   it("writes the three permission keys only, and no invitedName", async () => {
     users([mkUser("me", { publicMetadata: meta(true) }), mkUser("o")]);
     expect(await updateUser("o", { ...input, firstName: "Novo" })).toEqual({ ok: true });
-    expect(m.updateUserMetadata).toHaveBeenCalledWith("o", { publicMetadata: { dashboards: ["vl"], patientData: false, admin: false } });
+    expect(m.updateUserMetadata).toHaveBeenCalledWith("o", { publicMetadata: { dashboards: ["vl"], patientData: false, admin: false, language: "pt" } });
     expect(m.updateUser).toHaveBeenCalledWith("o", { firstName: "Novo", lastName: "o" });
     expect(JSON.stringify(m.updateUser.mock.calls)).not.toContain("invitedName");
   });
@@ -231,7 +248,7 @@ describe("crafted input", () => {
   it("writes only the validated, normalised access", async () => {
     users([mkUser("me", { publicMetadata: meta(true) }), mkUser("o")]);
     await updateUser("o", { ...good, extra: "x", access: { ...good.access, dashboards: ["vl", "vl"], junk: 1 } });
-    expect(m.updateUserMetadata).toHaveBeenCalledWith("o", { publicMetadata: { dashboards: ["vl"], patientData: false, admin: false } });
+    expect(m.updateUserMetadata).toHaveBeenCalledWith("o", { publicMetadata: { dashboards: ["vl"], patientData: false, admin: false, language: "pt" } });
   });
   it("setBlocked requires a real boolean", async () => {
     for (const b of ["false", 1, undefined, null]) {

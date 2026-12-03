@@ -3,6 +3,9 @@
 import type { ReactNode } from "react";
 import { MoveHorizontal, X } from "lucide-react";
 import type { LayoutSettings } from "./layoutSettings";
+import { useLocale, useT } from "../i18n/store";
+import { LOCALES, LOCALE_NAMES, type Locale } from "../i18n/locale";
+import { useLanguageChange } from "./language-change";
 import {
   LayoutCompactIcon,
   LayoutExpandedIcon,
@@ -74,16 +77,52 @@ function SubLabel({ children }: { children: ReactNode }) {
   return <p className="mb-3 text-[11px] leading-4 font-semibold text-[#637381] dark:text-[#919EAB]">{children}</p>;
 }
 
-const LAYOUTS: { value: LayoutSettings["layout"]; label: string; Icon: () => ReactNode }[] = [
-  { value: "compact", label: "Compacto", Icon: LayoutCompactIcon },
-  { value: "expanded", label: "Expandido", Icon: LayoutExpandedIcon },
-  { value: "stacked", label: "Horizontal", Icon: LayoutStackedIcon },
+const LAYOUTS: { value: LayoutSettings["layout"]; label: string; labelEn: string; Icon: () => ReactNode }[] = [
+  { value: "compact", label: "Compacto", labelEn: "Compact", Icon: LayoutCompactIcon },
+  { value: "expanded", label: "Expandido", labelEn: "Expanded", Icon: LayoutExpandedIcon },
+  { value: "stacked", label: "Horizontal", labelEn: "Horizontal", Icon: LayoutStackedIcon },
 ];
 
-const COLORS: { value: LayoutSettings["color"]; label: string; Icon: () => ReactNode }[] = [
-  { value: "integrate", label: "Integrada", Icon: NavIntegrateIcon },
-  { value: "apparent", label: "Aparente", Icon: NavApparentIcon },
+const COLORS: { value: LayoutSettings["color"]; label: string; labelEn: string; Icon: () => ReactNode }[] = [
+  { value: "integrate", label: "Integrada", labelEn: "Integrated", Icon: NavIntegrateIcon },
+  { value: "apparent", label: "Aparente", labelEn: "Apparent", Icon: NavApparentIcon },
 ];
+
+/** The language switch: Portuguese (default) or English, saved by the shell's `onLanguageChange`. */
+function LanguageSection() {
+  const locale = useLocale();
+  const t = useT();
+  const setLocale = useLanguageChange();
+  return (
+    <section className={`relative rounded-2xl border ${HAIRLINE} px-4 pt-8 pb-4`} aria-label={t("Idioma", "Language")}>
+      <span className="absolute -top-[11px] left-4 h-[22px] rounded-[22px] bg-[#1C252E] px-2.5 text-[13px] leading-[22px] font-semibold text-white dark:bg-white dark:text-[#1C252E]">
+        {t("Idioma", "Language")}
+      </span>
+      <div className="flex gap-3" role="radiogroup" aria-label={t("Idioma", "Language")}>
+        {LOCALES.map((value: Locale) => {
+          const selected = locale === value;
+          return (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              lang={value}
+              data-value={value}
+              onClick={() => setLocale(value)}
+              className={`flex h-14 flex-1 items-center justify-center gap-2 rounded-xl border text-[13px] font-semibold transition-shadow ${
+                selected ? SELECTED_TILE : `border-transparent ${MUTED}`
+              }`}
+            >
+              <span aria-hidden className="text-[11px] font-bold tracking-wide uppercase">{value}</span>
+              {LOCALE_NAMES[value]}
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 
 /** Content of the settings drawer: the old drawer's settings, in the Minimals layout. */
 export function SettingsPanel({
@@ -96,13 +135,14 @@ export function SettingsPanel({
   onClose: () => void;
 }) {
   const a = settingsActions(settings, onChange);
+  const t = useT();
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between px-5 pt-5 pb-5">
-        <h2 className={`text-lg leading-7 font-semibold ${TEXT}`}>Configurações</h2>
+        <h2 className={`text-lg leading-7 font-semibold ${TEXT}`}>{t("Configurações", "Settings")}</h2>
         <button
           type="button"
-          aria-label="Fechar"
+          aria-label={t("Fechar", "Close")}
           onClick={onClose}
           className="rounded-full p-2 text-[#637381] hover:bg-[rgba(145,158,171,0.08)]"
         >
@@ -112,10 +152,10 @@ export function SettingsPanel({
 
       <div className="flex flex-1 flex-col gap-10 overflow-y-auto px-5 pb-8">
         <div className="grid grid-cols-2 gap-4">
-          <SettingCard label="Modo Escuro" icon={<MoonCloudyIcon />} on={settings.mode === "dark"} onToggle={a.toggleDark} />
-          <SettingCard label="Contraste" icon={<MaskIcon />} on={settings.contrast === "positive"} onToggle={a.toggleContrast} />
+          <SettingCard label={t("Modo Escuro", "Dark mode")} icon={<MoonCloudyIcon />} on={settings.mode === "dark"} onToggle={a.toggleDark} />
+          <SettingCard label={t("Contraste", "Contrast")} icon={<MaskIcon />} on={settings.contrast === "positive"} onToggle={a.toggleContrast} />
           <SettingCard
-            label="Compacto"
+            label={t("Compacto", "Compact")}
             icon={<MoveHorizontal className="size-6" />}
             on={settings.compact === "small"}
             onToggle={a.toggleCompact}
@@ -124,12 +164,13 @@ export function SettingsPanel({
 
         <section className={`relative rounded-2xl border ${HAIRLINE} px-4 pt-8 pb-4`}>
           <span className="absolute -top-[11px] left-4 h-[22px] rounded-[22px] bg-[#1C252E] px-2.5 text-[13px] leading-[22px] font-semibold text-white dark:bg-white dark:text-[#1C252E]">
-            Navegação
+            {t("Navegação", "Navigation")}
           </span>
 
-          <SubLabel>Layout</SubLabel>
+          <SubLabel>{t("Layout", "Layout")}</SubLabel>
           <div className="flex gap-3">
-            {LAYOUTS.map(({ value, label, Icon }) => {
+            {LAYOUTS.map(({ value, label: pt, labelEn, Icon }) => {
+              const label = t(pt, labelEn);
               const selected = settings.layout === value;
               return (
                 <button
@@ -150,9 +191,10 @@ export function SettingsPanel({
           </div>
 
           <div className="mt-6">
-            <SubLabel>Cor</SubLabel>
+            <SubLabel>{t("Cor", "Color")}</SubLabel>
             <div className="flex gap-3">
-              {COLORS.map(({ value, label, Icon }) => {
+              {COLORS.map(({ value, label: pt, labelEn, Icon }) => {
+                const label = t(pt, labelEn);
                 const selected = settings.color === value;
                 return (
                   <button
@@ -173,6 +215,8 @@ export function SettingsPanel({
             </div>
           </div>
         </section>
+
+        <LanguageSection />
       </div>
     </div>
   );
