@@ -1,6 +1,8 @@
 import * as XLSX from 'xlsx';
 import { Data } from './constants';
 import { prepareExcelData } from './actions';
+import { getLocale } from '@repo/design_system/i18n/store';
+import { tr } from '@repo/design_system/i18n/locale';
 
 // ============================================================================
 // EXCEL EXPORT UTILITIES
@@ -33,11 +35,14 @@ export const createFormattedWorksheet = (
   subtitle: string
 ): XLSX.WorkSheet => {
   // Create metadata rows
+  const locale = getLocale();
   const metadataRows = [
     [reportName],
     [subtitle],
     [''],
-    ['Mês', 'Ano', 'Escarro', 'Fezes', 'Urina', 'Sangue', 'Líq. Pleural', 'Outro', 'Total']
+    locale === 'en'
+      ? ['Month', 'Year', 'Sputum', 'Stool', 'Urine', 'Blood', 'Pleural fluid', 'Other', 'Total']
+      : ['Mês', 'Ano', 'Escarro', 'Fezes', 'Urina', 'Sangue', 'Líq. Pleural', 'Outro', 'Total']
   ];
 
   // Combine metadata with data
@@ -126,7 +131,7 @@ export const createAndSaveWorkbook = (
   filename: string
 ): void => {
   const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, worksheet, 'Dados por Tipo de Amostra');
+  XLSX.utils.book_append_sheet(workbook, worksheet, tr(getLocale(), 'Dados por Tipo de Amostra', 'Data by Specimen Type'));
   XLSX.writeFile(workbook, filename);
 };
 
@@ -141,14 +146,14 @@ export const exportSpecimenTypeToExcel = (
   try {
     // Validate data
     if (!validateExportData(data)) {
-      throw new Error('Dados inválidos para exportação');
+      throw new Error(tr(getLocale(), 'Dados inválidos para exportação', 'Invalid data for export'));
     }
 
     // Prepare data
     const excelData = prepareSpecimenTypeDataForExcel(data);
     
     if (excelData.length === 0) {
-      throw new Error('Nenhum dado disponível para exportação');
+      throw new Error(tr(getLocale(), 'Nenhum dado disponível para exportação', 'No data available for export'));
     }
 
     // Create worksheet
@@ -166,6 +171,6 @@ export const exportSpecimenTypeToExcel = (
     
   } catch (error) {
     console.error('Erro ao exportar para Excel:', error);
-    throw new Error('Falha ao exportar dados para Excel');
+    throw new Error(tr(getLocale(), 'Falha ao exportar dados para Excel', 'Failed to export data to Excel'));
   }
 };

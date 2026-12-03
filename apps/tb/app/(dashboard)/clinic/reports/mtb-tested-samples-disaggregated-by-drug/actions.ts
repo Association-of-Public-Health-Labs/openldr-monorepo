@@ -1,6 +1,7 @@
 import axios, { AxiosError } from "axios";
 import { api } from "../../../../../config/api";
 import { API_CONFIG } from "./constants";
+import { tr, type Locale, type Localized } from "@repo/design_system/i18n/locale";
 
 // Types
 export type Data = {
@@ -236,7 +237,8 @@ export const fetchPatientData = async (params: PatientDataParams, token: string)
 
 export const prepareChartData = (
   data: Data[],
-  selectedDrug?: string
+  selectedDrug?: string,
+  locale: Locale = "pt"
 ): ChartData => {
   if (data.length === 0) {
     return { labels: [], series: [] };
@@ -271,17 +273,17 @@ export const prepareChartData = (
   // Build series for the selected drug
   const series = [
     {
-      name: "Resistente",
+      name: tr(locale, RESULT_LABELS.RESISTANT),
       data: data.map(item => getDrugData(item, drugToShow, 'Resistance_Detected')),
       group: "apexcharts-axis-0"
     },
     {
-      name: "Sensível", 
+      name: tr(locale, RESULT_LABELS.SUSCEPTIBLE), 
       data: data.map(item => getDrugData(item, drugToShow, 'Resistance_Not_Detected')),
       group: "apexcharts-axis-0"
     },
     {
-      name: "Indeterminado",
+      name: tr(locale, RESULT_LABELS.INDETERMINATE),
       data: data.map(item => getDrugData(item, drugToShow, 'Resistance_Indeterminate')),
       group: "apexcharts-axis-0"
     }
@@ -293,16 +295,26 @@ export const prepareChartData = (
 /**
  * Get available drugs from data
  */
-export const getAvailableDrugs = (): Array<{value: string, label: string}> => {
-  return [
-    { value: "Rifampicin", label: "Rifampicina" },
-    { value: "Isoniazid", label: "Isoniazida" },
-    { value: "Fluoroquinolona", label: "Fluoroquinolona" },
-    { value: "Kanamicin", label: "Kanamicina" },
-    { value: "Amikacin", label: "Amicacina" },
-    { value: "Capreomicin", label: "Capreomicina" },
-    { value: "Ethionamide", label: "Etionamida" }
-  ];
+/** Display names of the drugs, keyed by the API value. */
+export const DRUG_LABELS: Record<string, Localized> = {
+  "Rifampicin": { pt: "Rifampicina", en: "Rifampicin" },
+  "Isoniazid": { pt: "Isoniazida", en: "Isoniazid" },
+  "Fluoroquinolona": { pt: "Fluoroquinolona", en: "Fluoroquinolone" },
+  "Kanamicin": { pt: "Kanamicina", en: "Kanamycin" },
+  "Amikacin": { pt: "Amicacina", en: "Amikacin" },
+  "Capreomicin": { pt: "Capreomicina", en: "Capreomycin" },
+  "Ethionamide": { pt: "Etionamida", en: "Ethionamide" }
+};
+
+/** Series / column names of the drug results. */
+export const RESULT_LABELS = {
+  RESISTANT: { pt: "Resistente", en: "Resistant" },
+  SUSCEPTIBLE: { pt: "Sensível", en: "Susceptible" },
+  INDETERMINATE: { pt: "Indeterminado", en: "Indeterminate" },
+} as const satisfies Record<string, Localized>;
+
+export const getAvailableDrugs = (locale: Locale = "pt"): Array<{value: string, label: string}> => {
+  return Object.entries(DRUG_LABELS).map(([value, label]) => ({ value, label: tr(locale, label) }));
 };
 
 export const createFacilityOptions = (

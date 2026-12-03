@@ -1,5 +1,4 @@
 import { MainCard } from "@repo/design_system/app/organisms/cards/MainCard";
-import { periodLabel } from "@repo/design_system/lib/period";
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { HiOutlineDocumentText } from "react-icons/hi";
 import { IoImageOutline } from "react-icons/io5";
@@ -10,6 +9,9 @@ import { Stacked } from "@repo/design_system/app/atoms/charts/apex/Stacked";
 import { Tabs, TabsContent } from "@repo/design_system/components/ui/tabs";
 import { SegmentedTabsList, SegmentedTabsTrigger } from "@repo/design_system/components/ui/segmented-tabs";
 import { useAuth, useUser } from "@clerk/nextjs";
+import { useI18n, getLocale } from "@repo/design_system/i18n/store";
+import { tr } from "@repo/design_system/i18n/locale";
+import { periodSubtitle, rangeJoiner } from "../i18n";
 
 // Local imports
 import { 
@@ -52,24 +54,25 @@ export function MTBXpertByAge() {
 
     const { user } = useUser();
     const { getToken } = useAuth();
+    const { locale, t } = useI18n();
 
     // =============================================================================
     // MEMOIZED VALUES
     // =============================================================================
 
     const subtitle = useMemo(() => {
-        const startFormatted = formatDateInPortuguese(reportState.timeInterval.startDate);
-        const endFormatted = formatDateInPortuguese(reportState.timeInterval.endDate);
-        return periodLabel(reportState.timeInterval.startDate, reportState.timeInterval.endDate, () => `${startFormatted} à ${endFormatted}`);
-    }, [reportState]);
+        const startFormatted = formatDateInPortuguese(reportState.timeInterval.startDate, locale);
+        const endFormatted = formatDateInPortuguese(reportState.timeInterval.endDate, locale);
+        return periodSubtitle(reportState.timeInterval.startDate, reportState.timeInterval.endDate, () => `${startFormatted} ${rangeJoiner(locale)} ${endFormatted}`, locale);
+    }, [reportState, locale]);
 
     const reportName = useMemo(() => {
-        return getReportName(reportState.activeTab);
-    }, [reportState.activeTab]);
+        return getReportName(reportState.activeTab, locale);
+    }, [reportState.activeTab, locale]);
 
     const chartData = useMemo(() => {
-        return prepareChartData(reportState.data);
-    }, [reportState.data]);
+        return prepareChartData(reportState.data, locale);
+    }, [reportState.data, locale]);
 
     // =============================================================================
     // API FUNCTIONS
@@ -89,16 +92,17 @@ export function MTBXpertByAge() {
         } catch (error: any) {
             console.error("Error fetching data:", error);
             
-            let errorMessage = "Erro ao carregar dados";
+            const locale = getLocale();
+            let errorMessage = tr(locale, "Erro ao carregar dados", "Error loading data");
             
             if (error.code === 'ECONNABORTED') {
-                errorMessage = "Tempo limite excedido. Tente novamente.";
+                errorMessage = tr(locale, "Tempo limite excedido. Tente novamente.", "Request timed out. Please try again.");
             } else if (error.response?.status === 404) {
-                errorMessage = "Dados não encontrados para o período selecionado.";
+                errorMessage = tr(locale, "Dados não encontrados para o período selecionado.", "No data found for the selected period.");
             } else if (error.response?.status >= 500) {
-                errorMessage = "Erro no servidor. Tente novamente mais tarde.";
+                errorMessage = tr(locale, "Erro no servidor. Tente novamente mais tarde.", "Server error. Please try again later.");
             } else if (error.message?.includes('Network Error')) {
-                errorMessage = "Erro de conexão. Verifique sua internet.";
+                errorMessage = tr(locale, "Erro de conexão. Verifique sua internet.", "Connection error. Check your internet connection.");
             }
             
             setReportState(prev => ({ 
@@ -124,7 +128,7 @@ export function MTBXpertByAge() {
             console.error("Error exporting to Excel:", error);
             setReportState(prev => ({ 
                 ...prev, 
-                error: "Erro ao exportar para Excel. Tente novamente." 
+                error: tr(getLocale(), "Erro ao exportar para Excel. Tente novamente.", "Error exporting to Excel. Please try again.") 
             }));
         }
     }, [reportState.data, reportState.activeTab, reportState.timeInterval]);
@@ -136,7 +140,7 @@ export function MTBXpertByAge() {
             console.error("Error exporting chart image:", error);
             setReportState(prev => ({ 
                 ...prev, 
-                error: "Erro ao exportar imagem. Tente novamente." 
+                error: tr(getLocale(), "Erro ao exportar imagem. Tente novamente.", "Error exporting image. Please try again.") 
             }));
         }
     }, [reportState.activeTab]);
@@ -174,22 +178,22 @@ export function MTBXpertByAge() {
         {
             action: handleExportToExcel,
             icon: <PiMicrosoftExcelLogoFill size={20} />,
-            label: UI_CONFIG.EXPORT_OPTIONS.EXCEL.LABEL,
+            label: t(UI_CONFIG.EXPORT_OPTIONS.EXCEL.LABEL),
             type: 'primary' as const
         },
         {
             action: handleExportToImage,
             icon: <IoImageOutline size={20} />,
-            label: UI_CONFIG.EXPORT_OPTIONS.IMAGE.LABEL,
+            label: t(UI_CONFIG.EXPORT_OPTIONS.IMAGE.LABEL),
             type: 'primary' as const
         },
         {
             action: handleRestart,
             icon: <VscDebugRestart size={20} />,
-            label: UI_CONFIG.RESTART_LABEL,
+            label: t(UI_CONFIG.RESTART_LABEL),
             type: 'primary' as const
         },
-    ], [handleExportToExcel, handleExportToImage, handleRestart]);
+    ], [handleExportToExcel, handleExportToImage, handleRestart, t]);
 
     // =============================================================================
     // EFFECTS
@@ -257,7 +261,7 @@ export function MTBXpertByAge() {
                                 labels={chartData.labels}
                                 onClick={() => {}}
                                 series={chartData.series}
-                                yLabel={CHART_CONFIG.Y_LABEL}
+                                yLabel={t(CHART_CONFIG.Y_LABEL)}
                             />
                         </TabsContent>
                     ))}

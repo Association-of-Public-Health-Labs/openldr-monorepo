@@ -1,5 +1,7 @@
 import { getLastTwelveMonths } from "./actions";
+import type { Localized } from "@repo/design_system/i18n/locale";
 import chartTheme from "@repo/design_system/themes/charts";
+import { LAST_12_MONTHS, MENU_LABELS } from "../i18n";
 
 // API Configuration
 export const API_CONFIG = {
@@ -11,7 +13,7 @@ export const API_CONFIG = {
 export const DEFAULTS = {
     TIME_INTERVAL: getLastTwelveMonths(),
     ACTIVE_TAB: "ultra" as const,
-    REPORT_NAME: "Relatório de Resultados",
+    REPORT_NAME: { pt: "Relatório de Resultados", en: "Results Report" },
 } as const;
 
 // Chart Configuration
@@ -35,11 +37,11 @@ export const CHART_CONFIG = {
         }
     },
     LABELS: {
-        DETECTED: "Resultados Positivos",
-        NOT_DETECTED: "Resultados Negativos",
-        INVALID: "Inválidos",
-        ERRORS: "Erros",
-        NOT_ANALYSED: "Resultados Não Analisados",
+        DETECTED: { pt: "Resultados Positivos", en: "Positive results" },
+        NOT_DETECTED: { pt: "Resultados Negativos", en: "Negative results" },
+        INVALID: { pt: "Inválidos", en: "Invalid" },
+        ERRORS: { pt: "Erros", en: "Errors" },
+        NOT_ANALYSED: { pt: "Resultados Não Analisados", en: "Results not analysed" },
     }
 } as const;
 
@@ -64,11 +66,11 @@ export type ChartConfig = {
         };
     };
     LABELS: {
-        DETECTED: string;
-        NOT_DETECTED: string;
-        INVALID: string;
-        ERRORS: string;
-        NOT_ANALYSED: string;
+        DETECTED: Localized;
+        NOT_DETECTED: Localized;
+        INVALID: Localized;
+        ERRORS: Localized;
+        NOT_ANALYSED: Localized;
     };
 };
 
@@ -82,12 +84,12 @@ export const UI_CONFIG = {
         HEIGHT: "auto",
         LAB_TYPE: "poc",
         REPORT_TYPE: "national",
-        SUBTITLE: "Últimos 12 meses",
+        SUBTITLE: LAST_12_MONTHS,
     } as const,
     EXPORT_OPTIONS: {
-        EXCEL_LABEL: "Exportar para Excel",
-        IMAGE_LABEL: "Exportar imagem",
-        RESTART_LABEL: "Reiniciar o relatorio",
+        EXCEL_LABEL: MENU_LABELS.EXPORT_EXCEL,
+        IMAGE_LABEL: MENU_LABELS.EXPORT_IMAGE,
+        RESTART_LABEL: { pt: "Reiniciar o relatorio", en: "Reset report" },
     } as const,
 } as const;
 

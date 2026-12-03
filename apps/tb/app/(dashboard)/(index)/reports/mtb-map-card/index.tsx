@@ -1,7 +1,6 @@
 "use client"
 
 import { MainCard } from "@repo/design_system/app/organisms/cards/MainCard";
-import { periodLabel } from "@repo/design_system/lib/period";
 import { TbMessage2Question } from "react-icons/tb";
 import { IoImageOutline } from "react-icons/io5";
 import { PiMicrosoftExcelLogoFill } from "react-icons/pi";
@@ -19,6 +18,9 @@ import { MapHint } from "@repo/design_system/app/molecules/maps/MapHint";
 import { BarValue, SortableTable, type SortableColumn } from "@repo/design_system/app/molecules/tables/SortableTable";
 import { formatNumber } from "@repo/design_system/lib/format-number";
 import Docs from "./docs";
+import { useI18n, useT, getLocale } from "@repo/design_system/i18n/store";
+import { tr } from "@repo/design_system/i18n/locale";
+import { periodSubtitle } from "../i18n";
 import {
   DEFAULTS,
   CHART_CONFIG,
@@ -66,6 +68,7 @@ export function MTBXpertMapReport() {
   
   const { getToken } = useAuth();
   const { user } = useUser();
+  const { locale, t } = useI18n();
 
   const [reportState, setReportState] = useState<ReportState>({
     timeInterval: DEFAULTS.TIME_INTERVAL,
@@ -96,8 +99,8 @@ export function MTBXpertMapReport() {
   );
 
   const dynamicSubtitle = useMemo(() => 
-    periodLabel(reportState.timeInterval.startDate, reportState.timeInterval.endDate, () => formatDateRange(reportState.timeInterval)),
-    [reportState.timeInterval]
+    periodSubtitle(reportState.timeInterval.startDate, reportState.timeInterval.endDate, () => formatDateRange(reportState.timeInterval, locale), locale),
+    [reportState.timeInterval, locale]
   );
 
   // =============================================================================
@@ -127,14 +130,15 @@ export function MTBXpertMapReport() {
           reportState.timeInterval,
           reportState.activeTab,
           `${PROVINCE_LABELS[reportState.selectedProvince]} - ${reportState.selectedDistrict}`,
-          "Unidade Sanitária"
+          tr(getLocale(), "Unidade Sanitária", "Health facility")
         );
       } else if (reportState.selectedProvince && reportState.districtData.length > 0) {
         exportDistrictDataToExcel(
           reportState.districtData,
           reportState.timeInterval,
           reportState.activeTab,
-          reportState.selectedProvince
+          reportState.selectedProvince,
+          tr(getLocale(), "Distrito", "District")
         );
       } else if (reportState.data.length > 0) {
         exportMapToExcel(
@@ -170,22 +174,22 @@ export function MTBXpertMapReport() {
     {
       action: handleExportToExcel,
       icon: <PiMicrosoftExcelLogoFill size={20} />,
-      label: UI_CONFIG.LABELS.EXPORT_EXCEL,
+      label: t(UI_CONFIG.LABELS.EXPORT_EXCEL),
       type: "primary" as const
     },
     {
       action: handleExportToImage,
       icon: <IoImageOutline size={20} />,
-      label: UI_CONFIG.LABELS.EXPORT_IMAGE,
+      label: t(UI_CONFIG.LABELS.EXPORT_IMAGE),
       type: "primary" as const
     },
     {
       action: handleRestart,
       icon: <VscDebugRestart size={20} />,
-      label: UI_CONFIG.LABELS.RESTART_REPORT,
+      label: t(UI_CONFIG.LABELS.RESTART_REPORT),
       type: "primary" as const
     },
-  ], [handleExportToExcel, handleExportToImage, handleRestart]);
+  ], [handleExportToExcel, handleExportToImage, handleRestart, t]);
 
   // =============================================================================
   // API FUNCTIONS
@@ -208,7 +212,7 @@ export function MTBXpertMapReport() {
         error: null
       }));
     } catch (error: any) {
-      const errorMessage = getErrorMessage(error);
+      const errorMessage = getErrorMessage(error, getLocale());
       console.error("Error fetching national data:", error);
       setReportState(prev => ({
         ...prev,
@@ -236,7 +240,7 @@ export function MTBXpertMapReport() {
         error: null
       }));
     } catch (error: any) {
-      const errorMessage = getErrorMessage(error);
+      const errorMessage = getErrorMessage(error, getLocale());
       console.error("Error fetching district data:", error);
       setReportState(prev => ({
         ...prev,
@@ -259,7 +263,7 @@ export function MTBXpertMapReport() {
       setFacilities({ rows, loading: false, error: null });
     } catch (error: any) {
       console.error("Error fetching facility data:", error);
-      setFacilities({ rows: [], loading: false, error: getErrorMessage(error) });
+      setFacilities({ rows: [], loading: false, error: getErrorMessage(error, getLocale()) });
     }
   }, [getToken]);
 
@@ -363,28 +367,28 @@ export function MTBXpertMapReport() {
     return [
       {
         key: "Facility",
-        header: "Unidade sanitária",
+        header: t("Unidade sanitária", "Health facility"),
         cell: (row) => row.Facility,
         sortValue: (row) => row.Facility,
-        footer: UI_CONFIG.LABELS.FACILITY_TOTAL,
+        footer: t(UI_CONFIG.LABELS.FACILITY_TOTAL),
         className: "min-w-[130px]",
       },
-      count("Tested_Samples", "Testadas"),
-      count("Detected", "Positivas"),
-      count("Not_Detected", "Negativas"),
+      count("Tested_Samples", t("Testadas", "Tested")),
+      count("Detected", t("Positivas", "Positive")),
+      count("Not_Detected", t("Negativas", "Negative")),
       // Hidden on narrow cards; always in the Excel export.
-      count("Invalid", "Inválidas", true),
-      count("Errors", "Erros", true),
+      count("Invalid", t("Inválidas", "Invalid"), true),
+      count("Errors", t("Erros", "Errors"), true),
       {
         key: "Positivity",
-        header: "Positividade",
+        header: t("Positividade", "Positivity"),
         align: "right",
         cell: (row) => <BarValue value={positivity(row)} color={selectedColor} />,
         sortValue: positivity,
         footer: <BarValue value={positivity(total)} color={selectedColor} />,
       },
     ];
-  }, [facilities.rows, selectedColor]);
+  }, [facilities.rows, selectedColor, t]);
 
   // =============================================================================
   // RENDER
@@ -406,7 +410,7 @@ export function MTBXpertMapReport() {
       loading={reportState.loading || facilities.loading}
       reportType="national"
       subtitle={dynamicSubtitle}
-      title={UI_CONFIG.LABELS.TITLE}
+      title={t(UI_CONFIG.LABELS.TITLE)}
       user={{
         email: user?.emailAddresses[0]?.emailAddress,
         name: user?.fullName
@@ -429,7 +433,7 @@ export function MTBXpertMapReport() {
           {reportState.selectedProvince ? (
             <DrillBreadcrumb
               items={[
-                { label: UI_CONFIG.LABELS.BREADCRUMB_HOME, onSelect: handleProvinceDeselect },
+                { label: t(UI_CONFIG.LABELS.BREADCRUMB_HOME), onSelect: handleProvinceDeselect },
                 {
                   label: PROVINCE_LABELS[reportState.selectedProvince] ?? reportState.selectedProvince,
                   onSelect: reportState.selectedDistrict ? handleDistrictDeselect : undefined,
@@ -438,7 +442,7 @@ export function MTBXpertMapReport() {
               ]}
             />
           ) : (
-            <MapHint>{UI_CONFIG.LABELS.CLICK_INSTRUCTION}</MapHint>
+            <MapHint>{t(UI_CONFIG.LABELS.CLICK_INSTRUCTION)}</MapHint>
           )}
           <SegmentedTabsList className="ml-auto">
             {UI_CONFIG.TABS.map((tab) => (
@@ -453,7 +457,7 @@ export function MTBXpertMapReport() {
         </div>
         {/* Above the map, not inside it: on some provinces a hint over the map covered districts. */}
         {reportState.selectedProvince && !reportState.selectedDistrict && (
-          <MapHint className="mt-2 px-4">{UI_CONFIG.LABELS.DISTRICT_HINT}</MapHint>
+          <MapHint className="mt-2 px-4">{t(UI_CONFIG.LABELS.DISTRICT_HINT)}</MapHint>
         )}
 
         {UI_CONFIG.TABS.map((tab) => (
@@ -466,14 +470,14 @@ export function MTBXpertMapReport() {
               <SortableTable
                 id={CHART_CONFIG.CHART_ID}
                 className="mt-3 min-h-[400px]"
-                label={`${UI_CONFIG.LABELS.FACILITY_TABLE}: ${reportState.selectedDistrict}`}
+                label={`${t(UI_CONFIG.LABELS.FACILITY_TABLE)}: ${reportState.selectedDistrict}`}
                 columns={facilityColumns}
                 rows={facilities.rows}
                 rowKey={(row) => row.Facility}
                 defaultSort={{ key: "Positivity", direction: "desc" }}
-                search={{ placeholder: UI_CONFIG.LABELS.FACILITY_SEARCH, text: (row) => row.Facility }}
+                search={{ placeholder: t(UI_CONFIG.LABELS.FACILITY_SEARCH), text: (row) => row.Facility }}
                 loading={facilities.loading}
-                emptyMessage={UI_CONFIG.LABELS.FACILITY_EMPTY}
+                emptyMessage={t(UI_CONFIG.LABELS.FACILITY_EMPTY)}
                 error={facilities.error ? {
                   message: facilities.error,
                   onRetry: () => fetchFacilityDataFromApi(
@@ -529,6 +533,7 @@ function MapVisualization({
   onDistrictSelect,
   timeInterval
 }: MapVisualizationProps) {
+  const t = useT();
   
   // Province-specific map components
   const ProvinceMapComponents = {
@@ -555,7 +560,7 @@ function MapVisualization({
           highlightedColor={highlightedColor}
           onDistrictClick={onDistrictSelect}
           showPopover
-          legend={UI_CONFIG.LABELS.LEGEND}
+          legend={t(UI_CONFIG.LABELS.LEGEND)}
           height="400px"
         />
       </div>
@@ -566,7 +571,7 @@ function MapVisualization({
   return (
     <div id={CHART_CONFIG.CHART_ID} style={{ minHeight: '400px' }}>
       <InteractiveSvgMap
-        clickHint={UI_CONFIG.LABELS.CLICK_HINT}
+        clickHint={t(UI_CONFIG.LABELS.CLICK_HINT)}
         height="400px"
         onClick={(province) => {
           onProvinceSelect(province.key as ProvinceName);

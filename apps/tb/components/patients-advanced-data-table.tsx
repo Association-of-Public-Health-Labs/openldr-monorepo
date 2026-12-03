@@ -49,6 +49,8 @@ import {
   Settings2,
 } from "lucide-react";
 import { maskName } from "@repo/design_system/lib/mask-name";
+import { useI18n, type TFunction } from "@repo/design_system/i18n/store";
+import type { Locale } from "@repo/design_system/i18n/locale";
 import {
   formatDay,
   resultLabel,
@@ -81,8 +83,8 @@ const TONE_CLASS: Record<ResultTone, string> = {
   other: "",
 };
 
-function ResultBadge({ result }: { result: string }) {
-  const { label, tone } = resultLabel(result);
+function ResultBadge({ result, locale }: { result: string; locale: Locale }) {
+  const { label, tone } = resultLabel(result, locale);
   if (tone === "other") return <span>{label}</span>;
   return (
     <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${TONE_CLASS[tone]}`}>
@@ -94,51 +96,51 @@ function ResultBadge({ result }: { result: string }) {
 const fullName = (p: Patient) => `${p.first_name || ""} ${p.last_name || ""}`.trim();
 
 // Column definitions for the data table; names are masked while `hideNames` is on.
-const buildColumns = (hideNames: boolean): ColumnDef<Patient>[] => [
+const buildColumns = (hideNames: boolean, t: TFunction, locale: Locale): ColumnDef<Patient>[] => [
   {
     accessorKey: "first_name",
-    header: "Nome",
+    header: t("Nome", "Name"),
     cell: ({ row }) => (hideNames ? maskName(fullName(row.original)) : fullName(row.original)),
   },
   {
     accessorKey: "age_in_years",
-    header: "Idade",
+    header: t("Idade", "Age"),
   },
   {
     accessorKey: "sex_code",
-    header: "Sexo",
-    cell: ({ row }) => sexLabel(row.original.sex_code),
+    header: t("Sexo", "Sex"),
+    cell: ({ row }) => sexLabel(row.original.sex_code, locale),
   },
   {
     accessorKey: "province",
-    header: "Província",
+    header: t("Província", "Province"),
   },
   {
     accessorKey: "district",
-    header: "Distrito",
+    header: t("Distrito", "District"),
   },
   {
     accessorKey: "health_facility",
-    header: "US",
+    header: t("US", "Health facility"),
   },
   {
     accessorKey: "final_result",
-    header: "Resultado de Xpert",
-    cell: ({ row }) => <ResultBadge result={row.original.final_result} />,
+    header: t("Resultado de Xpert", "Xpert result"),
+    cell: ({ row }) => <ResultBadge result={row.original.final_result} locale={locale} />,
   },
   {
     accessorKey: "specimen_source_desc",
-    header: "Tipo de Amostra",
+    header: t("Tipo de Amostra", "Sample type"),
   },
   {
     accessorKey: "specimen_datetime",
-    header: "Data de Colheita",
-    cell: ({ row }) => formatDay(row.original.specimen_datetime),
+    header: t("Data de Colheita", "Collection date"),
+    cell: ({ row }) => formatDay(row.original.specimen_datetime, locale),
   },
   {
     accessorKey: "analysis_datetime",
-    header: "Data de Análise",
-    cell: ({ row }) => formatDay(row.original.analysis_datetime),
+    header: t("Data de Análise", "Analysis date"),
+    cell: ({ row }) => formatDay(row.original.analysis_datetime, locale),
   },
 ];
 
@@ -169,7 +171,8 @@ export function PatientsAdvancedDataTable({
   hideNames = false,
   onHideNamesChange,
 }: PatientsAdvancedDataTableProps) {
-  const columns = React.useMemo(() => buildColumns(hideNames), [hideNames]);
+  const { locale, t } = useI18n();
+  const columns = React.useMemo(() => buildColumns(hideNames, t, locale), [hideNames, t, locale]);
   const isServerSide = onPageChange !== undefined && totalPages !== undefined;
 
   const [sorting, setSorting] = React.useState<SortingState>([]);
@@ -220,7 +223,7 @@ export function PatientsAdvancedDataTable({
       {/* Toolbar */}
       <div className="flex items-center py-2">
         <Input
-          placeholder="Buscar paciente..."
+          placeholder={t("Buscar paciente...", "Search patient...")}
           value={
             (table.getColumn("first_name")?.getFilterValue() as string) ?? ""
           }
@@ -235,7 +238,7 @@ export function PatientsAdvancedDataTable({
             <span className="text-green-400 font-medium">
               {formatNumber(ssTotalCount)}
             </span>{" "}
-            pacientes encontrados
+            {t("pacientes encontrados", "patients found")}
           </span>
         )}
         {onHideNamesChange && (
@@ -247,7 +250,7 @@ export function PatientsAdvancedDataTable({
             onClick={() => onHideNamesChange(!hideNames)}
           >
             {hideNames ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-            {hideNames ? "Mostrar nomes" : "Ocultar nomes"}
+            {hideNames ? t("Mostrar nomes", "Show names") : t("Ocultar nomes", "Hide names")}
           </Button>
         )}
         <DropdownMenu>
@@ -257,11 +260,11 @@ export function PatientsAdvancedDataTable({
               size="sm"
               className={`${onHideNamesChange ? "" : "ml-auto "}flex items-center gap-2`}
             >
-              <Settings2 className="w-4 h-4" /> Colunas
+              <Settings2 className="w-4 h-4" /> {t("Colunas", "Columns")}
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48">
-            <DropdownMenuLabel>Colunas</DropdownMenuLabel>
+            <DropdownMenuLabel>{t("Colunas", "Columns")}</DropdownMenuLabel>
             <DropdownMenuSeparator />
             {table
               .getAllColumns()
@@ -320,7 +323,7 @@ export function PatientsAdvancedDataTable({
                   colSpan={columns.length}
                   className="h-24 text-center"
                 >
-                  Nenhum resultado.
+                  {t("Nenhum resultado.", "No results.")}
                 </TableCell>
               </TableRow>
             )}
@@ -331,7 +334,7 @@ export function PatientsAdvancedDataTable({
       {/* Pagination controls */}
       <div className="flex items-center justify-between py-2 text-sm">
         <div className="flex items-center space-x-2">
-          <span>Linhas por página:</span>
+          <span>{t("Linhas por página:", "Rows per page:")}</span>
           <Select
             value={`${isServerSide ? ssPageSize : table.getState().pagination.pageSize}`}
             onValueChange={(value) => {
@@ -359,7 +362,7 @@ export function PatientsAdvancedDataTable({
           {isServerSide ? (
             <>
               <span>
-                Página {ssPage} de {ssTotalPages}
+                {t("Página", "Page")} {ssPage} {t("de", "of")} {ssTotalPages}
               </span>
               <Button
                 variant="outline"
@@ -367,7 +370,7 @@ export function PatientsAdvancedDataTable({
                 onClick={() => onPageChange!(1)}
                 disabled={ssPage <= 1}
               >
-                <span className="sr-only">Primeira página</span>
+                <span className="sr-only">{t("Primeira página", "First page")}</span>
                 <ChevronsLeft className="w-4 h-4" />
               </Button>
               <Button
@@ -376,7 +379,7 @@ export function PatientsAdvancedDataTable({
                 onClick={() => onPageChange!(ssPage - 1)}
                 disabled={ssPage <= 1}
               >
-                <span className="sr-only">Página anterior</span>
+                <span className="sr-only">{t("Página anterior", "Previous page")}</span>
                 <ChevronLeft className="w-4 h-4" />
               </Button>
               <Button
@@ -385,7 +388,7 @@ export function PatientsAdvancedDataTable({
                 onClick={() => onPageChange!(ssPage + 1)}
                 disabled={ssPage >= ssTotalPages}
               >
-                <span className="sr-only">Próxima página</span>
+                <span className="sr-only">{t("Próxima página", "Next page")}</span>
                 <ChevronRight className="w-4 h-4" />
               </Button>
               <Button
@@ -394,14 +397,14 @@ export function PatientsAdvancedDataTable({
                 onClick={() => onPageChange!(ssTotalPages)}
                 disabled={ssPage >= ssTotalPages}
               >
-                <span className="sr-only">Última página</span>
+                <span className="sr-only">{t("Última página", "Last page")}</span>
                 <ChevronsRight className="w-4 h-4" />
               </Button>
             </>
           ) : (
             <>
               <span>
-                Página {table.getState().pagination.pageIndex + 1} de{" "}
+                {t("Página", "Page")} {table.getState().pagination.pageIndex + 1} {t("de", "of")}{" "}
                 {table.getPageCount()}
               </span>
               <Button
@@ -410,7 +413,7 @@ export function PatientsAdvancedDataTable({
                 onClick={() => table.setPageIndex(0)}
                 disabled={!table.getCanPreviousPage()}
               >
-                <span className="sr-only">Primeira página</span>
+                <span className="sr-only">{t("Primeira página", "First page")}</span>
                 <ChevronsLeft className="w-4 h-4" />
               </Button>
               <Button
@@ -419,7 +422,7 @@ export function PatientsAdvancedDataTable({
                 onClick={() => table.previousPage()}
                 disabled={!table.getCanPreviousPage()}
               >
-                <span className="sr-only">Página anterior</span>
+                <span className="sr-only">{t("Página anterior", "Previous page")}</span>
                 <ChevronLeft className="w-4 h-4" />
               </Button>
               <Button
@@ -428,7 +431,7 @@ export function PatientsAdvancedDataTable({
                 onClick={() => table.nextPage()}
                 disabled={!table.getCanNextPage()}
               >
-                <span className="sr-only">Próxima página</span>
+                <span className="sr-only">{t("Próxima página", "Next page")}</span>
                 <ChevronRight className="w-4 h-4" />
               </Button>
               <Button
@@ -437,7 +440,7 @@ export function PatientsAdvancedDataTable({
                 onClick={() => table.setPageIndex(table.getPageCount() - 1)}
                 disabled={!table.getCanNextPage()}
               >
-                <span className="sr-only">Última página</span>
+                <span className="sr-only">{t("Última página", "Last page")}</span>
                 <ChevronsRight className="w-4 h-4" />
               </Button>
             </>

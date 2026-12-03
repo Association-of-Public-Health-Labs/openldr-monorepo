@@ -4,9 +4,11 @@ import { useSignIn } from "@clerk/nextjs";
 import { useState } from "react";
 import { Input } from "@repo/design_system/components/ui/input";
 import { Button } from "@repo/design_system/components/ui/button";
+import { useT } from "@repo/design_system/i18n/store";
 
 export function SignInForm() {
   const { signIn, setActive, isLoaded } = useSignIn();
+  const t = useT();
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"start" | "verify">("start");
@@ -42,28 +44,28 @@ export function SignInForm() {
 
   return (
     <div className="max-w-md mx-auto space-y-4">
-      <h2 className="text-xl font-bold">Entrar</h2>
+      <h2 className="text-xl font-bold">{t("Entrar", "Sign in")}</h2>
 
       {step === "start" && (
         <>
           <Input
-            placeholder="Seu email"
+            placeholder={t("Seu email", "Your email")}
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
-          <Button onClick={handleSignIn}>Enviar código</Button>
+          <Button onClick={handleSignIn}>{t("Enviar código", "Send code")}</Button>
         </>
       )}
 
       {step === "verify" && (
         <>
           <Input
-            placeholder="Código de verificação"
+            placeholder={t("Código de verificação", "Verification code")}
             value={code}
             onChange={(e) => setCode(e.target.value)}
           />
-          <Button onClick={handleVerify}>Verificar</Button>
+          <Button onClick={handleVerify}>{t("Verificar", "Verify")}</Button>
         </>
       )}
 

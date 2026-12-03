@@ -1,4 +1,5 @@
 import { AxiosError } from "axios";
+import { tr, type Locale, type Localized } from "@repo/design_system/i18n/locale";
 import { API_CONFIG, CHART_CONFIG } from "./constants";
 import { api } from "../../../../../config/api";
 
@@ -87,13 +88,13 @@ export const getGenexpertResultType = (activeTab: ActiveTab): string => {
 /**
  * Get report name based on active tab
  */
-export const getReportName = (activeTab: ActiveTab): string => {
-  const reportNames = {
-    ultra: "Amostras Rejeitadas Xpert MTB Ultra",
-    xdr: "Amostras Rejeitadas Xpert MTB XDR"
-  } as const;
+export const getReportName = (activeTab: ActiveTab, locale: Locale = "pt"): string => {
+  const reportNames: Record<ActiveTab, Localized> = {
+    ultra: { pt: "Amostras Rejeitadas Xpert MTB Ultra", en: "Rejected Samples Xpert MTB Ultra" },
+    xdr: { pt: "Amostras Rejeitadas Xpert MTB XDR", en: "Rejected Samples Xpert MTB XDR" }
+  };
   
-  return reportNames[activeTab];
+  return tr(locale, reportNames[activeTab]);
 };
 
 /**
@@ -217,14 +218,14 @@ export const fetchPatientData = async (params: PatientDataParams, token: string)
 /**
  * Prepare chart data from API response
  */
-export const prepareChartData = (data: Data[]): ChartData => {
+export const prepareChartData = (data: Data[], locale: Locale = "pt"): ChartData => {
   if (!data?.length) {
     return { labels: [], series: [] };
   }
 
   const labels = data.map(item => item.Testing_Facility);
   const series = [{
-    name: CHART_CONFIG.SERIES_NAME,
+    name: tr(locale, CHART_CONFIG.SERIES_NAME, CHART_CONFIG.SERIES_NAME_EN),
     data: data.map(item => item.Rejected_Samples),
     group: 'apexcharts-axis-0'
   }];

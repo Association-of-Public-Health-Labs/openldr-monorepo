@@ -1,4 +1,6 @@
+"use client"
 import {SyncLoader} from "react-spinners"
+import { useT } from "@repo/design_system/i18n/store"
 import { PatientsDataTable } from "./patients-data-table"
 import { Button } from "@repo/design_system/components/ui/button"
 import {
@@ -23,14 +25,15 @@ export function PatientsDataDialog({
   setOpen: (open: boolean) => void,
   loading?: boolean
 }) {
+  const t = useT()
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <form>
         <DialogContent className="sm:max-w-7xl rounded-2xl">
           <DialogHeader>
-            <DialogTitle>Dados dos Pacientes</DialogTitle>
+            <DialogTitle>{t("Dados dos Pacientes", "Patient Data")}</DialogTitle>
             <DialogDescription>
-              Visualize os dados dos pacientes para esta unidade sanitária.
+              {t("Visualize os dados dos pacientes para esta unidade sanitária.", "View the patient data for this health facility.")}
             </DialogDescription>
           </DialogHeader>
           <div className="p-0 m-0">
@@ -44,7 +47,7 @@ export function PatientsDataDialog({
           </div>
           <DialogFooter>
             <DialogClose asChild>
-              <Button variant="outline">Fechar</Button>
+              <Button variant="outline">{t("Fechar", "Close")}</Button>
             </DialogClose>
           </DialogFooter>
         </DialogContent>

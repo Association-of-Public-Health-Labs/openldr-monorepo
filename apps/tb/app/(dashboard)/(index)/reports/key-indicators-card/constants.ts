@@ -1,3 +1,6 @@
+import { tr, type Locale } from '@repo/design_system/i18n/locale';
+import { formatDateLong, LAST_12_MONTHS, MENU_LABELS } from '../i18n';
+
 // Utility Functions
 export const getLastTwelveMonths = (): TimeInterval => {
   const endDate = new Date();
@@ -25,22 +28,12 @@ export const getGenexpertResultType = (activeTab: ActiveTab): string | undefined
   }
 };
 
-export const formatDateInPortuguese = (dateString: string): string => {
-  const date = new Date(dateString);
-  const months = [
-    'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
-    'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'
-  ];
-  
-  const day = date.getDate();
-  const month = months[date.getMonth()];
-  const year = date.getFullYear();
-  
-  return `${day} de ${month} de ${year}`;
+export const formatDateInPortuguese = (dateString: string, locale: Locale = 'pt'): string => {
+  return formatDateLong(dateString, locale);
 };
 
-export const getReportName = (): string => {
-  return UI_CONFIG.REPORT_NAME;
+export const getReportName = (locale: Locale = 'pt'): string => {
+  return tr(locale, UI_CONFIG.REPORT_NAME);
 };
 
 // TypeScript Interfaces (need to be declared before utility functions use them)
@@ -113,15 +106,17 @@ export const CHART_CONFIG = {
 // UI Configuration
 export const UI_CONFIG = {
   TABS: ['Todos', 'Ultra', 'XDR'],
+  /** Display labels of TABS (same order); TABS stay the values sent back as the active tab. */
+  TAB_LABELS: [{ pt: 'Todos', en: 'All' }, 'Ultra', 'XDR'],
   INDICATORS: [
-    'Amostras Registadas',
-    'Amostras Analizadas', 
-    'Resultados Positivos',
-    'Resultados Negativos',
-    'Inválidas',
-    'Erros'
+    { pt: 'Amostras Registadas', en: 'Registered samples' },
+    { pt: 'Amostras Analizadas', en: 'Analysed samples' },
+    { pt: 'Resultados Positivos', en: 'Positive results' },
+    { pt: 'Resultados Negativos', en: 'Negative results' },
+    { pt: 'Inválidas', en: 'Invalid' },
+    { pt: 'Erros', en: 'Errors' }
   ],
-  REPORT_NAME: 'Principais Indicadores das Amostras',
+  REPORT_NAME: { pt: 'Principais Indicadores das Amostras', en: 'Key Sample Indicators' },
   TAB_OPTIONS: [
     { value: "ultra", label: "Ultra" },
     { value: "xdr", label: "XDR" },
@@ -130,11 +125,11 @@ MAIN_CARD_OPTIONS: {
     HEIGHT: "auto",
     LAB_TYPE: "poc",
     REPORT_TYPE: "national",
-    SUBTITLE: "Últimos 12 meses",
+    SUBTITLE: LAST_12_MONTHS,
 } as const,
 EXPORT_OPTIONS: {
-    EXCEL_LABEL: "Exportar para Excel",
-    IMAGE_LABEL: "Exportar imagem",
-    RESTART_LABEL: "Reiniciar o relatorio",
+    EXCEL_LABEL: MENU_LABELS.EXPORT_EXCEL,
+    IMAGE_LABEL: MENU_LABELS.EXPORT_IMAGE,
+    RESTART_LABEL: { pt: "Reiniciar o relatorio", en: "Reset report" },
 } as const,
 };

@@ -2,6 +2,9 @@
 // Handles Excel export functionality with proper data formatting and styling
 
 import * as XLSX from 'xlsx';
+import { tr, type Locale } from "@repo/design_system/i18n/locale";
+import { FACILITY_TYPE_LABELS, FACILITY_FALLBACK_LABEL, rangeConnector } from "../shared/i18n";
+import { DRUG_LABELS, RESULT_LABELS } from "./actions";
 
 interface ExcelExportOptions {
   data: any[];
@@ -38,32 +41,18 @@ export function prepareChartDataForExcel(
   chartLabels: string[],
   chartSeries: any[],
   reportState: any,
-  getFacilityProperty: (facilityType: string, label: string) => any
+  getFacilityProperty: (facilityType: string, label: string) => any,
+  locale: Locale = "pt"
 ): any[] {
   if (!chartLabels || chartLabels.length === 0) {
     return [];
   }
 
-  const facilityTypeLabels = {
-    province: "Província",
-    district: "Distrito",
-    clinic: "Unidade Sanitária"
-  };
-
-  const facilityTypeLabel = facilityTypeLabels[reportState.facilityType] || "Unidade";
+  const facilityTypeLabel = tr(locale, FACILITY_TYPE_LABELS[reportState.facilityType] || FACILITY_FALLBACK_LABEL);
 
   // Get drug label for display
-  const drugLabels = {
-    "Rifampicin": "Rifampicina",
-    "Isoniazid": "Isoniazida",
-    "Fluoroquinolona": "Fluoroquinolona",
-    "Kanamicin": "Kanamicina",
-    "Amikacin": "Amicacina",
-    "Capreomicin": "Capreomicina",
-    "Ethionamide": "Etionamida"
-  };
-
-  const selectedDrugLabel = drugLabels[reportState.selectedDrug] || reportState.selectedDrug;
+  const drugLabel = DRUG_LABELS[reportState.selectedDrug];
+  const selectedDrugLabel = drugLabel ? tr(locale, drugLabel) : reportState.selectedDrug;
 
   // Helper function to get drug data safely
   const getDrugData = (item: any, drug: string, type: string) => {
@@ -76,12 +65,12 @@ export function prepareChartDataForExcel(
 
   return reportState.data.map(item => ({
     [facilityTypeLabel]: item.Facility,
-    "Medicamento": selectedDrugLabel,
-    "Resistente": getDrugData(item, reportState.selectedDrug, 'Resistance_Detected'),
-    "Sensível": getDrugData(item, reportState.selectedDrug, 'Resistance_Not_Detected'),
-    "Indeterminado": getDrugData(item, reportState.selectedDrug, 'Resistance_Indeterminate'),
-    "Tipo de Resultado": reportState.activeTab.toUpperCase(),
-    "Período": `${reportState.timeInterval.startDate} à ${reportState.timeInterval.endDate}`
+    [tr(locale, "Medicamento", "Drug")]: selectedDrugLabel,
+    [tr(locale, RESULT_LABELS.RESISTANT)]: getDrugData(item, reportState.selectedDrug, 'Resistance_Detected'),
+    [tr(locale, RESULT_LABELS.SUSCEPTIBLE)]: getDrugData(item, reportState.selectedDrug, 'Resistance_Not_Detected'),
+    [tr(locale, RESULT_LABELS.INDETERMINATE)]: getDrugData(item, reportState.selectedDrug, 'Resistance_Indeterminate'),
+    [tr(locale, "Tipo de Resultado", "Result Type")]: reportState.activeTab.toUpperCase(),
+    [tr(locale, "Período", "Period")]: `${reportState.timeInterval.startDate} ${rangeConnector(locale)} ${reportState.timeInterval.endDate}`
   }));
 }
 
@@ -219,14 +208,16 @@ export async function exportChartToExcel(
   chartData: { labels: string[], series: any[] },
   reportState: any,
   reportName: string,
-  getFacilityProperty: (facilityType: string, label: string) => any
+  getFacilityProperty: (facilityType: string, label: string) => any,
+  locale: Locale = "pt"
 ): Promise<void> {
   // Prepare data
   const exportData = prepareChartDataForExcel(
     chartData.labels,
     chartData.series,
     reportState,
-    getFacilityProperty
+    getFacilityProperty,
+    locale
   );
 
 // Função para construir o título

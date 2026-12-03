@@ -1,5 +1,7 @@
 import { LabType } from "./actions";
 import { getLastTwelveMonths } from "./actions";
+import type { Locale } from "@repo/design_system/i18n/locale";
+import { formatDateLong } from "../i18n";
 
 // API Configuration
 export const API_CONFIG = {
@@ -38,32 +40,32 @@ export const CHART_CONFIG = {
 
 // UI Configuration
 export const UI_CONFIG = {
-  REPORT_NAME: "Amostras Rejeitadas por Mês e Motivo",
+  REPORT_NAME: { pt: "Amostras Rejeitadas por Mês e Motivo", en: "Rejected Samples by Month and Reason" },
   TABS: [
     { value: "Ultra", label: "Ultra" },
     { value: "XDR", label: "XDR" },
   ],
   EXPORT_OPTIONS: {
-    EXCEL_LABEL: "Exportar para Excel",
-    IMAGE_LABEL: "Exportar como Imagem",
-    RESTART_LABEL: "Reiniciar",
+    EXCEL_LABEL: { pt: "Exportar para Excel", en: "Export to Excel" },
+    IMAGE_LABEL: { pt: "Exportar como Imagem", en: "Export as image" },
+    RESTART_LABEL: { pt: "Reiniciar", en: "Reset" },
   },
   BUTTONS: {
     EXPORT_EXCEL: {
       icon: "PiMicrosoftExcelLogoFill",
-      tooltip: "Exportar para Excel",
+      tooltip: { pt: "Exportar para Excel", en: "Export to Excel" },
     },
     EXPORT_IMAGE: {
       icon: "IoImageOutline", 
-      tooltip: "Exportar como Imagem",
+      tooltip: { pt: "Exportar como Imagem", en: "Export as image" },
     },
     RESTART: {
       icon: "VscDebugRestart",
-      tooltip: "Reiniciar",
+      tooltip: { pt: "Reiniciar", en: "Reset" },
     },
     DOCS: {
       icon: "HiOutlineDocumentText",
-      tooltip: "Documentação",
+      tooltip: { pt: "Documentação", en: "Documentation" },
     },
   },
 } as const;
@@ -81,16 +83,6 @@ export const getGenexpertResultType = (activeTab: ActiveTab): string => {
   return activeTab === "Ultra" ? "Ultra 6 Cores" : "XDR 10 Cores";
 };
 
-export const formatDateInPortuguese = (dateString: string): string => {
-  const months = [
-    "janeiro", "fevereiro", "março", "abril", "maio", "junho",
-    "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"
-  ];
-  
-  const date = new Date(dateString);
-  const day = date.getDate();
-  const month = months[date.getMonth()];
-  const year = date.getFullYear();
-  
-  return `${day} de ${month} de ${year}`;
+export const formatDateInPortuguese = (dateString: string, locale: Locale = "pt"): string => {
+  return formatDateLong(dateString, locale);
 };

@@ -1,3 +1,5 @@
+import { tr, type Locale } from "@repo/design_system/i18n/locale";
+
 
 // Types
 export type Data = {
@@ -156,7 +158,8 @@ export const buildApiParams = (
 
 export const prepareChartData = (
   data: Data[],
-  drug: string 
+  drug: string,
+  locale: Locale = "pt"
 ) => {
   const ageGroups = [
     "0_4", "5_9", "10_14", "15_19", "20_24", "25_29", "30_34", "35_39",
@@ -185,17 +188,17 @@ export const prepareChartData = (
 
   const series = [
     {
-      name: "Resistente",
+      name: tr(locale, "Resistente", "Resistant"),
       data: ageGroups.map(ageGroup => sumByAgeGroupAndType(ageGroup, "Resistance_Detected")),
       group: "apexcharts-axis-0"
     },
     {
-      name: "Sensível",
+      name: tr(locale, "Sensível", "Susceptible"),
       data: ageGroups.map(ageGroup => sumByAgeGroupAndType(ageGroup, "Resistance_Not_Detected")),
       group: "apexcharts-axis-0"
     },
     {
-      name: "Indeterminado",
+      name: tr(locale, "Indeterminado", "Indeterminate"),
       data: ageGroups.map(ageGroup => sumByAgeGroupAndType(ageGroup, "Resistance_Indeterminate")),
       group: "apexcharts-axis-0"
     }

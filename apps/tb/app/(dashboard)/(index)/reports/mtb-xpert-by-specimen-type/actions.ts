@@ -11,6 +11,8 @@ import {
   CHART_CONFIG,
   AgeProps
 } from './constants';
+import { tr, type Locale } from '@repo/design_system/i18n/locale';
+import { MONTHS, MONTHS_SHORT } from '@repo/design_system/i18n/format';
 
 // Portuguese month names mapping
 const PORTUGUESE_MONTHS: Record<string, { full: string; short: string }> = {
@@ -43,8 +45,17 @@ const PORTUGUESE_MONTHS: Record<string, { full: string; short: string }> = {
 /**
  * Format month label based on data span
  */
-const formatMonthLabel = (monthName: string, year: number, shouldIncludeYear: boolean): string => {
+const MONTH_INDEX: Record<string, number> = Object.fromEntries(
+  Object.keys(PORTUGUESE_MONTHS).map((name, i) => [name, i % 12])
+);
+
+const formatMonthLabel = (monthName: string, year: number, shouldIncludeYear: boolean, locale: Locale = 'pt'): string => {
   const monthData = PORTUGUESE_MONTHS[monthName];
+
+  if (monthData && locale === 'en') {
+    const index = MONTH_INDEX[monthName];
+    return shouldIncludeYear ? `${MONTHS_SHORT.en[index]} ${year}` : MONTHS.en[index];
+  }
 
   if (!monthData) {
     return shouldIncludeYear ? `${monthName.substring(0, 3)} ${year}` : monthName;
@@ -125,7 +136,7 @@ export const fetchSpecimenTypeData = async (
     });
 
     if (!response.data || !Array.isArray(response.data)) {
-      throw new Error('Dados inválidos recebidos da API');
+      throw new Error('Invalid data received from the API');
     }
 
     return response.data;
@@ -152,7 +163,7 @@ const calculateSpecimenTotal = (specimenData: AgeProps | null | undefined): numb
 /**
  * Prepares chart data for the stacked chart component
  */
-export const prepareChartData = (data: Data[]): ChartData => {
+export const prepareChartData = (data: Data[], locale: Locale = 'pt'): ChartData => {
   if (!data || data.length === 0) {
     return {
       labels: [],
@@ -161,36 +172,36 @@ export const prepareChartData = (data: Data[]): ChartData => {
   }
 
   const includeYear = shouldShowYearInLabels(data);
-  const labels = data.map((item) => formatMonthLabel(item?.Month_Name || '', item?.Year, includeYear));
+  const labels = data.map((item) => formatMonthLabel(item?.Month_Name || '', item?.Year, includeYear, locale));
 
   const series: SpecimenTypeData[] = [
     {
-      name: CHART_CONFIG.SPECIMEN_TYPES.SPUTUM.label,
+      name: tr(locale, CHART_CONFIG.SPECIMEN_TYPES.SPUTUM.label),
       data: data.map((item) => calculateSpecimenTotal(item?.Specimen_Types?.Sputum)),
       group: 'apexcharts-axis-0'
     },
     {
-      name: CHART_CONFIG.SPECIMEN_TYPES.FECES.label,
+      name: tr(locale, CHART_CONFIG.SPECIMEN_TYPES.FECES.label),
       data: data.map((item) => calculateSpecimenTotal(item?.Specimen_Types?.Feces)),
       group: 'apexcharts-axis-0'
     },
     {
-      name: CHART_CONFIG.SPECIMEN_TYPES.URINE.label,
+      name: tr(locale, CHART_CONFIG.SPECIMEN_TYPES.URINE.label),
       data: data.map((item) => calculateSpecimenTotal(item?.Specimen_Types?.Urine)),
       group: 'apexcharts-axis-0'
     },
     {
-      name: CHART_CONFIG.SPECIMEN_TYPES.BLOOD.label,
+      name: tr(locale, CHART_CONFIG.SPECIMEN_TYPES.BLOOD.label),
       data: data.map((item) => calculateSpecimenTotal(item?.Specimen_Types?.Blood)),
       group: 'apexcharts-axis-0'
     },
     {
-      name: CHART_CONFIG.SPECIMEN_TYPES.PLEURAL_FLUID.label,
+      name: tr(locale, CHART_CONFIG.SPECIMEN_TYPES.PLEURAL_FLUID.label),
       data: data.map((item) => calculateSpecimenTotal(item?.Specimen_Types?.PL)),
       group: 'apexcharts-axis-0'
     },
     {
-      name: CHART_CONFIG.SPECIMEN_TYPES.OTHER.label,
+      name: tr(locale, CHART_CONFIG.SPECIMEN_TYPES.OTHER.label),
       data: data.map((item) => calculateSpecimenTotal(item?.Specimen_Types?.Other)),
       group: 'apexcharts-axis-0'
     },
@@ -237,32 +248,32 @@ export const prepareExcelData = (data: Data[]): any[] => {
 /**
  * Formats error messages for user display
  */
-export const formatErrorMessage = (error: any): string => {
+export const formatErrorMessage = (error: any, locale: Locale = 'pt'): string => {
   if (axios.isAxiosError(error)) {
     if (error.code === 'ECONNABORTED') {
-      return 'Tempo limite excedido. Tente novamente.';
+      return tr(locale, 'Tempo limite excedido. Tente novamente.', 'Request timed out. Please try again.');
     }
     
     if (error.response?.status === 404) {
-      return 'Dados não encontrados para o período selecionado.';
+      return tr(locale, 'Dados não encontrados para o período selecionado.', 'No data found for the selected period.');
     }
     
     if (error.response?.status >= 500) {
-      return 'Erro interno do servidor. Tente novamente mais tarde.';
+      return tr(locale, 'Erro interno do servidor. Tente novamente mais tarde.', 'Internal server error. Please try again later.');
     }
     
     if (error.message.includes('Network Error')) {
-      return 'Erro de conexão. Verifique sua internet e tente novamente.';
+      return tr(locale, 'Erro de conexão. Verifique sua internet e tente novamente.', 'Connection error. Check your internet connection and try again.');
     }
     
-    return error.response?.data?.message || error.message || 'Erro ao carregar dados';
+    return error.response?.data?.message || error.message || tr(locale, 'Erro ao carregar dados', 'Error loading data');
   }
   
   if (error instanceof Error) {
     return error.message;
   }
   
-  return 'Erro desconhecido ao carregar dados';
+  return tr(locale, 'Erro desconhecido ao carregar dados', 'Unknown error loading data');
 };
 
 // ============================================================================

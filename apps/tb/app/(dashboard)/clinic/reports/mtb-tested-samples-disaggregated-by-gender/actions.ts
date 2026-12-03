@@ -1,6 +1,7 @@
 import axios, { AxiosError } from "axios";
 import { API_CONFIG, CHART_CONFIG } from "./constants";
 import { api } from "../../../../../config/api";
+import { tr, type Locale } from "@repo/design_system/i18n/locale";
 
 // ============================================================================
 // TYPES
@@ -122,7 +123,7 @@ export const createFacilityOptions = (
 // DATA TRANSFORMATION
 // ============================================================================
 
-export const prepareChartData = (data: Data[]): ChartData => {
+export const prepareChartData = (data: Data[], locale: Locale = "pt"): ChartData => {
     if (!data || data.length === 0) {
         return { labels: [], series: [] };
     }
@@ -133,26 +134,26 @@ export const prepareChartData = (data: Data[]): ChartData => {
     const series = [
         // Male Group - Stacked (Orange/Red variations)
         {
-            name: "Masculino - Resistente",
+            name: tr(locale, "Masculino - Resistente", "Male - Resistant"),
             data: data.map(item => item.Rif_Det_Male),
             group: "masculino",
             color: "#00695c", // Darker orange/red for better contrast
         },
         {
-            name: "Masculino - Sensível",
+            name: tr(locale, "Masculino - Sensível", "Male - Susceptible"),
             data: data.map(item => item.Rif_NotDet_Male),
             group: "masculino",
             color: "#4db6ac", // Lighter orange/red
         },
         // Female Group - Stacked (Teal/Blue variations)
         {
-            name: "Feminino - Resistente",
+            name: tr(locale, "Feminino - Resistente", "Female - Resistant"),
             data: data.map(item => item.Rif_Det_Female),
             group: "feminino",
             color: "#d63900", // Darker teal for better contrast 
         },
         {
-            name: "Feminino - Sensível",
+            name: tr(locale, "Feminino - Sensível", "Female - Susceptible"),
             data: data.map(item => item.Rif_NotDet_Female),
             group: "feminino",
             color: "#ff7a47", // Lighter teal 

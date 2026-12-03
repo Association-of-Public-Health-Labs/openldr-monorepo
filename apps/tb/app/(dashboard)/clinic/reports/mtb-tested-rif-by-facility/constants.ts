@@ -1,3 +1,4 @@
+import type { Localized } from "@repo/design_system/i18n/locale";
 import { FacilityType } from "./actions";
 import { getLastTwelveMonths } from "./actions";
 
@@ -13,14 +14,14 @@ export const DEFAULTS = {
   FACILITY_TYPE: "province" as FacilityType,
   ACTIVE_TAB: "ultra" as const,
   DISAGGREGATION: false,
-  REPORT_NAME: "Relatório de Resistência a Rifampicina",
+  REPORT_NAME: { pt: "Relatório de Resistência a Rifampicina", en: "Rifampicin Resistance Report" } as Localized,
 } as const;
 
 // Chart Configuration
 export const CHART_CONFIG = {
   HEIGHT: 350,
   CHART_ID: "clinic_tested_samples_resistance_rifampicin_chart",
-  SERIES_NAME: "Relatório de Resistência a Rifampicina",
+  SERIES_NAME: { pt: "Relatório de Resistência a Rifampicina", en: "Rifampicin Resistance Report" } as Localized,
 } as const;
 
 // UI Configuration
@@ -33,6 +34,6 @@ export const UI_CONFIG = {
     HEIGHT: "auto",
     LAB_TYPE: "poc",
     REPORT_TYPE: "facility",
-    SUBTITLE: "Últimos 12 meses",
+    SUBTITLE: { pt: "Últimos 12 meses", en: "Last 12 months" } as Localized,
   } as const,
 } as const;

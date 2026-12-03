@@ -1,5 +1,7 @@
 import * as XLSX from 'xlsx';
 import { Data } from './actions';
+import { getLocale } from '@repo/design_system/i18n/store';
+import { tr } from '@repo/design_system/i18n/locale';
 
 // Data validation
 export const validateExportData = (data: Data[]): boolean => {
@@ -96,7 +98,7 @@ export const createAndSaveWorkbook = (
   filename: string
 ) => {
   const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, worksheet, 'Amostras Rejeitadas');
+  XLSX.utils.book_append_sheet(workbook, worksheet, tr(getLocale(), 'Amostras Rejeitadas', 'Rejected Samples'));
   XLSX.writeFile(workbook, filename);
 };
 
@@ -108,7 +110,7 @@ export const exportChartToExcel = (
 ) => {
   try {
     if (!validateExportData(data)) {
-      throw new Error('Dados inválidos para exportação');
+      throw new Error(tr(getLocale(), 'Dados inválidos para exportação', 'Invalid data for export'));
     }
 
     const chartData = prepareChartDataForExcel(data);

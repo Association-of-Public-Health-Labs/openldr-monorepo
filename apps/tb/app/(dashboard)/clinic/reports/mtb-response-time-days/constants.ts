@@ -1,3 +1,6 @@
+import { tr, type Locale, type Localized } from "@repo/design_system/i18n/locale";
+import { formatLongDate } from "@repo/design_system/i18n/format";
+
 // ============================================================================
 // TYPES
 // ============================================================================
@@ -82,28 +85,28 @@ export type TimeIntervalType =
 export interface IntervalBucketConfig {
   goodKey: string;
   badKey: string;
-  goodLabel: string;
-  badLabel: string;
+  goodLabel: Localized;
+  badLabel: Localized;
 }
 
 export const INTERVAL_BUCKETS: Record<TimeIntervalType, IntervalBucketConfig> = {
   colheita_us__recepcao_lab: {
     goodKey: "<5",
     badKey: ">5",
-    goodLabel: "≤ 5 dias",
-    badLabel: "> 5 dias",
+    goodLabel: { pt: "≤ 5 dias", en: "≤ 5 days" },
+    badLabel: { pt: "> 5 dias", en: "> 5 days" },
   },
   colheita_us__validacao_no_lab: {
     goodKey: "<7",
     badKey: ">7",
-    goodLabel: "≤ 7 dias",
-    badLabel: "> 7 dias",
+    goodLabel: { pt: "≤ 7 dias", en: "≤ 7 days" },
+    badLabel: { pt: "> 7 dias", en: "> 7 days" },
   },
   recepcao_lab__validacao_no_lab: {
     goodKey: "<2",
     badKey: ">2",
-    goodLabel: "≤ 2 dias",
-    badLabel: "> 2 dias",
+    goodLabel: { pt: "≤ 2 dias", en: "≤ 2 days" },
+    badLabel: { pt: "> 2 dias", en: "> 2 days" },
   },
 };
 
@@ -148,7 +151,7 @@ export const DEFAULTS = {
   FACILITY_TYPE: "province" as FacilityType,
   ACTIVE_TAB: "ultra" as ActiveTab,
   DISAGGREGATION: false,
-  REPORT_NAME: "Tempo de resposta em Dias",
+  REPORT_NAME: { pt: "Tempo de resposta em Dias", en: "Turnaround Time in Days" } as Localized,
   TIME_INTERVAL_TYPE: "colheita_us__recepcao_lab" as TimeIntervalType,
 } as const;
 
@@ -159,7 +162,7 @@ export const DEFAULTS = {
 export const CHART_CONFIG = {
   HEIGHT: 350,
   CHART_ID: "mtb_response_time_days_chart",
-  SERIES_NAME: "Tempo de Resposta",
+  SERIES_NAME: { pt: "Tempo de Resposta", en: "Turnaround Time" } as Localized,
   COLORS: {
     GOOD: "#009689", // Green - dentro do alvo
     BAD: "#ef4444", // Red - fora do alvo
@@ -183,7 +186,7 @@ export const UI_CONFIG = {
     HEIGHT: "auto",
     LAB_TYPE: "poc",
     REPORT_TYPE: "facility",
-    SUBTITLE: "Últimos 12 meses",
+    SUBTITLE: { pt: "Últimos 12 meses", en: "Last 12 months" } as Localized,
   } as const,
 } as const;
 
@@ -194,15 +197,15 @@ export const UI_CONFIG = {
 export const TIME_INTERVAL_OPTIONS = [
   {
     value: "colheita_us__recepcao_lab" as TimeIntervalType,
-    label: "Colheita US → Recepção Lab",
+    label: { pt: "Colheita US → Recepção Lab", en: "HF Collection → Lab Reception" } as Localized,
   },
   {
     value: "colheita_us__validacao_no_lab" as TimeIntervalType,
-    label: "Colheita US → Validação no Lab",
+    label: { pt: "Colheita US → Validação no Lab", en: "HF Collection → Lab Validation" } as Localized,
   },
   {
     value: "recepcao_lab__validacao_no_lab" as TimeIntervalType,
-    label: "Recepção Lab → Validação no Lab",
+    label: { pt: "Recepção Lab → Validação no Lab", en: "Lab Reception → Lab Validation" } as Localized,
   },
 ] as const;
 
@@ -234,31 +237,21 @@ export function getGenexpertResultType(activeTab: ActiveTab): string {
 /**
  * Format date in Portuguese
  */
-export function formatDateInPortuguese(dateString: string): string {
-  const date = new Date(dateString);
-  const months = [
-    "janeiro", "fevereiro", "março", "abril", "maio", "junho",
-    "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"
-  ];
-  
-  const day = date.getDate();
-  const month = months[date.getMonth()];
-  const year = date.getFullYear();
-  
-  return `${day} de ${month} de ${year}`;
+export function formatDateInPortuguese(dateString: string, locale: Locale = "pt"): string {
+  return formatLongDate(new Date(dateString), locale);
 }
 
 /**
  * Get report name based on time interval type
  */
-export function getReportName(timeIntervalType: TimeIntervalType): string {
-  const intervalLabels: Record<TimeIntervalType, string> = {
-    "colheita_us__recepcao_lab": "Colheita US → Recepção Lab",
-    "colheita_us__validacao_no_lab": "Colheita US → Validação no Lab",
-    "recepcao_lab__validacao_no_lab": "Recepção Lab → Validação no Lab",
+export function getReportName(timeIntervalType: TimeIntervalType, locale: Locale = "pt"): string {
+  const intervalLabels: Record<TimeIntervalType, Localized> = {
+    "colheita_us__recepcao_lab": { pt: "Colheita US → Recepção Lab", en: "HF Collection → Lab Reception" },
+    "colheita_us__validacao_no_lab": { pt: "Colheita US → Validação no Lab", en: "HF Collection → Lab Validation" },
+    "recepcao_lab__validacao_no_lab": { pt: "Recepção Lab → Validação no Lab", en: "Lab Reception → Lab Validation" },
   };
 
-  return `Tempo de Resposta - ${intervalLabels[timeIntervalType]}`;
+  return `${tr(locale, "Tempo de Resposta", "Turnaround Time")} - ${tr(locale, intervalLabels[timeIntervalType])}`;
 }
 
 /**

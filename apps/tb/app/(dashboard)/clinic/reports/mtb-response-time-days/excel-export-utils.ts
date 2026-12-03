@@ -2,6 +2,8 @@ import * as XLSX from 'xlsx';
 // Removed file-saver import - using native browser APIs instead
 // import { formatDateInPortuguese } from './constants';
 import { formatDateInPortuguese, ExcelData } from './constants';
+import { tr, type Locale } from '@repo/design_system/i18n/locale';
+import { getLocale } from '@repo/design_system/i18n/store';
 
 // ============================================================================
 // UTILITY FUNCTIONS
@@ -34,7 +36,8 @@ function prepareChartDataForExcel(
   data: ExcelData[],
   reportName: string,
   intervalType: string,
-  subtitle: string
+  subtitle: string,
+  locale: Locale = "pt"
 ): any[][] {
   if (!validateExportData(data)) {
     throw new Error('Dados inválidos para exportação');
@@ -44,7 +47,7 @@ function prepareChartDataForExcel(
   const badLabel = data[0].badLabel;
 
   const headers = [
-    'Unidade Sanitária',
+    tr(locale, 'Unidade Sanitária', 'Health facility'),
     goodLabel,
     badLabel,
     'Total'
@@ -146,10 +149,11 @@ function downloadBlob(blob: Blob, filename: string): void {
  */
 function createAndSaveWorkbook(
   ws: XLSX.WorkSheet,
-  filename: string
+  filename: string,
+  locale: Locale = "pt"
 ): void {
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Tempo de Resposta');
+  XLSX.utils.book_append_sheet(wb, ws, tr(locale, 'Tempo de Resposta', 'Turnaround Time'));
   
   const excelBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
   const blob = new Blob([excelBuffer], { 
@@ -173,7 +177,8 @@ export function exportChartToExcel(
   reportName: string,
   intervalType: string,
   subtitle: string,
-  facilityType: string
+  facilityType: string,
+  locale: Locale = getLocale()
 ): void {
   try {
     if (!validateExportData(data)) {
@@ -185,7 +190,8 @@ export function exportChartToExcel(
       data,
       reportName,
       intervalType,
-      subtitle
+      subtitle,
+      locale
     );
 
     // Create formatted worksheet
@@ -198,7 +204,7 @@ export function exportChartToExcel(
     const timestamp = new Date().toISOString().split('T')[0];
     const finalFilename = `${filename}_${timestamp}.xlsx`;
     
-    createAndSaveWorkbook(ws, finalFilename);
+    createAndSaveWorkbook(ws, finalFilename, locale);
     
     console.log('Excel export completed successfully');
     

@@ -8,6 +8,8 @@ import {
     CHART_CONFIG,
     getGenexpertResultType 
 } from "./constants";
+import { tr, type Locale } from "@repo/design_system/i18n/locale";
+import { formatDateLong } from "../i18n";
 
 // =============================================================================
 // API FUNCTIONS
@@ -72,28 +74,28 @@ export const fetchDataFromApi = async (
 // DATA PROCESSING FUNCTIONS
 // =============================================================================
 
-export const prepareChartData = (data: Data[]) => {
+export const prepareChartData = (data: Data[], locale: Locale = "pt") => {
     if (data.length === 0) {
         return {
             labels: [...DEFAULTS.AGE_GROUPS],
             series: [
                 {
-                    name: CHART_CONFIG.SERIES_NAMES.DETECTED,
+                    name: tr(locale, CHART_CONFIG.SERIES_NAMES.DETECTED),
                     data: new Array(DEFAULTS.AGE_GROUPS.length).fill(0),
                     group: 'apexcharts-axis-0'
                 },
                 {
-                    name: CHART_CONFIG.SERIES_NAMES.NOT_DETECTED,
+                    name: tr(locale, CHART_CONFIG.SERIES_NAMES.NOT_DETECTED),
                     data: new Array(DEFAULTS.AGE_GROUPS.length).fill(0),
                     group: 'apexcharts-axis-0'
                 },
                 {
-                    name: CHART_CONFIG.SERIES_NAMES.ERRORS,
+                    name: tr(locale, CHART_CONFIG.SERIES_NAMES.ERRORS),
                     data: new Array(DEFAULTS.AGE_GROUPS.length).fill(0),
                     group: 'apexcharts-axis-0'
                 },
                 {
-                    name: CHART_CONFIG.SERIES_NAMES.INVALID,
+                    name: tr(locale, CHART_CONFIG.SERIES_NAMES.INVALID),
                     data: new Array(DEFAULTS.AGE_GROUPS.length).fill(0),
                     group: 'apexcharts-axis-0'
                 },
@@ -124,22 +126,22 @@ export const prepareChartData = (data: Data[]) => {
 
     const series = [
         {
-            name: CHART_CONFIG.SERIES_NAMES.DETECTED,
+            name: tr(locale, CHART_CONFIG.SERIES_NAMES.DETECTED),
             data: labels.map(label => ageGroupData[label]?.Detected_Samples || 0),
             group: 'apexcharts-axis-0'
         },
         {
-            name: CHART_CONFIG.SERIES_NAMES.NOT_DETECTED,
+            name: tr(locale, CHART_CONFIG.SERIES_NAMES.NOT_DETECTED),
             data: labels.map(label => ageGroupData[label]?.Not_Detected_Samples || 0),
             group: 'apexcharts-axis-0'
         },
         {
-            name: CHART_CONFIG.SERIES_NAMES.ERRORS,
+            name: tr(locale, CHART_CONFIG.SERIES_NAMES.ERRORS),
             data: labels.map(label => ageGroupData[label]?.Errors || 0),
             group: 'apexcharts-axis-0'
         },
         {
-            name: CHART_CONFIG.SERIES_NAMES.INVALID,
+            name: tr(locale, CHART_CONFIG.SERIES_NAMES.INVALID),
             data: labels.map(label => ageGroupData[label]?.Invalid_Samples || 0),
             group: 'apexcharts-axis-0'
         },
@@ -218,16 +220,6 @@ export const getLastTwelveMonths = (): TimeInterval => {
     };
 };
 
-export const formatDateInPortuguese = (dateString: string): string => {
-    const months = [
-        'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
-        'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'
-    ];
-    
-    const date = new Date(dateString);
-    const day = date.getDate();
-    const month = months[date.getMonth()];
-    const year = date.getFullYear();
-    
-    return `${day} de ${month} de ${year}`;
+export const formatDateInPortuguese = (dateString: string, locale: Locale = "pt"): string => {
+    return formatDateLong(dateString, locale);
 };

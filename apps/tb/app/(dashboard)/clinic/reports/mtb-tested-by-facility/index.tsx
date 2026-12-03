@@ -6,7 +6,8 @@ import { PiMicrosoftExcelLogoFill } from "react-icons/pi";
 import { IoImageOutline } from "react-icons/io5";
 import { VscDebugRestart } from "react-icons/vsc";
 import { MainCard } from "@repo/design_system/app/organisms/cards/MainCard";
-import { periodLabel } from "@repo/design_system/lib/period";
+import { useI18n } from "@repo/design_system/i18n/store";
+import { MENU_LABELS, reportPeriodLabel, formatReportDateRange } from "../shared/i18n";
 import { Tabs, TabsContent } from "@repo/design_system/components/ui/tabs";
 import { SegmentedTabsList, SegmentedTabsTrigger } from "@repo/design_system/components/ui/segmented-tabs";
 import {
@@ -62,6 +63,8 @@ interface PatientDialogState {
 export default function MTBTestedByFacility() {
     const { user } = useUser();
     const { getToken } = useAuth();
+    const { locale, t } = useI18n();
+    const reportName = t(DEFAULTS.REPORT_NAME);
     // ============================================================================
     // STATE
     // ============================================================================
@@ -92,18 +95,8 @@ export default function MTBTestedByFacility() {
     // Dynamic subtitle that combines time interval and clicked labels
     const dynamicSubtitle = useMemo(() => {
         const { startDate, endDate } = reportState.timeInterval;
-        // Format dates to dd-MMM-yyyy
-        const formatDate = (dateString: string) => {
-            const date = new Date(dateString);
-            const day = date.getDate().toString().padStart(2, '0');
-            const month = date.toLocaleDateString('pt-BR', { month: 'long' });
-            const year = date.getFullYear();
-            return `${day} de ${month} de ${year}`;
-        };
-
-        const formattedStartDate = formatDate(startDate);
-        const formattedEndDate = formatDate(endDate);
-        const dateRange = periodLabel(startDate, endDate, () => `${formattedStartDate} à ${formattedEndDate}`);
+        // "05 de março de 2025 à 05 de março de 2026" / "Últimos 12 meses"
+        const dateRange = reportPeriodLabel(startDate, endDate, locale);
 
         if (clickedLabels.length === 0) {
             return dateRange;
@@ -111,12 +104,12 @@ export default function MTBTestedByFacility() {
 
         const labelsText = clickedLabels.join(' → ');
         return `${dateRange} | ${labelsText}`;
-    }, [reportState, clickedLabels]);
+    }, [reportState, clickedLabels, locale]);
 
 
     const chartData = useMemo(() =>
-        prepareChartData(reportState.data),
-        [reportState.data]
+        prepareChartData(reportState.data, locale),
+        [reportState.data, locale]
     );
 
     // ============================================================================
@@ -266,13 +259,13 @@ export default function MTBTestedByFacility() {
     const getFacilityProperty = (facilityType: FacilityType, label: string) => {
         switch (facilityType) {
             case 'province':
-                return { Província: label };
+                return { [t('Província', 'Province')]: label };
             case 'district':
-                return { Distrito: label };
+                return { [t('Distrito', 'District')]: label };
             case 'clinic':
-                return { 'Unidade Sanitária': label };
+                return { [t('Unidade Sanitária', 'Health facility')]: label };
             default:
-                return { Localização: label };
+                return { [t('Localização', 'Location')]: label };
         }
     };
 
@@ -305,31 +298,21 @@ export default function MTBTestedByFacility() {
             await exportChartToExcel(
                 chartData,
                 reportState,
-                DEFAULTS.REPORT_NAME,
-                getFacilityProperty
+                reportName,
+                getFacilityProperty,
+                locale
             );
         } catch (error) {
             console.error("Failed to export to Excel:", error);
             // Optionally, show an error message to the user
         }
-    }, [chartData, reportState]);
+    }, [chartData, reportState, reportName, locale]);
 
     const handleExportToImage = useCallback(async () => {
         try {
             const { startDate, endDate } = reportState.timeInterval;
-            // Format dates to dd-MMM-yyyy
-            const formatDate = (dateString: string) => {
-                const date = new Date(dateString);
-                const day = date.getDate().toString().padStart(2, '0');
-                const month = date.toLocaleDateString('pt-BR', { month: 'long' });
-                const year = date.getFullYear();
-                return `${day} de ${month} de ${year}`;
-            };
-
-            const formattedStartDate = formatDate(startDate);
-            const formattedEndDate = formatDate(endDate);
-            const dateRange = `${formattedStartDate} à ${formattedEndDate}`;
-            const fileName = `${DEFAULTS.REPORT_NAME}_${dateRange}`;
+            const dateRange = formatReportDateRange(startDate, endDate, locale);
+            const fileName = `${reportName}_${dateRange}`;
 
             await exportChart({
                 chartId: CHART_CONFIG.CHART_ID,
@@ -339,7 +322,7 @@ export default function MTBTestedByFacility() {
             console.error("Failed to export chart:", error);
             // Optionally, show an error message to the user
         }
-    }, [reportState.timeInterval]);
+    }, [reportState.timeInterval, reportName, locale]);
 
     // ============================================================================
     // MEMOIZED VALUES (moved after function definitions)
@@ -349,22 +332,22 @@ export default function MTBTestedByFacility() {
         {
             action: handleExportToExcel,
             icon: <PiMicrosoftExcelLogoFill size={20} />,
-            label: "Exportar para Excel",
+            label: t(MENU_LABELS.EXPORT_EXCEL),
             type: "primary" as const
         },
         {
             action: handleExportToImage,
             icon: <IoImageOutline size={20} />,
-            label: "Exportar imagem",
+            label: t(MENU_LABELS.EXPORT_IMAGE),
             type: "primary" as const
         },
         {
             action: handleRestart,
             icon: <VscDebugRestart size={20} />,
-            label: "Reiniciar o relatorio",
+            label: t(MENU_LABELS.RESTART),
             type: "primary" as const
         },
-    ], [handleRestart, handleExportToExcel, handleExportToImage]);
+    ], [handleRestart, handleExportToExcel, handleExportToImage, t]);
 
     // ============================================================================
     // EFFECTS
@@ -403,8 +386,8 @@ export default function MTBTestedByFacility() {
                 labType={UI_CONFIG.MAIN_CARD_OPTIONS.LAB_TYPE}
                 loading={reportState.loading}
                 reportType={UI_CONFIG.MAIN_CARD_OPTIONS.REPORT_TYPE}
-                subtitle={dynamicSubtitle || UI_CONFIG.MAIN_CARD_OPTIONS.SUBTITLE}
-                title={DEFAULTS.REPORT_NAME}
+                subtitle={dynamicSubtitle || t(UI_CONFIG.MAIN_CARD_OPTIONS.SUBTITLE)}
+                title={reportName}
                 user={{
                     email: user?.emailAddresses[0].emailAddress,
                     name: user?.fullName || ""

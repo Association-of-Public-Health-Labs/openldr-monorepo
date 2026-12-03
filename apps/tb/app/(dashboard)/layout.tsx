@@ -9,14 +9,16 @@ import { useLayoutSettings } from "@repo/design_system/layout/layoutSettings"
 import { AIChatProvider } from "@repo/ai/src/context/ai-chat-provider"
 import { useUser, useAuth, useClerk } from "@clerk/nextjs"
 import { useSyncUserLocale } from "@repo/design_system/i18n/user-locale"
+import { useT } from "@repo/design_system/i18n/store"
+import type { Localized } from "@repo/design_system/i18n/locale"
 import { usePathname } from "next/navigation"
 import { useUsageBeacon } from "@repo/design_system/hooks/report/use-usage-beacon"
 import { SuggestionProvider } from "@repo/design_system/app/organisms/cards/suggestion-context"
 
-const pathToLabel: Record<string, string> = {
-  "/": "Sumário",
-  "/clinic": "Província",
-  "/patients": "Resultados de Pacientes",
+const pathToLabel: Record<string, Localized> = {
+  "/": { pt: "Sumário", en: "Summary" },
+  "/clinic": { pt: "Província", en: "Province" },
+  "/patients": { pt: "Resultados de Pacientes", en: "Patient Results" },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -26,12 +28,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const { openUserProfile } = useClerk();
   const pathname = usePathname();
   const { settings, setSettings } = useLayoutSettings();
+  const t = useT();
   useUsageBeacon("tb", pathname, () => getToken(), isLoaded && !!isSignedIn);
 
   const nav: ShellNavItem[] = [
-    { label: "Sumário", icon: <IconlyGrid style="two-tone" size={18} />, href: "/" },
-    { label: "Província", icon: <IconlyLocation style="two-tone" size={19} />, href: "/clinic" },
-    { label: "Pacientes", icon: <IconlyPatients style="two-tone" size={19} />, href: "/patients" },
+    { label: t("Sumário", "Summary"), icon: <IconlyGrid style="two-tone" size={18} />, href: "/" },
+    { label: t("Província", "Province"), icon: <IconlyLocation style="two-tone" size={19} />, href: "/clinic" },
+    { label: t("Pacientes", "Patients"), icon: <IconlyPatients style="two-tone" size={19} />, href: "/patients" },
   ].map((option) => ({ ...option, active: option.href === pathname }));
 
   // Clerk is still starting: the Minimals splash, centred on the page.
@@ -48,7 +51,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           onLanguageChange={onLanguageChange}
           access={parseAccess(user?.publicMetadata)}
           dashboard="tb"
-          pageTitle={pathToLabel[pathname]}
+          pageTitle={pathToLabel[pathname] ? t(pathToLabel[pathname]) : undefined}
           nav={nav}
           user={{
             name: user?.fullName || "",

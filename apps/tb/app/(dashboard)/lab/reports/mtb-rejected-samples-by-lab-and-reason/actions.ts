@@ -229,7 +229,7 @@
 //  * Prepare chart data from API response
 //  */
 
-// export const prepareChartData = (data: Data[]) => {
+// export const prepareChartData = (data: Data[], locale: Locale = "pt") => {
 //   if (data.length === 0) {
 //     return { labels: [], series: [] };
 //   }
@@ -305,6 +305,7 @@
 
 
 import { AxiosError } from "axios";
+import { tr, type Locale, type Localized } from "@repo/design_system/i18n/locale";
 import { API_CONFIG, CHART_CONFIG } from "./constants";
 import { api } from "../../../../../config/api";
 
@@ -404,13 +405,13 @@ export const getGenexpertResultType = (activeTab: ActiveTab): string => {
 /**
  * Get report name based on active tab
  */
-export const getReportName = (activeTab: ActiveTab): string => {
-  const reportNames = {
-    ultra: "Amostras Rejeitadas Xpert MTB Ultra",
-    xdr: "Amostras Rejeitadas Xpert MTB XDR"
-  } as const;
+export const getReportName = (activeTab: ActiveTab, locale: Locale = "pt"): string => {
+  const reportNames: Record<ActiveTab, Localized> = {
+    ultra: { pt: "Amostras Rejeitadas Xpert MTB Ultra", en: "Rejected Samples Xpert MTB Ultra" },
+    xdr: { pt: "Amostras Rejeitadas Xpert MTB XDR", en: "Rejected Samples Xpert MTB XDR" }
+  };
   
-  return reportNames[activeTab];
+  return tr(locale, reportNames[activeTab]);
 };
 
 /**
@@ -538,7 +539,7 @@ export const fetchPatientData = async (params: PatientDataParams, token: string)
 /**
  * Prepare chart data from API response
  */
-export const prepareChartData = (data: Data[]): ChartData => {
+export const prepareChartData = (data: Data[], locale: Locale = "pt"): ChartData => {
   if (!data?.length) {
     return { labels: [], series: [] };
   }
@@ -552,47 +553,47 @@ export const prepareChartData = (data: Data[]): ChartData => {
 
   const labels = data.map(item => item.Testing_Facility);
   const series = [{
-    name: 'Amostra Insuficiente',
+    name: tr(locale, 'Amostra Insuficiente', 'Insufficient Sample'),
     data: data.map(item => item.Isuficient_Specimen),
     group: 'apexcharts-axis-0'
   }, {
-    name: 'Amostra Não Recebida',
+    name: tr(locale, 'Amostra Não Recebida', 'Sample Not Received'),
     data: data.map(item => item.Specimen_Not_Received),
     group: 'apexcharts-axis-0'
   }, {
-    name: 'Amostra Inadequada para Teste',
+    name: tr(locale, 'Amostra Inadequada para Teste', 'Sample Unsuitable for Testing'),
     data: data.map(item => item.Specimen_Unsuitable_For_Testing),
     group: 'apexcharts-axis-0'
   }, {
-    name: 'Falha de Equipamento',
+    name: tr(locale, 'Falha de Equipamento', 'Equipment Failure'),
     data: data.map(item => item.Equipment_Failure),
     group: 'apexcharts-axis-0'
   }, {
-    name: 'Amostra Não Etiquetada',
+    name: tr(locale, 'Amostra Não Etiquetada', 'Sample Not Labelled'),
     data: data.map(item => item.Specimen_Not_Labeled),
     group: 'apexcharts-axis-0'
   }, {
-    name: 'Acidente no Laboratório',
+    name: tr(locale, 'Acidente no Laboratório', 'Laboratory Accident'),
     data: data.map(item => item.Laboratory_Acident),
     group: 'apexcharts-axis-0'
   }, {
-    name: 'Reagente Ausente',
+    name: tr(locale, 'Reagente Ausente', 'Missing Reagent'),
     data: data.map(item => item.Missing_Reagent),
     group: 'apexcharts-axis-0'
   }, {
-    name: 'Duplicação de Registo',
+    name: tr(locale, 'Duplicação de Registo', 'Double Registration'),
     data: data.map(item => item.Double_Registration),
     group: 'apexcharts-axis-0'
   }, {
-    name: 'Erro Técnico',
+    name: tr(locale, 'Erro Técnico', 'Technical Error'),
     data: data.map(item => item.Technical_Error),
     group: 'apexcharts-axis-0'
   }, {
-    name: 'Amostra Repetida',
+    name: tr(locale, 'Amostra Repetida', 'Repeat Sample Collection'),
     data: data.map(item => item.Repeat_Specimen_Collection),
     group: 'apexcharts-axis-0'
   }, {
-    name: 'Outro',
+    name: tr(locale, 'Outro', 'Other'),
     data: data.map(item => item.Other),
     group: 'apexcharts-axis-0'
   }];

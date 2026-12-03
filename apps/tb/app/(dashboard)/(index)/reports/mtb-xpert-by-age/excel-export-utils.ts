@@ -1,6 +1,8 @@
 import * as XLSX from 'xlsx';
 import { Data, ActiveTab, TimeInterval, UI_CONFIG, getReportName, formatDateInPortuguese } from './constants';
 import { prepareExcelData } from './actions';
+import { getLocale } from '@repo/design_system/i18n/store';
+import { tr } from '@repo/design_system/i18n/locale';
 
 // =============================================================================
 // EXCEL EXPORT FUNCTIONS
@@ -16,9 +18,10 @@ export const createFormattedWorksheet = (
     timeInterval: TimeInterval
 ) => {
     const excelData = prepareExcelData(data, activeTab);
-    const reportName = getReportName(activeTab);
-    const startDateFormatted = formatDateInPortuguese(timeInterval.startDate);
-    const endDateFormatted = formatDateInPortuguese(timeInterval.endDate);
+    const locale = getLocale();
+    const reportName = getReportName(activeTab, locale);
+    const startDateFormatted = formatDateInPortuguese(timeInterval.startDate, locale);
+    const endDateFormatted = formatDateInPortuguese(timeInterval.endDate, locale);
     
     // Calculate totals
     const totals = excelData.reduce((acc, row) => ({
@@ -38,10 +41,12 @@ export const createFormattedWorksheet = (
     // Create worksheet data with metadata
     const worksheetData = [
         [reportName],
-        [`Período: ${startDateFormatted} - ${endDateFormatted}`],
-        [`Data de Exportação: ${formatDateInPortuguese(new Date().toISOString().split('T')[0])}`],
+        [`${tr(locale, 'Período', 'Period')}: ${startDateFormatted} - ${endDateFormatted}`],
+        [`${tr(locale, 'Data de Exportação', 'Export date')}: ${formatDateInPortuguese(new Date().toISOString().split('T')[0], locale)}`],
         [], // Empty row
-        ['Faixa Etária', 'Resultado Positivo', 'Resultado Negativo', 'Erros', 'Inválido', 'Total'],
+        locale === 'en'
+            ? ['Age group', 'Positive result', 'Negative result', 'Errors', 'Invalid', 'Total']
+            : ['Faixa Etária', 'Resultado Positivo', 'Resultado Negativo', 'Erros', 'Inválido', 'Total'],
         ...excelData.map(row => [
             row['Faixa Etária'],
             row['MTB Detetado'],
@@ -52,7 +57,7 @@ export const createFormattedWorksheet = (
         ]),
         [], // Empty row before totals
         [
-            'TOTAL GERAL',
+            tr(locale, 'TOTAL GERAL', 'GRAND TOTAL'),
             totals['MTB Detetado'],
             totals['MTB Não Detetado'],
             totals['Erros'],
@@ -95,7 +100,7 @@ export const createAndSaveWorkbook = (
     filename: string
 ) => {
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'MTB Xpert por Idade');
+    XLSX.utils.book_append_sheet(workbook, worksheet, tr(getLocale(), 'MTB Xpert por Idade', 'MTB Xpert by Age'));
     XLSX.writeFile(workbook, filename);
 };
 
@@ -113,7 +118,7 @@ export const exportChartToExcel = (
     return new Promise((resolve, reject) => {
         try {
             if (!validateExportData(data)) {
-                throw new Error('Dados inválidos para exportação');
+                throw new Error(tr(getLocale(), 'Dados inválidos para exportação', 'Invalid data for export'));
             }
 
             const worksheet = createFormattedWorksheet(data, activeTab, timeInterval);

@@ -1,3 +1,5 @@
+import type { Localized } from "@repo/design_system/i18n/locale";
+
 // Types
 export type Data = {
     Facility: string;
@@ -89,7 +91,7 @@ export const DEFAULTS = {
   TIME_INTERVAL: getLastTwelveMonths(),
   FACILITY_TYPE: "province" as FacilityType,
   DISAGGREGATION: false,
-  REPORT_NAME: "Relatório de Amostras Rejeitadas",
+  REPORT_NAME: { pt: "Relatório de Amostras Rejeitadas", en: "Rejected Samples Report" } as Localized,
   ACTIVE_TAB: "ultra" as ActiveTab,
 } as const;
 
@@ -103,7 +105,7 @@ export const TABS = [
 export const CHART_CONFIG = {
   HEIGHT: 350,
   CHART_ID: "clinic_rejected_samples_chart",
-  SERIES_NAME: "Amostras Rejeitadas",
+  SERIES_NAME: { pt: "Amostras Rejeitadas", en: "Rejected Samples" } as Localized,
 } as const;
 
 // UI Configuration
@@ -116,6 +118,6 @@ export const UI_CONFIG = {
         HEIGHT: "auto",
         LAB_TYPE: "poc",
         REPORT_TYPE: "facility",
-        SUBTITLE: "Últimos 12 meses",
+        SUBTITLE: { pt: "Últimos 12 meses", en: "Last 12 months" } as Localized,
     } as const,
 } as const;

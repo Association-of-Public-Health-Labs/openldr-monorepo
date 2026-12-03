@@ -1,5 +1,7 @@
 import { API_CONFIG } from "./constants";
 import { api } from "../../../../../config/api";
+import { tr, type Locale } from "@repo/design_system/i18n/locale";
+import { MONTHS, MONTHS_SHORT } from "@repo/design_system/i18n/format";
 import { AxiosError } from "axios";
 
 // Types
@@ -66,8 +68,15 @@ const PORTUGUESE_MONTHS: Record<string, { full: string; short: string }> = {
   'Dezembro': { full: 'Dezembro', short: 'Dez' },
 };
 
-const formatMonthLabel = (monthName: string, year: number, shouldIncludeYear: boolean): string => {
+const MONTH_KEYS = Object.keys(PORTUGUESE_MONTHS);
+
+const formatMonthLabel = (monthName: string, year: number, shouldIncludeYear: boolean, locale: Locale = "pt"): string => {
   const monthData = PORTUGUESE_MONTHS[monthName];
+
+  if (monthData && locale === "en") {
+    const index = MONTH_KEYS.indexOf(monthName) % 12;
+    return shouldIncludeYear ? `${MONTHS_SHORT.en[index]} ${year}` : MONTHS.en[index];
+  }
 
   if (!monthData) {
     return shouldIncludeYear ? `${monthName.substring(0, 3)} ${year}` : monthName;
@@ -129,7 +138,10 @@ export const getGenexpertResultType = (activeTab: ActiveTab): string => {
   return activeTab === "ultra" ? "Ultra 6 Cores" : "XDR 10 Cores";
 };
 
-export const getReportName = (activeTab: ActiveTab): string => {
+export const getReportName = (activeTab: ActiveTab, locale: Locale = "pt"): string => {
+  if (locale === "en") {
+    return `Turnaround Time Report by Month - ${activeTab === "ultra" ? "Ultra" : "XDR"}`;
+  }
   return activeTab === "ultra"
     ? "Relatório de Tempo de Resposta por Mês - Ultra"
     : "Relatório de Tempo de Resposta por Mês - XDR";
@@ -194,32 +206,32 @@ export const fetchTurnaroundData = async (
   }
 };
 
-export const prepareChartData = (data: Data[]): ChartData => {
+export const prepareChartData = (data: Data[], locale: Locale = "pt"): ChartData => {
   if (data.length === 0) {
     return { labels: [], series: [] };
   }
 
   const includeYear = shouldShowYearInLabels(data);
-  const labels = data.map(item => formatMonthLabel(item.Month_Name, item.Year, includeYear));
+  const labels = data.map(item => formatMonthLabel(item.Month_Name, item.Year, includeYear, locale));
 
   const series = [
     {
-      name: 'Colheita US → Recepção Lab',
+      name: tr(locale, 'Colheita US → Recepção Lab', 'HF Collection → Lab Reception'),
       data: data.map(item => item.colheita_us__recepcao_lab || 0),
       group: 'apexcharts-axis-0'
     },
     {
-      name: 'Recepção Lab → Registo no Lab',
+      name: tr(locale, 'Recepção Lab → Registo no Lab', 'Lab Reception → Lab Registration'),
       data: data.map(item => item.recepcao_lab__registo_no_lab || 0),
       group: 'apexcharts-axis-0'
     },
     {
-      name: 'Registo no Lab → Análise no Lab',
+      name: tr(locale, 'Registo no Lab → Análise no Lab', 'Lab Registration → Lab Analysis'),
       data: data.map(item => item.registo_no_lab__analise_no_lab || 0),
       group: 'apexcharts-axis-0'
     },
     {
-      name: 'Análise no Lab → Validação no Lab',
+      name: tr(locale, 'Análise no Lab → Validação no Lab', 'Lab Analysis → Lab Validation'),
       data: data.map(item => item.analise_no_lab__validacao_no_lab || 0),
       group: 'apexcharts-axis-0'
     },

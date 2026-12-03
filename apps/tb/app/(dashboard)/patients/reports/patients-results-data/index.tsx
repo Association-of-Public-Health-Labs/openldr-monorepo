@@ -20,6 +20,8 @@ import {
 import { PatientsAdvancedDataTable } from "../../../../../components/patients-advanced-data-table";
 import { FacilityPicker } from "./facility-picker";
 import { useAuth, useUser } from "@clerk/nextjs";
+import { useI18n } from "@repo/design_system/i18n/store";
+import { rangeSeparator } from "@repo/design_system/i18n/format";
 
 import {
   DEFAULTS,
@@ -72,6 +74,8 @@ const HIDE_NAMES_KEY = "tb.patients.hideNames";
 export default function PatientsResultsData() {
   const { user } = useUser();
   const { getToken } = useAuth();
+  const { locale, t } = useI18n();
+  const reportName = t(DEFAULTS.REPORT_NAME, DEFAULTS.REPORT_NAME_EN);
 
   // ============================================================================
   // STATE
@@ -127,12 +131,19 @@ export default function PatientsResultsData() {
 
   const dynamicSubtitle = useMemo(() => {
     const { startDate, endDate } = state.timeInterval;
-    const dateRange = periodLabel(startDate, endDate, (s, e) => `${formatDatePt(s)} à ${formatDatePt(e)}`);
+    const sep = locale === "en" ? rangeSeparator(locale) : "à";
+    const dateRange = periodLabel(
+      startDate,
+      endDate,
+      (s, e) => `${formatDatePt(s, locale)} ${sep} ${formatDatePt(e, locale)}`,
+      undefined,
+      locale
+    );
 
     if (!state.hasSearched) return dateRange;
 
-    const tabPrefix =
-      SEARCH_TABS.find((t) => t.value === state.activeTab)?.subtitlePrefix || "";
+    const prefix = SEARCH_TABS.find((tab) => tab.value === state.activeTab)?.subtitlePrefix;
+    const tabPrefix = prefix ? t(prefix) : "";
     let filterInfo = tabPrefix;
 
     switch (state.activeTab) {
@@ -151,20 +162,20 @@ export default function PatientsResultsData() {
         const opt = SAMPLE_TYPE_OPTIONS.find(
           (o) => o.value === state.filters.sampleType
         );
-        if (opt) filterInfo += `: ${opt.label}`;
+        if (opt) filterInfo += `: ${t(opt.label)}`;
         break;
       }
       case "result_type": {
         const opt = RESULT_TYPE_OPTIONS.find(
           (o) => o.value === state.filters.resultType
         );
-        if (opt) filterInfo += `: ${opt.label}`;
+        if (opt) filterInfo += `: ${t(opt.label)}`;
         break;
       }
     }
 
     return `${dateRange} | ${filterInfo}`;
-  }, [state.timeInterval, state.hasSearched, state.activeTab, state.filters]);
+  }, [state.timeInterval, state.hasSearched, state.activeTab, state.filters, locale, t]);
 
   // ============================================================================
   // API FUNCTIONS
@@ -172,7 +183,7 @@ export default function PatientsResultsData() {
 
   const doSearch = useCallback(
     async (page: number, perPage: number) => {
-      const validationError = validateFilters(state.activeTab, state.filters);
+      const validationError = validateFilters(state.activeTab, state.filters, locale);
       if (validationError) {
         setState((prev) => ({ ...prev, error: validationError }));
         return;
@@ -210,7 +221,7 @@ export default function PatientsResultsData() {
         }));
       } catch (error) {
         const errorMessage =
-          error instanceof Error ? error.message : "Ocorreu um erro.";
+          error instanceof Error ? error.message : t("Ocorreu um erro.", "An error occurred.");
         setState((prev) => ({
           ...prev,
           loading: false,
@@ -220,7 +231,7 @@ export default function PatientsResultsData() {
         }));
       }
     },
-    [state.activeTab, state.filters, state.timeInterval, getToken]
+    [state.activeTab, state.filters, state.timeInterval, getToken, locale, t]
   );
 
   // ============================================================================
@@ -306,14 +317,14 @@ export default function PatientsResultsData() {
     try {
       const token = await getToken();
       const records = await fetchAllPatients(search.mode, search.filters, search.timeInterval, token as string);
-      exportPatientsToExcel(records, DEFAULTS.REPORT_NAME, hideNames);
+      exportPatientsToExcel(records, reportName, hideNames, locale);
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Ocorreu um erro.";
-      setState((prev) => ({ ...prev, error: `Não foi possível exportar: ${message}` }));
+      const message = error instanceof Error ? error.message : t("Ocorreu um erro.", "An error occurred.");
+      setState((prev) => ({ ...prev, error: `${t("Não foi possível exportar", "Could not export")}: ${message}` }));
     } finally {
       setExporting(false);
     }
-  }, [state.lastSearch, state.pagination.totalCount, getToken, hideNames]);
+  }, [state.lastSearch, state.pagination.totalCount, getToken, hideNames, reportName, locale, t]);
 
   const handleSubmit = useCallback(
     (dates: string[]) => {
@@ -341,17 +352,17 @@ export default function PatientsResultsData() {
       {
         action: handleExportToExcel,
         icon: <PiMicrosoftExcelLogoFill size={20} />,
-        label: "Exportar para Excel",
+        label: t("Exportar para Excel", "Export to Excel"),
         type: "primary" as const,
       },
       {
         action: handleRestart,
         icon: <VscDebugRestart size={20} />,
-        label: "Reiniciar pesquisa",
+        label: t("Reiniciar pesquisa", "Reset search"),
         type: "primary" as const,
       },
     ],
-    [handleExportToExcel, handleRestart]
+    [handleExportToExcel, handleRestart, t]
   );
 
   // ============================================================================
@@ -374,13 +385,13 @@ export default function PatientsResultsData() {
         <SelectContent>
           {GENEXPERT_OPTIONS.map((opt) => (
             <SelectItem key={opt.value} value={opt.value}>
-              {opt.label}
+              {t(opt.label)}
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
       <Button onClick={handleSearch} className="gap-2">
-        <Search className="w-4 h-4" /> Pesquisar
+        <Search className="w-4 h-4" /> {t("Pesquisar", "Search")}
       </Button>
     </div>
   );
@@ -388,14 +399,14 @@ export default function PatientsResultsData() {
   const renderNameFilters = () => (
     <div className="flex items-center gap-2 flex-wrap">
       <Input
-        placeholder="Primeiro Nome..."
+        placeholder={t("Primeiro Nome...", "First name...")}
         value={state.filters.firstName}
         onChange={(e) => handleFilterChange("firstName", e.target.value)}
         onKeyDown={handleKeyDown}
         className="flex-1 min-w-[150px]"
       />
       <Input
-        placeholder="Apelido..."
+        placeholder={t("Apelido...", "Surname...")}
         value={state.filters.surname}
         onChange={(e) => handleFilterChange("surname", e.target.value)}
         onKeyDown={handleKeyDown}
@@ -411,13 +422,13 @@ export default function PatientsResultsData() {
         <SelectContent>
           {GENEXPERT_OPTIONS.map((opt) => (
             <SelectItem key={opt.value} value={opt.value}>
-              {opt.label}
+              {t(opt.label)}
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
       <Button onClick={handleSearch} className="gap-2">
-        <Search className="w-4 h-4" /> Pesquisar
+        <Search className="w-4 h-4" /> {t("Pesquisar", "Search")}
       </Button>
     </div>
   );
@@ -429,12 +440,12 @@ export default function PatientsResultsData() {
         onValueChange={(v) => handleFilterChange("sampleType", v)}
       >
         <SelectTrigger className="w-[160px]">
-          <SelectValue placeholder="Tipo de Amostra" />
+          <SelectValue placeholder={t("Tipo de Amostra", "Sample Type")} />
         </SelectTrigger>
         <SelectContent>
           {SAMPLE_TYPE_OPTIONS.map((opt) => (
             <SelectItem key={opt.value} value={opt.value}>
-              {opt.label}
+              {t(opt.label)}
             </SelectItem>
           ))}
         </SelectContent>
@@ -454,13 +465,13 @@ export default function PatientsResultsData() {
         <SelectContent>
           {GENEXPERT_OPTIONS.map((opt) => (
             <SelectItem key={opt.value} value={opt.value}>
-              {opt.label}
+              {t(opt.label)}
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
       <Button onClick={handleSearch} className="gap-2">
-        <Search className="w-4 h-4" /> Pesquisar
+        <Search className="w-4 h-4" /> {t("Pesquisar", "Search")}
       </Button>
     </div>
   );
@@ -472,12 +483,12 @@ export default function PatientsResultsData() {
         onValueChange={(v) => handleFilterChange("resultType", v)}
       >
         <SelectTrigger className="w-[180px]">
-          <SelectValue placeholder="Tipo de Resultado" />
+          <SelectValue placeholder={t("Tipo de Resultado", "Result Type")} />
         </SelectTrigger>
         <SelectContent>
           {RESULT_TYPE_OPTIONS.map((opt) => (
             <SelectItem key={opt.value} value={opt.value}>
-              {opt.label}
+              {t(opt.label)}
             </SelectItem>
           ))}
         </SelectContent>
@@ -497,13 +508,13 @@ export default function PatientsResultsData() {
         <SelectContent>
           {GENEXPERT_OPTIONS.map((opt) => (
             <SelectItem key={opt.value} value={opt.value}>
-              {opt.label}
+              {t(opt.label)}
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
       <Button onClick={handleSearch} className="gap-2">
-        <Search className="w-4 h-4" /> Pesquisar
+        <Search className="w-4 h-4" /> {t("Pesquisar", "Search")}
       </Button>
     </div>
   );
@@ -527,7 +538,7 @@ export default function PatientsResultsData() {
       loading={state.loading || exporting}
       reportType="national"
       subtitle={dynamicSubtitle}
-      title={DEFAULTS.REPORT_NAME}
+      title={reportName}
       user={{
         email: user?.emailAddresses[0]?.emailAddress || "",
         name: user?.fullName || "",
@@ -548,7 +559,7 @@ export default function PatientsResultsData() {
                 key={tab.value}
                 value={tab.value}
               >
-                {tab.label}
+                {t(tab.label)}
               </SegmentedTabsTrigger>
             ))}
           </SegmentedTabsList>
@@ -574,8 +585,10 @@ export default function PatientsResultsData() {
           <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
             <Search className="w-12 h-12 mb-4 opacity-30" />
             <p className="text-sm">
-              Selecione um método de pesquisa e preencha os filtros para
-              pesquisar pacientes.
+              {t(
+                "Selecione um método de pesquisa e preencha os filtros para pesquisar pacientes.",
+                "Select a search method and fill in the filters to search for patients."
+              )}
             </p>
           </div>
         )}

@@ -33,11 +33,12 @@
 //     HEIGHT: "auto",
 //     LAB_TYPE: "poc",
 //     REPORT_TYPE: "facility",
-//     SUBTITLE: "Últimos 12 meses",
+//     SUBTITLE: { pt: "Últimos 12 meses", en: "Last 12 months" } as Localized,
 //   } as const,
 // } as const;
 
 import { FacilityType } from "./actions";
+import type { Localized } from "@repo/design_system/i18n/locale";
 import { getLastTwelveMonths } from "./actions";
 
 // API Configuration
@@ -53,6 +54,7 @@ export const DEFAULTS = {
   ACTIVE_TAB: "ultra" as const,
   DISAGGREGATION: false,
   REPORT_NAME: "Relatório de Amostras Rejeitadas por Motivo",
+  REPORT_NAME_EN: "Rejected Samples Report by Reason",
 } as const;
 
 // Chart Configuration
@@ -60,6 +62,7 @@ export const CHART_CONFIG = {
   HEIGHT: 350,
   CHART_ID: "tb-stacked-chart",
   SERIES_NAME: "Amostras Rejeitadas",
+  SERIES_NAME_EN: "Rejected Samples",
 } as const;
 
 // UI Configuration
@@ -72,6 +75,6 @@ export const UI_CONFIG = {
     HEIGHT: "auto",
     LAB_TYPE: "poc",
     REPORT_TYPE: "facility",
-    SUBTITLE: "Últimos 12 meses",
+    SUBTITLE: { pt: "Últimos 12 meses", en: "Last 12 months" } as Localized,
   } as const,
 } as const;

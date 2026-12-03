@@ -7,10 +7,12 @@ import { IoImageOutline } from "react-icons/io5";
 import { VscDebugRestart } from "react-icons/vsc";
 import { HiOutlineDocumentText } from "react-icons/hi";
 import { MainCard } from "@repo/design_system/app/organisms/cards/MainCard";
-import { periodLabel } from "@repo/design_system/lib/period";
 import { Tabs, TabsContent } from "@repo/design_system/components/ui/tabs";
 import { SegmentedTabsList, SegmentedTabsTrigger } from "@repo/design_system/components/ui/segmented-tabs";
-import { DEFAULT_LAB_TYPE, DEFAULT_TIME_INTERVAL, ENDPOINT, UI_CONFIG } from "./constants";
+import { DEFAULT_LAB_TYPE, DEFAULT_TIME_INTERVAL, ENDPOINT, UI_CONFIG, formatDateInPortuguese } from "./constants";
+import { useI18n, getLocale } from "@repo/design_system/i18n/store";
+import { tr } from "@repo/design_system/i18n/locale";
+import { periodSubtitle, rangeJoiner } from "../i18n";
 import {
   LabType,
   getReportName,
@@ -27,21 +29,6 @@ import Docs from "./docs";
 import { useAuth, useUser } from "@clerk/nextjs";
 import { api } from "../../../../../config/api";
 
-// Helper function for Portuguese date formatting
-const formatDateInPortuguese = (dateString: string): string => {
-  const months = [
-    'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
-    'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'
-  ];
-
-  const date = new Date(dateString);
-  const day = date.getDate();
-  const month = months[date.getMonth()];
-  const year = date.getFullYear();
-
-  return `${day} de ${month} de ${year}`;
-};
-
 // Main component
 export default function MTBRejectedSamplesByMonthAndReason() {
   // State
@@ -55,15 +42,16 @@ export default function MTBRejectedSamplesByMonthAndReason() {
   const [disaggregation, setDisaggregation] = useState(false);
   const { user } = useUser();
   const { getToken } = useAuth();
+  const { locale, t } = useI18n();
 
   // Memoized values
   const subtitle = useMemo(() => {
-    const startFormatted = formatDateInPortuguese(timeInterval.startDate);
-    const endFormatted = formatDateInPortuguese(timeInterval.endDate);
-    return `${startFormatted} à ${endFormatted}`;
-  }, [timeInterval]);
+    const startFormatted = formatDateInPortuguese(timeInterval.startDate, locale);
+    const endFormatted = formatDateInPortuguese(timeInterval.endDate, locale);
+    return `${startFormatted} ${rangeJoiner(locale)} ${endFormatted}`;
+  }, [timeInterval, locale]);
 
-  const reportName = useMemo(() => getReportName(activeTab), [activeTab]);
+  const reportName = useMemo(() => getReportName(activeTab, locale), [activeTab, locale]);
 
    // API call with retry mechanism
    const fetchDataFromApi = useCallback(async (
@@ -101,20 +89,21 @@ export default function MTBRejectedSamplesByMonthAndReason() {
         setError(null);
       } else {
         setData([]);
-        setError("Nenhum dado encontrado para o período selecionado.");
+        setError(tr(getLocale(), "Nenhum dado encontrado para o período selecionado.", "No data found for the selected period."));
       }
     } catch (error: any) {
-      let errorMessage = "Erro desconhecido";
+      const locale = getLocale();
+      let errorMessage = tr(locale, "Erro desconhecido", "Unknown error");
 
       if (axios.isAxiosError(error)) {
         if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) {
-          errorMessage = "Tempo limite excedido. O servidor demorou muito para responder. Tente novamente.";
+          errorMessage = tr(locale, "Tempo limite excedido. O servidor demorou muito para responder. Tente novamente.", "Request timed out. The server took too long to respond. Please try again.");
         } else if (error.response?.status === 404) {
-          errorMessage = "Endpoint não encontrado. Verifique a configuração da API.";
+          errorMessage = tr(locale, "Endpoint não encontrado. Verifique a configuração da API.", "Endpoint not found. Check the API configuration.");
         } else if (error.response?.status >= 500) {
-          errorMessage = "Erro interno do servidor. Tente novamente em alguns minutos.";
+          errorMessage = tr(locale, "Erro interno do servidor. Tente novamente em alguns minutos.", "Internal server error. Please try again in a few minutes.");
         } else if (error.message.includes('Network Error')) {
-          errorMessage = "Erro de rede. Verifique sua conexão com a internet.";
+          errorMessage = tr(locale, "Erro de rede. Verifique sua conexão com a internet.", "Network error. Check your internet connection.");
         } else {
           errorMessage = error.response?.data?.message || error.message;
         }
@@ -155,7 +144,7 @@ export default function MTBRejectedSamplesByMonthAndReason() {
       }, []);
 
   // Data preparation
-  const { labels, series } = useMemo(() => prepareChartData(data), [data]);
+  const { labels, series } = useMemo(() => prepareChartData(data, locale), [data, locale]);
 
   // Export handlers
   const handleExportToExcel = useCallback(async () => {
@@ -163,7 +152,7 @@ export default function MTBRejectedSamplesByMonthAndReason() {
       await exportChartToExcel(data, reportName, subtitle);
     } catch (error) {
       console.error('Erro ao exportar para Excel:', error);
-      alert('Erro ao exportar dados para Excel. Tente novamente.');
+      alert(tr(getLocale(), 'Erro ao exportar dados para Excel. Tente novamente.', 'Error exporting data to Excel. Please try again.'));
     }
   }, [data, reportName, subtitle]);
 
@@ -174,7 +163,7 @@ export default function MTBRejectedSamplesByMonthAndReason() {
       await exportChart('tb-stacked-chart', filename, 'png');
     } catch (error) {
       console.error('Erro ao exportar imagem:', error);
-      alert('Erro ao exportar imagem do gráfico. Tente novamente.');
+      alert(tr(getLocale(), 'Erro ao exportar imagem do gráfico. Tente novamente.', 'Error exporting chart image. Please try again.'));
     }
   }, [reportName]);
 
@@ -182,22 +171,22 @@ export default function MTBRejectedSamplesByMonthAndReason() {
           {
               action: handleExportToExcel,
               icon: <PiMicrosoftExcelLogoFill size={20} />,
-              label: UI_CONFIG.EXPORT_OPTIONS.EXCEL_LABEL,
+              label: t(UI_CONFIG.EXPORT_OPTIONS.EXCEL_LABEL),
               type: "primary" as const
           },
           {
               action: handleExportToImage,
               icon: <IoImageOutline size={20} />,
-              label: UI_CONFIG.EXPORT_OPTIONS.IMAGE_LABEL,
+              label: t(UI_CONFIG.EXPORT_OPTIONS.IMAGE_LABEL),
               type: "primary" as const
           },
           {
               action: handleRestart,
               icon: <VscDebugRestart size={20} />,
-              label: UI_CONFIG.EXPORT_OPTIONS.RESTART_LABEL,
+              label: t(UI_CONFIG.EXPORT_OPTIONS.RESTART_LABEL),
               type: "primary" as const
           },
-      ], [handleExportToExcel, handleExportToImage, handleRestart]);
+      ], [handleExportToExcel, handleExportToImage, handleRestart, t]);
 
   // Effects
   useEffect(() => {
@@ -215,7 +204,7 @@ export default function MTBRejectedSamplesByMonthAndReason() {
       labType="poc"
       loading={loading}
       reportType="national"
-      subtitle={periodLabel(timeInterval.startDate, timeInterval.endDate, () => subtitle)}
+      subtitle={periodSubtitle(timeInterval.startDate, timeInterval.endDate, () => subtitle, locale)}
       title={reportName}
       user={{
         email: user?.emailAddresses[0]?.emailAddress,
@@ -250,7 +239,7 @@ export default function MTBRejectedSamplesByMonthAndReason() {
             onClick={handleChartClick}
             series={series}
             lineValue={5}
-            lineLabel="Limiar (5%)"
+            lineLabel={t("Limiar (5%)", "Threshold (5%)")}
             lineColor="#FF4560"
             lineDashArray={5}
           />
@@ -264,7 +253,7 @@ export default function MTBRejectedSamplesByMonthAndReason() {
             onClick={handleChartClick}
             series={series}
             lineValue={5}
-            lineLabel="Limiar (5%)"
+            lineLabel={t("Limiar (5%)", "Threshold (5%)")}
             lineColor="#FF4560"
             lineDashArray={5}
           />

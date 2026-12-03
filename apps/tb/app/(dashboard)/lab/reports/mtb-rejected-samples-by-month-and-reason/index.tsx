@@ -10,7 +10,7 @@ import { MainCard } from "@repo/design_system/app/organisms/cards/MainCard";
 import { periodLabel } from "@repo/design_system/lib/period";
 import { Tabs, TabsContent } from "@repo/design_system/components/ui/tabs";
 import { SegmentedTabsList, SegmentedTabsTrigger } from "@repo/design_system/components/ui/segmented-tabs";
-import { DEFAULT_LAB_TYPE, DEFAULT_TIME_INTERVAL, ENDPOINT, REPORT_NAME } from "./constants";
+import { DEFAULT_LAB_TYPE, DEFAULT_TIME_INTERVAL, ENDPOINT, REPORT_NAME, REPORT_NAME_EN } from "./constants";
 import { 
   LabType,
   getReportName,
@@ -21,30 +21,32 @@ import {
   prepareChartData
 } from "./actions";
 import { useAuth, useUser } from "@clerk/nextjs";
+import { useI18n, type TFunction } from "@repo/design_system/i18n/store";
 import Docs from "./docs";
 import { api } from "../../../../../config/api";
 import { exportChartToExcel } from "./excel-export-utils";
 
 const createMainCardOptions = (
   onRestart: () => void,
-  onExportToExcel: () => void
+  onExportToExcel: () => void,
+  t: TFunction
 ) => [
   {
     action: onExportToExcel,
     icon: <PiMicrosoftExcelLogoFill size={20} />,
-    label: "Exportar para Excel",
+    label: t("Exportar para Excel", "Export to Excel"),
     type: "primary" as const
   },
   {
     action: () => {},
     icon: <IoImageOutline size={20} />,
-    label: "Exportar imagem",
+    label: t("Exportar imagem", "Export image"),
     type: "primary" as const
   },
   {
     action: onRestart,
     icon: <VscDebugRestart size={20} />,
-    label: "Reiniciar o relatorio",
+    label: t("Reiniciar o relatorio", "Reset the report"),
     type: "primary" as const
   },
 ];
@@ -53,6 +55,8 @@ const createMainCardOptions = (
 export default function MTBRejectedSamplesByMonthAndReason() {
   const { user } = useUser();
   const { getToken } = useAuth();
+  const { locale, t, intl } = useI18n();
+  const reportName = t(REPORT_NAME, REPORT_NAME_EN);
   // State
   const [data, setData] = useState<Data[]>([]);
   const [loading, setLoading] = useState(true);
@@ -161,8 +165,9 @@ export default function MTBRejectedSamplesByMonthAndReason() {
       await exportChartToExcel(
         chartData,
         reportState,
-        REPORT_NAME,
-        getLabProperty
+        reportName,
+        getLabProperty,
+        locale
       );
     } catch (error) {
       console.error("Failed to export to Excel:", error);
@@ -170,12 +175,12 @@ export default function MTBRejectedSamplesByMonthAndReason() {
   };
 
   // Data preparation
-  const { labels, series } = prepareChartData(data);
+  const { labels, series } = prepareChartData(data, locale);
 
   return (
     <MainCard
       documentation={<Docs />}
-      additionalOptions={createMainCardOptions(handleRestart, handleExportToExcel)}
+      additionalOptions={createMainCardOptions(handleRestart, handleExportToExcel, t)}
       chartId="tb-stacked-chart"
       headerProps={{ sx: { padding: 2 } }}
       height="auto"
@@ -183,8 +188,8 @@ export default function MTBRejectedSamplesByMonthAndReason() {
       labType="poc"
       loading={loading}
       reportType="lab"
-      subtitle={periodLabel(timeInterval.startDate, timeInterval.endDate, (s, e) => [s, e].map((d) => new Date(d).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })).join(" à "))}
-      title={REPORT_NAME}
+      subtitle={periodLabel(timeInterval.startDate, timeInterval.endDate, (s, e) => [s, e].map((d) => new Date(d).toLocaleDateString(intl, { day: "2-digit", month: "long", year: "numeric" })).join(` ${t("à", "to")} `), undefined, locale)}
+      title={reportName}
       user={{
         email: user?.emailAddresses[0].emailAddress,
         name: user?.fullName || ""

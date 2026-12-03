@@ -8,6 +8,8 @@ import {
   getGenexpertResultType 
 } from './constants';
 import { api } from '../../../../../config/api';
+import { tr, type Locale } from '@repo/design_system/i18n/locale';
+import { englishMonth } from '../i18n';
 
 // ============================================================================
 // UTILITY FUNCTIONS
@@ -112,7 +114,11 @@ const MONTH_NAMES_PT: Record<string, { full: string; short: string }> = {
 /**
  * Convert month name to Portuguese (full or abbreviated)
  */
-const formatMonthPT = (monthName: string, useShort: boolean): string => {
+const formatMonthPT = (monthName: string, useShort: boolean, locale: Locale = 'pt'): string => {
+  if (locale === 'en') {
+    const english = englishMonth(monthName, useShort);
+    if (english) return english;
+  }
   const month = MONTH_NAMES_PT[monthName];
   if (month) {
     return useShort ? month.short : month.full;
@@ -127,14 +133,14 @@ const formatMonthPT = (monthName: string, useShort: boolean): string => {
 /**
  * Get formatted month key for data (Portuguese, with year)
  */
-const getMonthKey = (item: Data, useShort: boolean): string => {
-  return `${formatMonthPT(item.Month_Name, useShort)} ${item.Year}`;
+const getMonthKey = (item: Data, useShort: boolean, locale: Locale = 'pt'): string => {
+  return `${formatMonthPT(item.Month_Name, useShort, locale)} ${item.Year}`;
 };
 
 /**
  * Prepare chart data from API response
  */
-export const prepareChartData = (data: Data[]): ChartData[] => {
+export const prepareChartData = (data: Data[], locale: Locale = 'pt'): ChartData[] => {
   if (!data || data.length === 0) {
     return [];
   }
@@ -145,42 +151,42 @@ export const prepareChartData = (data: Data[]): ChartData[] => {
     // {
     //   Indicadores: "Amostras Registadas",
     //   ...data.reduce((acc, item) => {
-    //     acc[getMonthKey(item, useShortNames)] = item.Registered_Samples;
+    //     acc[getMonthKey(item, useShortNames, locale)] = item.Registered_Samples;
     //     return acc;
     //   }, {} as Record<string, number>)
     // },
     {
-      Indicadores: "Amostras Analisadas",
+      Indicadores: tr(locale, "Amostras Analisadas", "Analysed samples"),
       ...data.reduce((acc, item) => {
-        acc[getMonthKey(item, useShortNames)] = item.Analysed_Samples;
+        acc[getMonthKey(item, useShortNames, locale)] = item.Analysed_Samples;
         return acc;
       }, {} as Record<string, number>)
     },
     {
-      Indicadores: "Resultados Positivos",
+      Indicadores: tr(locale, "Resultados Positivos", "Positive results"),
       ...data.reduce((acc, item) => {
-        acc[getMonthKey(item, useShortNames)] = item.Detected_Samples;
+        acc[getMonthKey(item, useShortNames, locale)] = item.Detected_Samples;
         return acc;
       }, {} as Record<string, number>)
     },
     {
-      Indicadores: "Resultados Negativos",
+      Indicadores: tr(locale, "Resultados Negativos", "Negative results"),
       ...data.reduce((acc, item) => {
-        acc[getMonthKey(item, useShortNames)] = item.Not_Detected_Samples;
+        acc[getMonthKey(item, useShortNames, locale)] = item.Not_Detected_Samples;
         return acc;
       }, {} as Record<string, number>)
     },
     {
-      Indicadores: "Inválidos",
+      Indicadores: tr(locale, "Inválidos", "Invalid"),
       ...data.reduce((acc, item) => {
-        acc[getMonthKey(item, useShortNames)] = item.Invalid_Samples;
+        acc[getMonthKey(item, useShortNames, locale)] = item.Invalid_Samples;
         return acc;
       }, {} as Record<string, number>)
     },
     {
-      Indicadores: "Erros",
+      Indicadores: tr(locale, "Erros", "Errors"),
       ...data.reduce((acc, item) => {
-        acc[getMonthKey(item, useShortNames)] = item.Errors;
+        acc[getMonthKey(item, useShortNames, locale)] = item.Errors;
         return acc;
       }, {} as Record<string, number>)
     }
@@ -191,36 +197,37 @@ export const prepareChartData = (data: Data[]): ChartData[] => {
  * Get column names from data with Portuguese month names
  * Shortens month names if there are more than 12 months
  */
-export const getColumns = (data: Data[]): string[] => {
+export const getColumns = (data: Data[], locale: Locale = 'pt'): string[] => {
+  const indicators = tr(locale, "Indicadores", "Indicators");
   if (!data || data.length === 0) {
-    return ["Indicadores"];
+    return [indicators];
   }
   
   const useShortNames = data.length > 12;
   
   return [
-    "Indicadores", 
-    ...data.map(item => `${formatMonthPT(item.Month_Name, useShortNames)} ${item.Year}`)
+    indicators, 
+    ...data.map(item => `${formatMonthPT(item.Month_Name, useShortNames, locale)} ${item.Year}`)
   ];
 };
 
 /**
  * Handle API errors with user-friendly messages
  */
-export const handleApiError = (error: any): string => {
+export const handleApiError = (error: any, locale: Locale = 'pt'): string => {
   if (axios.isAxiosError(error)) {
     if (error.code === 'ECONNABORTED') {
-      return "Tempo limite excedido. Tente novamente.";
+      return tr(locale, "Tempo limite excedido. Tente novamente.", "Request timed out. Please try again.");
     } else if (error.response?.status === 404) {
-      return "Dados não encontrados para o período selecionado.";
+      return tr(locale, "Dados não encontrados para o período selecionado.", "No data found for the selected period.");
     } else if (error.response?.status >= 500) {
-      return "Erro no servidor. Tente novamente mais tarde.";
+      return tr(locale, "Erro no servidor. Tente novamente mais tarde.", "Server error. Please try again later.");
     } else if (error.message?.toLowerCase().includes('network')) {
-      return "Erro de rede. Verifique sua conexão.";
+      return tr(locale, "Erro de rede. Verifique sua conexão.", "Network error. Check your connection.");
     } else {
-      return error.response?.data?.message || error.message || "Erro ao carregar dados";
+      return error.response?.data?.message || error.message || tr(locale, "Erro ao carregar dados", "Error loading data");
     }
   }
 
-  return error instanceof Error ? error.message : "Erro desconhecido";
+  return error instanceof Error ? error.message : tr(locale, "Erro desconhecido", "Unknown error");
 };

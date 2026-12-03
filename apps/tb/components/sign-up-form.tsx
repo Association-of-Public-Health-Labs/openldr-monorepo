@@ -21,20 +21,22 @@ import {
 
 import {Logo} from "@repo/design_system/app/atoms/images/Logo"
 import { Separator } from "@repo/design_system/components/ui/separator"; 
+import { useT } from "@repo/design_system/i18n/store";
+import type { Localized } from "@repo/design_system/i18n/locale";
 
 const dashboards = [
   {
-    name: "Portal de Tuberculose",
+    name: { pt: "Portal de Tuberculose", en: "Tuberculosis Portal" } as Localized,
     slug: "TB",
     category: "GenXpert",
   },
   {
-    name: "Portal de DPI",
+    name: { pt: "Portal de DPI", en: "EID Portal" } as Localized,
     slug: "DPI",
     category: "HIV/SIDA",
   },
   {
-    name: "Portal de Carga Viral",
+    name: { pt: "Portal de Carga Viral", en: "Viral Load Portal" } as Localized,
     slug: "CV",
     category: "HIV/SIDA",
   },
@@ -42,6 +44,7 @@ const dashboards = [
 
 export function SignUpForm() {
   const { signUp, isLoaded } = useSignUp();
+  const t = useT();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
@@ -112,10 +115,10 @@ export function SignUpForm() {
               <Logo width={80} />
             </div>
             <CardTitle className="text-center text-xl font-bold text-[#222]">
-              Republica de Moçambique
+              {t("Republica de Moçambique", "Republic of Mozambique")}
             </CardTitle>
             <CardTitle className="text-center text-xl font-bold text-[#222]">
-              Ministério da Saúde
+              {t("Ministério da Saúde", "Ministry of Health")}
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-5">
@@ -141,7 +144,7 @@ export function SignUpForm() {
                         </div>
                         <div className="grid flex-1 text-left text-sm leading-tight">
                           <span className="truncate font-semibold">
-                            {selectedDashboard?.name}
+                            {selectedDashboard ? t(selectedDashboard.name) : null}
                           </span>
                           <span className="truncate text-xs">
                             {selectedDashboard?.category}
@@ -160,18 +163,18 @@ export function SignUpForm() {
                       }}
                     >
                       <DropdownMenuLabel className="text-xs text-muted-foreground">
-                        Portais
+                        {t("Portais", "Portals")}
                       </DropdownMenuLabel>
                       {dashboards?.map((dashboard, index) => (
                         <DropdownMenuItem
-                          key={dashboard.name}
+                          key={dashboard.slug}
                           onClick={() => setSelectedDashboard(dashboard)}
                           className="gap-2 p-2"
                         >
                           <div className="flex size-6 items-center justify-center rounded-sm border">
                             {dashboard?.slug}
                           </div>
-                          {dashboard.name}
+                          {t(dashboard.name)}
                           <DropdownMenuShortcut>⌘{index + 1}</DropdownMenuShortcut>
                         </DropdownMenuItem>
                       ))}
@@ -196,12 +199,12 @@ export function SignUpForm() {
                     className="w-full"
                     type="submit"
                   >
-                    Criar uma conta
+                    {t("Criar uma conta", "Create an account")}
                   </Button>
                 </form>
                 <div className="flex items-center my-4">
                   <Separator className="flex-1" />
-                  <span className="mx-2 text-xs text-gray-400">ou use um email Google</span>
+                  <span className="mx-2 text-xs text-gray-400">{t("ou use um email Google", "or use a Google email")}</span>
                   <Separator className="flex-1" />
                 </div>
                 <div className="flex justify-center gap-3 mb-2">
@@ -212,33 +215,33 @@ export function SignUpForm() {
                     type="button"
                   >
                     <FcGoogle size={24} />
-                    <span>Entrar com uma conta Gmail</span>
+                    <span>{t("Entrar com uma conta Gmail", "Sign in with a Gmail account")}</span>
                   </Button>
                 </div>
                 <p className="text-xs text-center text-gray-500 mt-2">
-                  Ao criar uma conta, você concorda com os{" "}
+                  {t("Ao criar uma conta, você concorda com os", "By creating an account, you agree to the")}{" "}
                   <a
                     href="/terms"
                     className="text-[#3a5a40] underline hover:text-[#8cc84b]"
                   >
-                    Termos de uso
+                    {t("Termos de uso", "Terms of use")}
                   </a>{" "}
-                  e{" "}
+                  {t("e", "and")}{" "}
                   <a
                     href="/privacy"
                     className="text-[#3a5a40] underline hover:text-[#8cc84b]"
                   >
-                    Política de protecção de dados
+                    {t("Política de protecção de dados", "Data protection policy")}
                   </a>
                   .
                 </p>
                 <p className="text-sm text-center mt-4">
-                  Já tem uma conta?{" "}
+                  {t("Já tem uma conta?", "Already have an account?")}{" "}
                   <a
                     href="/sign-in"
                     className="text-[#7bb661] font-semibold hover:underline"
                   >
-                    Entrar
+                    {t("Entrar", "Sign in")}
                   </a>
                 </p>
                 {error && (

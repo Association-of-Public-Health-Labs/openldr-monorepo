@@ -6,7 +6,9 @@ import { PiMicrosoftExcelLogoFill } from "react-icons/pi";
 import { IoImageOutline } from "react-icons/io5";
 import { VscDebugRestart } from "react-icons/vsc";
 import { MainCard } from "@repo/design_system/app/organisms/cards/MainCard";
-import { isLastTwelveMonths, LAST_12_MONTHS_LABEL } from "@repo/design_system/lib/period";
+import { isLastTwelveMonths } from "@repo/design_system/lib/period";
+import { useI18n } from "@repo/design_system/i18n/store";
+import { MENU_LABELS, LAST_12_MONTHS, formatReportDateRange } from "../shared/i18n";
 import { Tabs, TabsContent } from "@repo/design_system/components/ui/tabs";
 import { SegmentedTabsList, SegmentedTabsTrigger } from "@repo/design_system/components/ui/segmented-tabs";
 import {
@@ -61,7 +63,8 @@ interface PatientDialogState {
 export default function MTBTestedByFacilityByGender() {
     const { user } = useUser();
     const { getToken } = useAuth();
-    const reportName = "Relatório de Sensibilidade aos Medicamentos por Sexo";
+    const { locale, t } = useI18n();
+    const reportName = t("Relatório de Sensibilidade aos Medicamentos por Sexo", "Drug Susceptibility by Sex Report");
 
     // ============================================================================
     // STATE
@@ -93,17 +96,7 @@ export default function MTBTestedByFacilityByGender() {
     // Dynamic subtitle with formatted dates and facility context
     const dynamicSubtitle = useMemo(() => {
         const { startDate, endDate } = reportState.timeInterval;
-        const formatDate = (dateString: string) => {
-            const date = new Date(dateString);
-            const day = date.getDate().toString().padStart(2, '0');
-            const month = date.toLocaleDateString('pt-BR', { month: 'long' });
-            const year = date.getFullYear();
-            return `${day} de ${month} de ${year}`;
-        };
-
-        const formattedStartDate = formatDate(startDate);
-        const formattedEndDate = formatDate(endDate);
-        const dateRange = `${formattedStartDate} à ${formattedEndDate}`;
+        const dateRange = formatReportDateRange(startDate, endDate, locale);
 
         if (clickedLabels.length === 0) {
             return dateRange;
@@ -111,18 +104,19 @@ export default function MTBTestedByFacilityByGender() {
 
         const labelsText = clickedLabels.join(' → ');
         return `${dateRange} | ${labelsText}`;
-    }, [reportState, clickedLabels]);
+    }, [reportState, clickedLabels, locale]);
 
     // Card subtitle: "Últimos 12 meses" for the default window (exports keep the dated subtitle)
     const cardSubtitle = useMemo(() => {
         if (!isLastTwelveMonths(reportState.timeInterval.startDate, reportState.timeInterval.endDate)) return dynamicSubtitle;
+        const last12 = t(LAST_12_MONTHS);
         const i = dynamicSubtitle.indexOf(' | ');
-        return i === -1 ? LAST_12_MONTHS_LABEL : `${LAST_12_MONTHS_LABEL}${dynamicSubtitle.slice(i)}`;
-    }, [reportState.timeInterval, dynamicSubtitle]);
+        return i === -1 ? last12 : `${last12}${dynamicSubtitle.slice(i)}`;
+    }, [reportState.timeInterval, dynamicSubtitle, t]);
 
     const chartData = useMemo(() =>
-        prepareChartData(reportState.data),
-        [reportState.data]
+        prepareChartData(reportState.data, locale),
+        [reportState.data, locale]
     );
 
     // ============================================================================
@@ -303,10 +297,10 @@ export default function MTBTestedByFacilityByGender() {
 
             const worksheetData = [
                 [reportName], // Title row
-                [`Período: ${dynamicSubtitle}`], // Period information
+                [`${t('Período', 'Period')}: ${dynamicSubtitle}`], // Period information
                 [''], // Empty row for spacing
-                ['Unidade Sanitária', 'Masculino Resistente', 'Masculino Sensível',
-                    'Feminino Resistente', 'Feminino Sensível'],
+                [t('Unidade Sanitária', 'Health facility'), t('Masculino Resistente', 'Male Resistant'), t('Masculino Sensível', 'Male Susceptible'),
+                    t('Feminino Resistente', 'Female Resistant'), t('Feminino Sensível', 'Female Susceptible')],
                 ...chartData.labels.map((label, index) => [
                     label,
                     ...chartData.series.map(s => s.data[index] || 0)
@@ -315,14 +309,14 @@ export default function MTBTestedByFacilityByGender() {
 
             const worksheet = utils.aoa_to_sheet(worksheetData);
             const workbook = utils.book_new();
-            utils.book_append_sheet(workbook, worksheet, 'Sensibilidade por Sexo');
+            utils.book_append_sheet(workbook, worksheet, t('Sensibilidade por Sexo', 'Susceptibility by Sex'));
 
             const fileName = `${reportName}_${dynamicSubtitle}.xlsx`;
             writeFile(workbook, fileName);
         } catch (error) {
             console.error("Failed to export to Excel:", error);
         }
-    }, [chartData, reportName, dynamicSubtitle]);
+    }, [chartData, reportName, dynamicSubtitle, t]);
 
     const handleExportToImage = useCallback(async () => {
         try {
@@ -341,22 +335,22 @@ export default function MTBTestedByFacilityByGender() {
         {
             action: handleExportToExcel,
             icon: <PiMicrosoftExcelLogoFill size={20} />,
-            label: "Exportar para Excel",
+            label: t(MENU_LABELS.EXPORT_EXCEL),
             type: "primary" as const
         },
         {
             action: handleExportToImage,
             icon: <IoImageOutline size={20} />,
-            label: "Exportar imagem",
+            label: t(MENU_LABELS.EXPORT_IMAGE),
             type: "primary" as const
         },
         {
             action: handleRestart,
             icon: <VscDebugRestart size={20} />,
-            label: "Reiniciar o relatorio",
+            label: t(MENU_LABELS.RESTART),
             type: "primary" as const
         },
-    ], [handleExportToExcel, handleExportToImage, handleRestart]);
+    ], [handleExportToExcel, handleExportToImage, handleRestart, t]);
 
     // ============================================================================
     // EFFECTS
@@ -396,7 +390,7 @@ export default function MTBTestedByFacilityByGender() {
             loading={reportState.loading}
             reportType="facility"
             subtitle={cardSubtitle}
-            title={DEFAULTS.REPORT_NAME}
+            title={t(DEFAULTS.REPORT_NAME)}
             user={{
                 email: user?.emailAddresses[0].emailAddress,
                 name: user?.fullName || ""

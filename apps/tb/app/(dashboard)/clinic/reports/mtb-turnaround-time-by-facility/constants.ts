@@ -1,3 +1,4 @@
+import type { Localized } from "@repo/design_system/i18n/locale";
 import { FacilityType, getLastTwelveMonths } from "./actions";
 
 // API Configuration
@@ -14,14 +15,14 @@ export const DEFAULTS = {
   FACILITY_TYPE: "province" as FacilityType,
   ACTIVE_TAB: "ultra" as const,
   DISAGGREGATION: false,
-  REPORT_NAME: "Relatório de Tempo de Resposta por Província",
+  REPORT_NAME: { pt: "Relatório de Tempo de Resposta por Província", en: "Turnaround Time Report by Province" } as Localized,
 } as const;
 
 // Chart Configuration
 export const CHART_CONFIG = {
   CHART_ID: "turnaround-time-by-facility-chart",
   HEIGHT: 400,
-  Y_LABEL: "Dias (média)",
+  Y_LABEL: { pt: "Dias (média)", en: "Days (average)" } as Localized,
   COLORS: [
     "#3498db", // Colheita US → Recepção Lab
     "#2ecc71", // Recepção Lab → Registo no Lab
@@ -40,11 +41,11 @@ export const UI_CONFIG = {
     HEIGHT: "auto",
     LAB_TYPE: "poc",
     REPORT_TYPE: "facility",
-    SUBTITLE: "Últimos 12 meses",
+    SUBTITLE: { pt: "Últimos 12 meses", en: "Last 12 months" } as Localized,
   } as const,
   EXPORT_OPTIONS: {
-    EXCEL_LABEL: "Exportar para Excel",
-    IMAGE_LABEL: "Exportar como Imagem",
-    RESTART_LABEL: "Reiniciar",
+    EXCEL_LABEL: { pt: "Exportar para Excel", en: "Export to Excel" } as Localized,
+    IMAGE_LABEL: { pt: "Exportar como Imagem", en: "Export as Image" } as Localized,
+    RESTART_LABEL: { pt: "Reiniciar", en: "Reset" } as Localized,
   },
 } as const;

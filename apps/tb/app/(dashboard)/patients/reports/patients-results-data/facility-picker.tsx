@@ -9,6 +9,7 @@ import {
   filterDistricts,
   type FacilityOption,
 } from "@repo/design_system/app/organisms/popups/facilities";
+import { useT } from "@repo/design_system/i18n/store";
 
 type Dictionary = { districts: FacilityOption[]; clinics: FacilityOption[] };
 
@@ -44,6 +45,7 @@ export function FacilityPicker({
   const [loaded, setLoaded] = useState<Dictionary>({ districts: [], clinics: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const t = useT();
 
   useEffect(() => {
     let cancelled = false;
@@ -62,7 +64,7 @@ export function FacilityPicker({
     ...new Map(filterClinics(loaded.clinics, province, district).map((c) => [c.label, { ...c, value: c.label }])).values(),
   ];
   const facility: Option[] = value ? [{ value, label: value }] : [];
-  const waiting = (text: string) => (loading ? "A carregar..." : text);
+  const waiting = (text: string) => (loading ? t("A carregar...", "Loading...") : text);
   const pick = (options: Option[]) => options as FacilityOption[];
 
   return (
@@ -72,10 +74,10 @@ export function FacilityPicker({
         defaultOptions={PROVINCES}
         maxSelected={1}
         floatingList
-        placeholder="Todas as Províncias"
+        placeholder={t("Todas as Províncias", "All Provinces")}
         hidePlaceholderWhenSelected
         className={SELECTOR}
-        emptyIndicator={<p className="text-center text-sm">Nenhuma Província encontrada</p>}
+        emptyIndicator={<p className="text-center text-sm">{t("Nenhuma Província encontrada", "No province found")}</p>}
         onChange={(options) => {
           setProvince(pick(options));
           setDistrict([]);
@@ -88,10 +90,10 @@ export function FacilityPicker({
         maxSelected={1}
         floatingList
         disabled={loading}
-        placeholder={waiting("Todos os Distritos")}
+        placeholder={waiting(t("Todos os Distritos", "All Districts"))}
         hidePlaceholderWhenSelected
         className={SELECTOR}
-        emptyIndicator={<p className="text-center text-sm">Nenhum Distrito encontrado</p>}
+        emptyIndicator={<p className="text-center text-sm">{t("Nenhum Distrito encontrado", "No district found")}</p>}
         onChange={(options) => {
           setDistrict(pick(options));
           onChange("");
@@ -106,15 +108,15 @@ export function FacilityPicker({
           floatingList
           creatable
           disabled={loading}
-          placeholder={waiting(optional ? "Unidade Sanitária (opcional)" : "Unidade Sanitária")}
+          placeholder={waiting(optional ? t("Unidade Sanitária (opcional)", "Health facility (optional)") : t("Unidade Sanitária", "Health facility"))}
           hidePlaceholderWhenSelected
           className={SELECTOR}
-          emptyIndicator={<p className="text-center text-sm">Nenhuma Unidade Sanitária encontrada</p>}
+          emptyIndicator={<p className="text-center text-sm">{t("Nenhuma Unidade Sanitária encontrada", "No health facility found")}</p>}
           onChange={(options) => onChange(options[0]?.label ?? "")}
         />
         {error && (
           <p className="text-xs text-[#B71D18] dark:text-[#FFAC82]">
-            Não foi possível carregar a lista; escreva o nome da Unidade Sanitária.
+            {t("Não foi possível carregar a lista; escreva o nome da Unidade Sanitária.", "Could not load the list; type the name of the health facility.")}
           </p>
         )}
       </div>
