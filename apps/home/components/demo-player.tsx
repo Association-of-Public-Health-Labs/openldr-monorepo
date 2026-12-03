@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Download } from "lucide-react";
 import { Button } from "@repo/design_system/components/ui/button";
+import { useT } from "@repo/design_system/i18n/store";
 import { DEMO_VERSIONS, initialQuality, type ConnectionHint, type DemoQuality } from "../lib/demo-video";
 
 const POSTER = "/demo/openldr-demo-poster.jpg";
@@ -17,6 +18,7 @@ type Props = {
 
 /** The demo video with a choice between HD and a light 720p version; switching keeps the position. */
 export function DemoPlayer({ layout = "page", actions }: Props) {
+  const t = useT();
   const ref = useRef<HTMLVideoElement>(null);
   const [quality, setQuality] = useState<DemoQuality>("hd");
   const resume = useRef<{ time: number; playing: boolean } | null>(null);
@@ -57,13 +59,14 @@ export function DemoPlayer({ layout = "page", actions }: Props) {
       playsInline
       onLoadedMetadata={onLoadedMetadata}
     >
-      O seu navegador não consegue reproduzir este vídeo. <a href={current.src}>Descarregue o ficheiro MP4</a>.
+      {t("O seu navegador não consegue reproduzir este vídeo.", "Your browser cannot play this video.")}{" "}
+      <a href={current.src}>{t("Descarregue o ficheiro MP4", "Download the MP4 file")}</a>.
     </video>
   );
 
   const qualityButtons = (Object.keys(DEMO_VERSIONS) as DemoQuality[]).map((q) => (
     <Button key={q} size="sm" variant={q === quality ? "default" : "outline"} aria-pressed={q === quality} onClick={() => choose(q)}>
-      {DEMO_VERSIONS[q].label}
+      {t(DEMO_VERSIONS[q].label)}
       {layout === "page" && ` · ${DEMO_VERSIONS[q].size}`}
     </Button>
   ));
@@ -73,15 +76,15 @@ export function DemoPlayer({ layout = "page", actions }: Props) {
       <div>
         {video}
         <div className="flex flex-col gap-3 px-6 py-4 sm:flex-row sm:items-center">
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Qualidade do vídeo">
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("Qualidade do vídeo", "Video quality")}>
             {qualityButtons}
-            <span className={`text-xs ${MUTED}`}>Vídeo lento? Escolha a versão leve.</span>
+            <span className={`text-xs ${MUTED}`}>{t("Vídeo lento? Escolha a versão leve.", "Slow video? Choose the light version.")}</span>
           </div>
           <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
             <Button asChild size="sm" variant="ghost">
               <a href={current.src} download>
                 <Download />
-                Descarregar
+                {t("Descarregar", "Download")}
               </a>
             </Button>
             {actions}
@@ -93,9 +96,11 @@ export function DemoPlayer({ layout = "page", actions }: Props) {
 
   return (
     <div>
-      <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label="Qualidade do vídeo">
+      <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label={t("Qualidade do vídeo", "Video quality")}>
         {qualityButtons}
-        <span className={`text-xs ${MUTED}`}>Se o vídeo parar ou demorar a carregar, escolha a versão leve.</span>
+        <span className={`text-xs ${MUTED}`}>
+          {t("Se o vídeo parar ou demorar a carregar, escolha a versão leve.", "If the video stops or takes long to load, choose the light version.")}
+        </span>
       </div>
       <div className="overflow-hidden rounded-2xl bg-black shadow-[0_12px_24px_-4px_rgba(145,158,171,0.24)] dark:shadow-none dark:ring-1 dark:ring-[rgba(145,158,171,0.16)]">
         {video}
@@ -104,7 +109,7 @@ export function DemoPlayer({ layout = "page", actions }: Props) {
         <Button asChild variant="outline">
           <a href={current.src} download>
             <Download />
-            Descarregar o vídeo ({current.label}, {current.size})
+            {t("Descarregar o vídeo", "Download the video")} ({t(current.label)}, {current.size})
           </a>
         </Button>
       </div>
