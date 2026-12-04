@@ -129,7 +129,7 @@ export const UI_CONFIG = {
     LEGEND: { pt: "Positividade", en: "Positivity" },
     EXPORT_EXCEL: MENU_LABELS.EXPORT_EXCEL,
     EXPORT_IMAGE: MENU_LABELS.EXPORT_IMAGE,
-    RESTART_REPORT: { pt: "Reiniciar o relatorio", en: "Reset report" },
+    RESTART_REPORT: { pt: "Reiniciar o relatório", en: "Reset report" },
   },
   ERROR_MESSAGES: {
     NETWORK_ERROR: { pt: "Erro de rede. Verifique sua conexão.", en: "Network error. Check your connection." },

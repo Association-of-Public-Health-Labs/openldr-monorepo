@@ -130,6 +130,6 @@ MAIN_CARD_OPTIONS: {
 EXPORT_OPTIONS: {
     EXCEL_LABEL: MENU_LABELS.EXPORT_EXCEL,
     IMAGE_LABEL: MENU_LABELS.EXPORT_IMAGE,
-    RESTART_LABEL: { pt: "Reiniciar o relatorio", en: "Reset report" },
+    RESTART_LABEL: { pt: "Reiniciar o relatório", en: "Reset report" },
 } as const,
 };

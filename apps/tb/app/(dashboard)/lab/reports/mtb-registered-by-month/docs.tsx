@@ -22,7 +22,7 @@ export default function MTBRegisteredByMonthDocs() {
       options={[
         t("Separadores Ultra e XDR: alternam entre os testes Xpert MTB Ultra (6 Cores) e Xpert MTB XDR (10 Cores).", "Ultra and XDR tabs: switch between the Xpert MTB Ultra (6-colour) and Xpert MTB XDR (10-colour) tests."),
         t("Menu, Editar filtros: escolhe a província e o distrito do laboratório e o período.", "Menu, Edit filters: choose the laboratory's province and district and the period."),
-        t("Menu: Exportar para Excel, Exportar imagem e Reiniciar o relatório.", "Menu: Export to Excel, Export image and Reset the report."),
+        t("Menu: Exportar para Excel, Exportar imagem e Reiniciar o relatório.", "Menu: Export to Excel, Export image and Reset report."),
       ]}
       endpoint="/tb/gx/laboratories/registered_samples_by_month/"
       notes={[t("Por defeito, mostra os últimos 12 meses.", "By default, shows the last 12 months.")]}

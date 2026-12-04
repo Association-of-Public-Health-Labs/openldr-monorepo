@@ -29,7 +29,7 @@ export default function MTBRejectedSamplesByLabAndReasonDocs() {
         t("Separadores Ultra e XDR: alternam entre os testes Xpert MTB Ultra (6 Cores) e Xpert MTB XDR (10 Cores).", "Ultra and XDR tabs: switch between the Xpert MTB Ultra (6-colour) and Xpert MTB XDR (10-colour) tests."),
         t("Clique numa barra para descer um nível: Província, Distrito, Laboratório e, no último, a lista de dados dos pacientes desse laboratório.", "Click a bar to drill down one level: Province, District, Laboratory and, at the last level, the patient data list for that laboratory."),
         t("Menu, Editar filtros: escolhe a província e o distrito do laboratório e o período.", "Menu, Edit filters: choose the laboratory's province and district and the period."),
-        t("Menu: Exportar para Excel e Reiniciar o relatório.", "Menu: Export to Excel and Reset the report."),
+        t("Menu: Exportar para Excel e Reiniciar o relatório.", "Menu: Export to Excel and Reset report."),
       ]}
       endpoint="/tb/gx/laboratories/rejected_samples_by_reason/"
       notes={[t("Por defeito, mostra os últimos 12 meses, por província.", "By default, shows the last 12 months, by province.")]}
