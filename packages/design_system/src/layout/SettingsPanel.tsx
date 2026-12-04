@@ -1,11 +1,12 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { MoveHorizontal, X } from "lucide-react";
+import { MoveHorizontal, PlayCircle, X } from "lucide-react";
 import type { LayoutSettings } from "./layoutSettings";
 import { useLocale, useT } from "../i18n/store";
 import { LOCALES, LOCALE_NAMES, type Locale } from "../i18n/locale";
 import { useLanguageChange } from "./language-change";
+import { useOpenTutorial } from "../tutorial/tutorial-context";
 import {
   LayoutCompactIcon,
   LayoutExpandedIcon,
@@ -124,6 +125,30 @@ function LanguageSection() {
   );
 }
 
+function TutorialSection({ onClose }: { onClose: () => void }) {
+  const t = useT();
+  const openTutorial = useOpenTutorial();
+  if (!openTutorial) return null;
+  return (
+    <section className={`relative rounded-2xl border ${HAIRLINE} px-4 pt-8 pb-4`} aria-label={t("Vídeo tutorial", "Video tutorial")}>
+      <span className="absolute -top-[11px] left-4 h-[22px] rounded-[22px] bg-[#1C252E] px-2.5 text-[13px] leading-[22px] font-semibold text-white dark:bg-white dark:text-[#1C252E]">
+        {t("Ajuda", "Help")}
+      </span>
+      <button
+        type="button"
+        onClick={() => {
+          onClose();
+          openTutorial();
+        }}
+        className={`flex h-14 w-full items-center gap-3 rounded-xl border px-4 text-left text-[13px] font-semibold ${SELECTED_TILE}`}
+      >
+        <PlayCircle className="size-6 shrink-0" />
+        {t("Ver o vídeo tutorial", "Watch the video tutorial")}
+      </button>
+    </section>
+  );
+}
+
 /** Content of the settings drawer: the old drawer's settings, in the Minimals layout. */
 export function SettingsPanel({
   settings,
@@ -217,6 +242,8 @@ export function SettingsPanel({
         </section>
 
         <LanguageSection />
+
+        <TutorialSection onClose={onClose} />
       </div>
     </div>
   );
