@@ -1,5 +1,6 @@
 import type { Locale } from "../../i18n/locale";
 import type { Params } from "./params";
+import { getLocale } from "../../i18n/store";
 
 export class ApiError extends Error {
   status: number | null;
@@ -33,6 +34,6 @@ export function cleanParams(params: Params): Params {
 
 /** A 200 whose body is not an array is treated as a server error. */
 export function asList<T>(data: unknown): T[] {
-  if (!Array.isArray(data)) throw new ApiError(errorMessage(500), 500);
+  if (!Array.isArray(data)) throw new ApiError(errorMessage(500, getLocale()), 500);
   return data as T[];
 }

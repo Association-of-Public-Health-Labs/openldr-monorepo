@@ -74,7 +74,7 @@ export default function OverviewStatusCards() {
             icon={t.icon}
             color={t.color}
             value={t.format(tile.value)}
-            trend={trendOf(tile.trend, t.trend, { lowerIsBetter: t.lowerIsBetter })}
+            trend={trendOf(tile.trend, t.trend, { lowerIsBetter: t.lowerIsBetter, locale })}
             subtitle={tr(PERIOD)}
             onExpand={() => {
               setShown(t.key);
@@ -105,7 +105,7 @@ export default function OverviewStatusCards() {
         period={tr(PERIOD)}
         exportSubtitle={formatRange(range, locale)}
         value={active.format(activeTile.value)}
-        trend={trendOf(activeTile.trend, active.trend, { lowerIsBetter: active.lowerIsBetter })}
+        trend={trendOf(activeTile.trend, active.trend, { lowerIsBetter: active.lowerIsBetter, locale })}
         figures={detail.figures}
         bars={{
           labels: activeTile.labels,
