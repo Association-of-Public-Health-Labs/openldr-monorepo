@@ -16,6 +16,9 @@ import { ShellTopNav } from "./ShellTopNav";
 import { useLayoutSettings, type LayoutSettings } from "./layoutSettings";
 import { CONTENT_PADDING_X, CONTENT_WIDTH, sidebarContainerClass } from "./sidebar-styles";
 import { headerTitle } from "./shell-utils";
+import { TutorialContext } from "../tutorial/tutorial-context";
+import { TutorialDialog } from "../tutorial/TutorialDialog";
+import type { Tutorial } from "../tutorial/tutorial";
 
 export type { ShellUser } from "./ShellHeader";
 
@@ -43,6 +46,11 @@ export interface DashboardShellProps {
    * Without it the choice is kept in this browser only.
    */
   onLanguageChange?: (locale: Locale) => void;
+  /**
+   * The dashboard's tutorial video. It opens by itself when `seen` is false (then `onSeen` is called, e.g.
+   * `useTutorialSeen`'s `markSeen`), and the settings drawer always offers it.
+   */
+  tutorial?: { video: Tutorial; seen: boolean | undefined; onSeen: () => void };
   /** Reserved for the future AI chat; nothing is rendered when undefined. */
   rightPanel?: React.ReactNode;
   children: React.ReactNode;
@@ -54,10 +62,32 @@ const CONTENT_BG: Record<LayoutSettings["contrast"], string> = {
   negative: "bg-white dark:bg-[#1d232a]",
 };
 
+/** Wait a moment after the dashboard appears before the tutorial opens by itself. */
+const TUTORIAL_DELAY_MS = 1200;
+
 export function DashboardShell(props: DashboardShellProps) {
+  const { tutorial } = props;
+  const [tutorialOpen, setTutorialOpen] = React.useState(false);
+  const openTutorial = React.useCallback(() => setTutorialOpen(true), []);
+  const seen = tutorial?.seen;
+  const onSeen = tutorial?.onSeen;
+
+  // First visit: open it once, and record that right away (closing the tab must not show it again).
+  React.useEffect(() => {
+    if (seen !== false || !onSeen) return;
+    const timer = window.setTimeout(() => {
+      setTutorialOpen(true);
+      onSeen();
+    }, TUTORIAL_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [seen, onSeen]);
+
   return (
     <LanguageChangeContext.Provider value={props.onLanguageChange}>
-      <Shell {...props} />
+      <TutorialContext.Provider value={tutorial ? openTutorial : undefined}>
+        <Shell {...props} />
+        {tutorial && <TutorialDialog tutorial={tutorial.video} open={tutorialOpen} onOpenChange={setTutorialOpen} />}
+      </TutorialContext.Provider>
     </LanguageChangeContext.Provider>
   );
 }

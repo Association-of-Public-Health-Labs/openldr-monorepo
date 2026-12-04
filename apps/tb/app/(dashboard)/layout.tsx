@@ -9,6 +9,8 @@ import { useLayoutSettings } from "@repo/design_system/layout/layoutSettings"
 import { AIChatProvider } from "@repo/ai/src/context/ai-chat-provider"
 import { useUser, useAuth, useClerk } from "@clerk/nextjs"
 import { useSyncUserLocale } from "@repo/design_system/i18n/user-locale"
+import { useTutorialSeen } from "@repo/design_system/tutorial/use-tutorial"
+import type { Tutorial } from "@repo/design_system/tutorial/tutorial"
 import { useT } from "@repo/design_system/i18n/store"
 import type { Localized } from "@repo/design_system/i18n/locale"
 import { usePathname } from "next/navigation"
@@ -21,9 +23,13 @@ const pathToLabel: Record<string, Localized> = {
   "/patients": { pt: "Resultados de Pacientes", en: "Patient Results" },
 };
 
+/** The tutorial video (public/tutorial/tb-pt.mp4 and -en.mp4). Bump `version` when it is replaced. */
+const TUTORIAL: Tutorial = { dashboard: "tb", version: 1, duration: "DURATION" };
+
 export default function Layout({ children }: { children: React.ReactNode }) {
   const { user, isLoaded } = useUser();
   const onLanguageChange = useSyncUserLocale(user);
+  const tutorial = useTutorialSeen(user, TUTORIAL);
   const { signOut, getToken, isSignedIn } = useAuth();
   const { openUserProfile } = useClerk();
   const pathname = usePathname();
@@ -49,6 +55,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       >
         <DashboardShell
           onLanguageChange={onLanguageChange}
+      tutorial={{ video: TUTORIAL, seen: tutorial.seen, onSeen: tutorial.markSeen }}
           access={parseAccess(user?.publicMetadata)}
           dashboard="tb"
           pageTitle={pathToLabel[pathname] ? t(pathToLabel[pathname]) : undefined}
