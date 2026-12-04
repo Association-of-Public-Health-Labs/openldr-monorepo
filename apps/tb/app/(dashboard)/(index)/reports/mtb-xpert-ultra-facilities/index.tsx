@@ -164,7 +164,7 @@ export function MTBXpertUltraFacilities() {
         {
           action: () => fetchDataFromApi(timeInterval.startDate, timeInterval.endDate, activeTab),
           icon: <VscDebugRestart size={20} />,
-          label: t("Reiniciar o relatorio", "Reset report"),
+          label: t("Reiniciar o relatório", "Reset report"),
           type: "primary"
         },
         {

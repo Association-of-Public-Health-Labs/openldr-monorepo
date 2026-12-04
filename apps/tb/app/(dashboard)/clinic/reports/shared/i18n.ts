@@ -8,7 +8,7 @@ import { isLastTwelveMonths } from "@repo/design_system/lib/period";
 export const MENU_LABELS = {
     EXPORT_EXCEL: { pt: "Exportar para Excel", en: "Export to Excel" },
     EXPORT_IMAGE: { pt: "Exportar imagem", en: "Export image" },
-    RESTART: { pt: "Reiniciar o relatorio", en: "Reset report" },
+    RESTART: { pt: "Reiniciar o relatório", en: "Reset report" },
 } as const satisfies Record<string, Localized>;
 
 /** Card subtitle for the default period. */

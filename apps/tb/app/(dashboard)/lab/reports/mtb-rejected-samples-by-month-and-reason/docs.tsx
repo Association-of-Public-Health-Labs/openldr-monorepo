@@ -28,7 +28,7 @@ export default function MTBRejectedSamplesByMonthAndReasonDocs() {
       options={[
         t("Separadores Ultra e XDR: alternam entre os testes Xpert MTB Ultra (6 Cores) e Xpert MTB XDR (10 Cores).", "Ultra and XDR tabs: switch between the Xpert MTB Ultra (6-colour) and Xpert MTB XDR (10-colour) tests."),
         t("Menu, Editar filtros: o período e o tipo de laboratório são enviados à API (por defeito, convencional).", "Menu, Edit filters: the period and the laboratory type are sent to the API (conventional by default)."),
-        t("Menu: Exportar para Excel e Reiniciar o relatório.", "Menu: Export to Excel and Reset the report."),
+        t("Menu: Exportar para Excel e Reiniciar o relatório.", "Menu: Export to Excel and Reset report."),
       ]}
       endpoint="/tb/gx/laboratories/rejected_samples_by_reason_by_month/"
       notes={[t("Por defeito, mostra os últimos 12 meses.", "By default, shows the last 12 months.")]}

@@ -34,7 +34,7 @@ export const CHART_CONFIG = {
 // UI Configuration
 export const UI_CONFIG = {
   MENU: MENU_LABELS,
-  RESTART_LABEL: { pt: 'Reiniciar o relatorio', en: 'Reset report' },
+  RESTART_LABEL: { pt: 'Reiniciar o relatório', en: 'Reset report' },
   LOADING_MESSAGE: { pt: 'Carregando dados...', en: 'Loading data...' },
   ERROR_MESSAGES: {
     NETWORK: { pt: 'Erro de rede. Verifique sua conexão.', en: 'Network error. Check your connection.' },

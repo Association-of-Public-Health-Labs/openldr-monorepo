@@ -352,7 +352,7 @@ export default function MTBRejectedSamplesByMonth() {
     {
       action: handleRestart,
       icon: <VscDebugRestart size={20} />,
-      label: t("Reiniciar o relatorio", "Reset the report"),
+      label: t("Reiniciar o relatório", "Reset report"),
       type: "primary" as const
     },
   ], [handleExportToExcel, handleExportToImage, handleRestart, t]);

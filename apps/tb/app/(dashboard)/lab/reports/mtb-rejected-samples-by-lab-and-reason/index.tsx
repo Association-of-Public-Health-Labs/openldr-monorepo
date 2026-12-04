@@ -353,7 +353,7 @@ export default function MTBRejectedSamplesByLabAndReason() {
   //   {
   //     action: handleRestart,
   //     icon: <VscDebugRestart size={20} />,
-  //     label: "Reiniciar o relatorio",
+  //     label: "Reiniciar o relatório",
   //     type: "primary" as const
   //   },
   //   {
@@ -691,7 +691,7 @@ export default function MTBRejectedSamplesByLabAndReason() {
     {
       action: handleRestart,
       icon: <VscDebugRestart size={20} />,
-      label: t("Reiniciar o relatorio", "Reset the report"),
+      label: t("Reiniciar o relatório", "Reset report"),
       type: "primary" as const
     },
   ], [handleRestart, handleExportToExcel, t]);
