@@ -24,7 +24,7 @@ const pathToLabel: Record<string, Localized> = {
 };
 
 /** The tutorial video (public/tutorial/tb-pt.mp4 and -en.mp4). Bump `version` when it is replaced. */
-const TUTORIAL: Tutorial = { dashboard: "tb", version: 1, duration: "DURATION" };
+const TUTORIAL: Tutorial = { dashboard: "tb", version: 1, duration: "6 min" };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const { user, isLoaded } = useUser();

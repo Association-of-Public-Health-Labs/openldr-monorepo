@@ -31,7 +31,7 @@ const ICONS: Record<NavItem["icon"], React.ReactNode> = {
 };
 
 /** The tutorial video (public/tutorial/eid-pt.mp4 and -en.mp4). Bump `version` when it is replaced. */
-const TUTORIAL: Tutorial = { dashboard: "eid", version: 1, duration: "DURATION" };
+const TUTORIAL: Tutorial = { dashboard: "eid", version: 1, duration: "6 min" };
 
 function Shell({ children }: { children: React.ReactNode }) {
   const { user, isLoaded } = useUser();

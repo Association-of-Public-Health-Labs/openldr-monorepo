@@ -29,7 +29,7 @@ export function TutorialDialog({
     if (open) setLanguage(locale);
   }, [open, locale]);
 
-  const name = dashboardName(getDashboard(tutorial.dashboard), language);
+  const name = dashboardName(getDashboard(tutorial.dashboard), locale); // the title follows the interface, not the video
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -57,7 +57,7 @@ export function TutorialDialog({
         <div className="bg-black">
           <video
             key={language}
-            className="aspect-video w-full"
+            className="aspect-video max-h-[calc(100dvh-17rem)] w-full object-contain"
             controls
             playsInline
             preload="metadata"
