@@ -12,6 +12,7 @@ import { Donut } from "../../../app/atoms/charts/apex/Donut";
 import { StackedChart } from "./charts/stacked-chart";
 import { PatientsDialog } from "./patients-dialog";
 import { ReportCard } from "./report-card";
+import { useT } from "../../../i18n/store";
 
 /** A drill-down card ends in a patients list, so it needs that list's columns. */
 type DrillProps =
@@ -44,6 +45,7 @@ export type FacilityReportCardProps<Row> = DrillProps & {
 };
 
 export function FacilityReportCard<Row>(props: FacilityReportCardProps<Row>) {
+  const t = useT();
   const r = useFacilityReport<Row>({
     endpoint: props.endpoint,
     extraParams: props.extraParams,
@@ -86,7 +88,7 @@ export function FacilityReportCard<Row>(props: FacilityReportCardProps<Row>) {
         controls={props.controls}
       >
         {props.chart === "donut" ? (
-          <Donut id={id} labels={model.labels} series={model.series[0]?.data ?? []} colors={props.pieColors ?? []} totalLabel="Total de amostras" height={350} />
+          <Donut id={id} labels={model.labels} series={model.series[0]?.data ?? []} colors={props.pieColors ?? []} totalLabel={t("Total de amostras", "Total samples")} legendLabel={t("Legenda", "Legend")} height={350} />
         ) : props.chart === "combo" ? (
           <ComboChart id={id} labels={model.labels} series={model.series} stacked={props.stacked} onClick={onClick} />
         ) : (

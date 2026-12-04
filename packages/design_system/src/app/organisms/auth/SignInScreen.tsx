@@ -6,15 +6,18 @@ import { Check, ChevronsUpDown } from "lucide-react";
 import type { DashboardId, DashboardInfo } from "../../../dashboards";
 import { AuthBackdrop } from "./AuthBackdrop";
 import { signInTheme, type SignInTheme } from "./sign-in-theme";
+import { dashboardPortalTitle } from "../../../dashboards";
+import { useI18n } from "../../../i18n/store";
+import type { Locale, Localized } from "../../../i18n/locale";
 
 const EMBLEM_URL = "https://res.cloudinary.com/dduwau07t/image/upload/v1658937655/emblem_fwcqku.png";
 
 /** Short code and subtitle shown in the portal selector. */
-const PORTAL_META: Partial<Record<DashboardId, { slug: string; category: string }>> = {
-  vl: { slug: "CV", category: "HIV/SIDA" },
-  tb: { slug: "TB", category: "GeneXpert" },
-  eid: { slug: "DPI", category: "HIV/SIDA" },
-  monitoring: { slug: "MON", category: "Conectividade" },
+const PORTAL_META: Partial<Record<DashboardId, { slug: Localized; category: Localized }>> = {
+  vl: { slug: { pt: "CV", en: "VL" }, category: { pt: "HIV/SIDA", en: "HIV/AIDS" } },
+  tb: { slug: { pt: "TB", en: "TB" }, category: { pt: "GeneXpert", en: "GeneXpert" } },
+  eid: { slug: { pt: "DPI", en: "EID" }, category: { pt: "HIV/SIDA", en: "HIV/AIDS" } },
+  monitoring: { slug: { pt: "MON", en: "MON" }, category: { pt: "Conectividade", en: "Connectivity" } },
 };
 
 type Mode = "sign-in" | "reset-request" | "reset-verify";
@@ -53,7 +56,8 @@ const fieldClass =
   "focus:border-[var(--si-acc)] focus:shadow-[0_0_0_3px_var(--si-ring)]";
 
 /** The line above the portal title, agreeing with its gender: "Entrar no Portal…", "Entrar na Monitoria…". */
-export function signInHeading(mode: Mode, feminine: boolean): string {
+export function signInHeading(mode: Mode, feminine: boolean, locale: Locale = "pt"): string {
+  if (locale === "en") return mode === "sign-in" ? "Sign in to" : mode === "reset-request" ? "Recover access to" : "New password for";
   if (mode === "sign-in") return feminine ? "Entrar na" : "Entrar no";
   if (mode === "reset-request") return feminine ? "Recuperar acesso à" : "Recuperar acesso ao";
   return feminine ? "Nova palavra-passe para a" : "Nova palavra-passe para o";
@@ -73,6 +77,7 @@ export function SignInScreen({
   onRequestReset,
   onCompleteReset,
 }: SignInScreenProps) {
+  const { locale, t } = useI18n();
   const [selectedId, setSelectedId] = useState<DashboardId>(
     portals.some((p) => p.id === currentId) ? currentId : (portals[0]?.id ?? currentId),
   );
@@ -97,7 +102,7 @@ export function SignInScreen({
     try {
       await action();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Ocorreu um erro.");
+      setError(err instanceof Error ? err.message : t("Ocorreu um erro.", "An error occurred."));
     } finally {
       setLoading(false);
     }
@@ -118,16 +123,20 @@ export function SignInScreen({
       void run(async () => {
         await onRequestReset(email);
         setMode("reset-verify");
-        setInfo(`Enviámos um código para ${email.trim()}.`);
+        setInfo(t(`Enviámos um código para ${email.trim()}.`, `We sent a code to ${email.trim()}.`));
       });
     } else {
       void run(() => onCompleteReset(selected, code, newPassword));
     }
   }
 
-  const heading = signInHeading(mode, !title && !!selected.feminine);
+  const heading = signInHeading(mode, !title && !!selected.feminine, locale);
   const submitLabel =
-    mode === "sign-in" ? "Entrar" : mode === "reset-request" ? "Enviar código" : "Alterar e entrar";
+    mode === "sign-in"
+      ? t("Entrar", "Sign in")
+      : mode === "reset-request"
+        ? t("Enviar código", "Send code")
+        : t("Alterar e entrar", "Change and sign in");
 
   return (
     <AuthBackdrop backgroundSrc={backgroundSrc} tint={theme.tint}>
@@ -136,7 +145,7 @@ export function SignInScreen({
         className="flex w-full max-w-[440px] flex-col justify-center rounded-[24px] border border-[var(--si-line)] bg-[var(--si-bg)] p-7 text-[#eef3f0] shadow-[0_24px_70px_rgba(0,0,0,0.5)] transition-[background-color,border-color] duration-500 hover:border-[var(--si-acc)] sm:min-h-[560px] sm:p-9"
       >
         <div className="mb-8 flex items-center justify-between">
-          <img src={EMBLEM_URL} alt="Emblema da República de Moçambique" className="h-12 w-12" />
+          <img src={EMBLEM_URL} alt={t("Emblema da República de Moçambique", "Emblem of the Republic of Mozambique")} className="h-12 w-12" />
           <span className="rounded-full bg-[var(--si-field)] px-3 py-1 text-xs font-medium text-[var(--si-acc)] transition-colors duration-500">
             OpenLDR
           </span>
@@ -145,9 +154,11 @@ export function SignInScreen({
         <h1 className="text-[28px] font-bold leading-tight">
           {heading}
           <br />
-          <span className="text-[var(--si-acc)] transition-colors duration-500">{title ?? selected.portalTitle}</span>
+          <span className="text-[var(--si-acc)] transition-colors duration-500">{title ?? dashboardPortalTitle(selected, locale)}</span>
         </h1>
-        <p className="mb-7 mt-2 text-[13px] text-[var(--si-muted)]">Ministério da Saúde · República de Moçambique</p>
+        <p className="mb-7 mt-2 text-[13px] text-[var(--si-muted)]">
+          {t("Ministério da Saúde · República de Moçambique", "Ministry of Health · Republic of Mozambique")}
+        </p>
 
         <form onSubmit={handleSubmit} noValidate={false}>
           {showPortalSelector && (
@@ -162,8 +173,8 @@ export function SignInScreen({
               >
                 <PortalBadge portal={selected} />
                 <span className="flex-1 leading-tight">
-                  <span className="block text-sm font-semibold">{selected.portalTitle}</span>
-                  {meta && <span className="block text-xs text-[var(--si-muted)]">{meta.category}</span>}
+                  <span className="block text-sm font-semibold">{dashboardPortalTitle(selected, locale)}</span>
+                  {meta && <span className="block text-xs text-[var(--si-muted)]">{t(meta.category)}</span>}
                 </span>
                 <ChevronsUpDown className="h-4 w-4 text-[var(--si-muted)]" />
               </DropdownMenu.Trigger>
@@ -185,9 +196,9 @@ export function SignInScreen({
                       >
                         <PortalBadge portal={p} small />
                         <span className="flex-1 leading-tight">
-                          <span className="block text-sm">{p.portalTitle}</span>
+                          <span className="block text-sm">{dashboardPortalTitle(p, locale)}</span>
                           <span className="block text-xs text-[var(--si-muted)]">
-                            {p.ready ? m?.category : "Em breve"}
+                            {p.ready ? (m ? t(m.category) : undefined) : t("Em breve", "Coming soon")}
                           </span>
                         </span>
                         {p.id === selected.id && <Check className="h-4 w-4 text-[var(--si-acc)]" />}
@@ -211,7 +222,7 @@ export function SignInScreen({
                 id="si-email"
                 type="email"
                 autoComplete="username"
-                placeholder="nome@exemplo.org"
+                placeholder={t("nome@exemplo.org", "name@example.org")}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -223,9 +234,9 @@ export function SignInScreen({
           {mode === "sign-in" && (
             <div className="mb-5">
               <div className={labelClass}>
-                <label htmlFor="si-password">Palavra-passe</label>
+                <label htmlFor="si-password">{t("Palavra-passe", "Password")}</label>
                 <button type="button" className={linkClass} onClick={() => switchMode("reset-request")}>
-                  Esqueceu?
+                  {t("Esqueceu?", "Forgot?")}
                 </button>
               </div>
               <input
@@ -245,7 +256,7 @@ export function SignInScreen({
             <>
               <div className="mb-4">
                 <label htmlFor="si-code" className={labelClass}>
-                  Código recebido por email
+                  {t("Código recebido por email", "Code received by email")}
                 </label>
                 <input
                   id="si-code"
@@ -260,7 +271,7 @@ export function SignInScreen({
               </div>
               <div className="mb-5">
                 <label htmlFor="si-new-password" className={labelClass}>
-                  Nova palavra-passe
+                  {t("Nova palavra-passe", "New password")}
                 </label>
                 <input
                   id="si-new-password"
@@ -293,7 +304,7 @@ export function SignInScreen({
           {mode !== "sign-in" && (
             <p className="mt-4 text-center">
               <button type="button" className={linkClass} onClick={() => switchMode("sign-in")}>
-                Voltar ao início de sessão
+                {t("Voltar ao início de sessão", "Back to sign-in")}
               </button>
             </p>
           )}
@@ -301,11 +312,11 @@ export function SignInScreen({
 
         <p className="mt-6 text-center text-xs text-[var(--si-muted)]">
           <a href="/terms" className="hover:text-white hover:underline underline-offset-2">
-            Termos de uso
+            {t("Termos de uso", "Terms of use")}
           </a>
           {" · "}
           <a href="/privacy" className="hover:text-white hover:underline underline-offset-2">
-            Política de protecção de dados
+            {t("Política de protecção de dados", "Data protection policy")}
           </a>
         </p>
       </div>
@@ -314,7 +325,9 @@ export function SignInScreen({
 }
 
 function PortalBadge({ portal, small }: { portal: DashboardInfo; small?: boolean }) {
-  const slug = PORTAL_META[portal.id]?.slug ?? portal.id.toUpperCase();
+  const { t } = useI18n();
+  const meta = PORTAL_META[portal.id];
+  const slug = meta ? t(meta.slug) : portal.id.toUpperCase();
   return (
     <span
       className={`inline-flex shrink-0 items-center justify-center rounded-md font-bold transition-colors duration-500 ${
@@ -328,9 +341,10 @@ function PortalBadge({ portal, small }: { portal: DashboardInfo; small?: boolean
 }
 
 function Spinner() {
+  const { t } = useI18n();
   return (
     <span
-      aria-label="A carregar"
+      aria-label={t("A carregar", "Loading")}
       className="h-5 w-5 animate-spin rounded-full border-2 border-[var(--si-acc-fg)] border-t-transparent"
     />
   );

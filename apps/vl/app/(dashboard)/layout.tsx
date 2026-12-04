@@ -8,6 +8,9 @@ import { IconlyLocation } from "@repo/design_system/app/atoms/icons/Location"
 import { IconlyPatients } from "@repo/design_system/app/atoms/icons/Patients"
 import { IconlyTruck } from "@repo/design_system/app/atoms/icons/Truck"
 import { useUser, useAuth, useClerk } from "@clerk/nextjs"
+import { useSyncUserLocale } from "@repo/design_system/i18n/user-locale"
+import { useTutorialSeen } from "@repo/design_system/tutorial/use-tutorial"
+import type { Tutorial } from "@repo/design_system/tutorial/tutorial"
 import { usePathname } from "next/navigation"
 import { useUsageBeacon } from "@repo/design_system/hooks/report/use-usage-beacon"
 import { useMemo } from "react"
@@ -16,7 +19,8 @@ import { SuggestionProvider } from "@repo/design_system/app/organisms/cards/sugg
 import { vlGetList } from "@/lib/vl/api"
 import { fetchPatients, MAX_PER_PAGE } from "@/lib/vl/patients"
 import { AdminProvider, useAdminStatus, useIsAdmin } from "@/lib/vl/admin"
-import { buildNavItems, PAGE_LABELS, type NavItem } from "@/lib/vl/nav"
+import { buildNavItems, pageLabel, type NavItem } from "@/lib/vl/nav"
+import { useLocale } from "@repo/design_system/i18n/store"
 
 const ICONS: Record<NavItem["icon"], React.ReactNode> = {
   grid: <IconlyGrid style="two-tone" size={18} />,
@@ -26,15 +30,21 @@ const ICONS: Record<NavItem["icon"], React.ReactNode> = {
   truck: <IconlyTruck style="two-tone" size={20} />,
 };
 
+/** The tutorial video (public/tutorial/vl-pt.mp4 and -en.mp4). Bump `version` when it is replaced. */
+const TUTORIAL: Tutorial = { dashboard: "vl", version: 1, duration: "6 min" };
+
 function Shell({ children }: { children: React.ReactNode }) {
   const { user, isLoaded } = useUser();
+  const onLanguageChange = useSyncUserLocale(user);
+  const tutorial = useTutorialSeen(user, TUTORIAL);
   const { signOut, getToken, isSignedIn } = useAuth();
   const { openUserProfile } = useClerk();
   const pathname = usePathname();
   const isAdmin = useIsAdmin();
+  const locale = useLocale();
   useUsageBeacon("vl", pathname, () => getToken(), isLoaded && !!isSignedIn);
 
-  const nav: ShellNavItem[] = buildNavItems(pathname, isAdmin).map((item) => ({
+  const nav: ShellNavItem[] = buildNavItems(pathname, isAdmin, undefined, locale).map((item) => ({
     label: item.label,
     shortLabel: item.shortLabel,
     href: item.href,
@@ -47,9 +57,11 @@ function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <DashboardShell
+      onLanguageChange={onLanguageChange}
+      tutorial={{ video: TUTORIAL, seen: tutorial.seen, onSeen: tutorial.markSeen }}
       access={parseAccess(user?.publicMetadata)}
       dashboard="vl"
-      pageTitle={PAGE_LABELS[pathname]}
+      pageTitle={pageLabel(pathname, locale)}
       nav={nav}
       user={{
         name: user?.fullName || "",

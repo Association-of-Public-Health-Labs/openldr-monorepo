@@ -79,7 +79,7 @@
 //   return { ...baseParams, ...labParams };
 // };
 
-// export const prepareChartData = (data: Data[]) => {
+// export const prepareChartData = (data: Data[], locale: Locale = "pt") => {
 //   if (data.length === 0) {
 //     return { labels: [], series: [] };
 //   }
@@ -96,6 +96,8 @@
 
 
 import { API_CONFIG } from "./constants";
+import { tr, type Locale, type Localized } from "@repo/design_system/i18n/locale";
+import { MONTHS, MONTHS_SHORT } from "@repo/design_system/i18n/format";
 import { api } from "../../../../../config/api";
 import { AxiosError } from "axios";
 
@@ -194,8 +196,12 @@ const PORTUGUESE_MONTHS: Record<string, { full: string; short: string }> = {
 /**
  * Format month label based on data span
  */
-export const formatMonthLabel = (monthName: string, year: number, shouldIncludeYear: boolean): string => {
+export const formatMonthLabel = (monthName: string, year: number, shouldIncludeYear: boolean, locale: Locale = "pt"): string => {
   const monthData = PORTUGUESE_MONTHS[monthName];
+  if (monthData && locale === "en") {
+    const index = MONTHS.pt.indexOf(monthData.full.toLowerCase());
+    if (index >= 0) return shouldIncludeYear ? `${MONTHS_SHORT.en[index]} ${year}` : MONTHS.en[index];
+  }
 
   if (!monthData) {
     return shouldIncludeYear ? `${monthName.substring(0, 3)} ${year}` : monthName;
@@ -225,13 +231,13 @@ export const getGenexpertResultType = (activeTab: ActiveTab): string => {
   return resultTypes[activeTab];
 };
 
-export const getReportName = (activeTab: ActiveTab): string => {
-  const reportNames = {
-    ultra: "Relatório Xpert MTB Ultra por mês",
-    xdr: "Relatório Xpert MTB XDR por mês"
-  } as const;
+export const getReportName = (activeTab: ActiveTab, locale: Locale = "pt"): string => {
+  const reportNames: Record<ActiveTab, Localized> = {
+    ultra: { pt: "Relatório Xpert MTB Ultra por mês", en: "Xpert MTB Ultra Report by Month" },
+    xdr: { pt: "Relatório Xpert MTB XDR por mês", en: "Xpert MTB XDR Report by Month" }
+  };
   
-  return reportNames[activeTab];
+  return tr(locale, reportNames[activeTab]);
 };
 
 /**
@@ -351,15 +357,15 @@ export const fetchPatientData = async (params: PatientDataParams, token: string)
 /**
  * Prepare chart data from API response
  */
-export const prepareChartData = (data: Data[]): ChartData => {
+export const prepareChartData = (data: Data[], locale: Locale = "pt"): ChartData => {
   if (data.length === 0) {
     return { labels: [], series: [] };
   }
 
   const includeYear = shouldShowYearInLabels(data);
-  const labels = data.map(item => formatMonthLabel(item.Month_Name, item.Year, includeYear));
+  const labels = data.map(item => formatMonthLabel(item.Month_Name, item.Year, includeYear, locale));
   const series = [{
-    name: 'Amostras Rejeitadas',
+    name: tr(locale, 'Amostras Rejeitadas', 'Rejected Samples'),
     data: data.map(item => item.Rejected_Samples),
     group: 'apexcharts-axis-0'
   }];

@@ -1,5 +1,7 @@
 import axios, { AxiosError } from "axios";
 import { api } from "../../../../../config/api";
+import { tr, type Locale } from "@repo/design_system/i18n/locale";
+import { getLocale } from "@repo/design_system/i18n/store";
 import {
   API_CONFIG,
   Data,
@@ -53,15 +55,15 @@ async function retryWithBackoff<T>(
       if (i === maxRetries) {
         // Provide user-friendly error message
         if (error?.code === 'ECONNABORTED' || error?.message?.includes('timeout')) {
-          throw new Error('Tempo limite excedido. Tente novamente.');
+          throw new Error(tr(getLocale(), 'Tempo limite excedido. Tente novamente.', 'Timeout exceeded. Please try again.'));
         } else if (error?.message?.includes('Network Error')) {
-          throw new Error('Erro de rede. Verifique sua conexão e tente novamente.');
+          throw new Error(tr(getLocale(), 'Erro de rede. Verifique sua conexão e tente novamente.', 'Network error. Check your connection and try again.'));
         } else if (error?.response?.status === 404) {
-          throw new Error('Dados não encontrados para os filtros selecionados.');
+          throw new Error(tr(getLocale(), 'Dados não encontrados para os filtros selecionados.', 'No data found for the selected filters.'));
         } else if (error?.response?.status >= 500) {
-          throw new Error('Erro do servidor. Tente novamente mais tarde.');
+          throw new Error(tr(getLocale(), 'Erro do servidor. Tente novamente mais tarde.', 'Server error. Please try again later.'));
         } else {
-          throw new Error(`Erro na API: ${error?.message || 'Erro desconhecido'}`);
+          throw new Error(`${tr(getLocale(), 'Erro na API', 'API error')}: ${error?.message || tr(getLocale(), 'Erro desconhecido', 'Unknown error')}`);
         }
       }
       
@@ -221,7 +223,8 @@ export function createFacilityOptions(
  */
 export function prepareChartData(
   data: Data[],
-  timeIntervalType: TimeIntervalType
+  timeIntervalType: TimeIntervalType,
+  locale: Locale = "pt"
 ): { labels: string[], series: StackedSerieProps[] } {
   if (!data || data.length === 0) {
     return { labels: [], series: [] };
@@ -248,13 +251,13 @@ export function prepareChartData(
 
   const series: StackedSerieProps[] = [
     {
-      name: bucket.goodLabel,
+      name: tr(locale, bucket.goodLabel),
       data: validData.map(
         item => (item[timeIntervalType] as Record<string, number>)[bucket.goodKey]
       ),
     },
     {
-      name: bucket.badLabel,
+      name: tr(locale, bucket.badLabel),
       data: validData.map(
         item => (item[timeIntervalType] as Record<string, number>)[bucket.badKey]
       ),
@@ -269,7 +272,8 @@ export function prepareChartData(
  */
 export function prepareExcelData(
   data: Data[],
-  timeIntervalType: TimeIntervalType
+  timeIntervalType: TimeIntervalType,
+  locale: Locale = "pt"
 ): ExcelData[] {
   if (!data || data.length === 0) {
     return [];
@@ -293,8 +297,8 @@ export function prepareExcelData(
     const bad = intervalData[bucket.badKey];
     return {
       Facility: item.Facility,
-      goodLabel: bucket.goodLabel,
-      badLabel: bucket.badLabel,
+      goodLabel: tr(locale, bucket.goodLabel),
+      badLabel: tr(locale, bucket.badLabel),
       good,
       bad,
       Total: good + bad,

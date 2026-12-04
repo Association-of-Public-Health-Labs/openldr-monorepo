@@ -1,6 +1,48 @@
 import * as XLSX from 'xlsx';
 import { MapData, formatDateRange, TimeInterval, ActiveTab } from './constants';
 import { prepareMapDataForExcel } from './actions';
+import { getLocale } from '@repo/design_system/i18n/store';
+import { tr, type Locale } from '@repo/design_system/i18n/locale';
+
+/** English names of the Excel columns and header cells (the Portuguese ones are the row keys). */
+const EN_HEADERS: Record<string, string> = {
+  'Provincia': 'Province',
+  'Distrito': 'District',
+  'Unidade Sanitária': 'Health facility',
+  'Amostras Testadas': 'Tested samples',
+  'Detectado': 'Detected',
+  'Não Detectado': 'Not detected',
+  'Resultado Positivo': 'Positive result',
+  'Resultado Negativo': 'Negative result',
+  'Inválido': 'Invalid',
+  'Erros': 'Errors',
+  'Taxa de Positividade': 'Positivity rate',
+  'Data Início': 'Start date',
+  'Data Fim': 'End date',
+  'Tipo de Resultado': 'Result type',
+};
+
+const header = (locale: Locale, text: string): string => tr(locale, text, EN_HEADERS[text]);
+
+/** Rows with their keys (the sheet's first row) and header cells in the locale; unchanged in Portuguese. */
+export const localizeRows = (rows: Array<Record<string, any>>, locale: Locale = 'pt'): Array<Record<string, any>> => {
+  if (locale === 'pt') return rows;
+  return rows.map((row) =>
+    Object.fromEntries(
+      Object.entries(row).map(([key, value]) => [
+        header(locale, key),
+        typeof value === 'string' && value in EN_HEADERS ? header(locale, value) : value,
+      ])
+    )
+  );
+};
+
+/** The three metadata lines at the top of the sheet. */
+const metadataLines = (title: string, timeInterval: TimeInterval, activeTab: ActiveTab, locale: Locale): string[] => [
+  `${tr(locale, 'Relatório: Positividade de TB', 'Report: TB Positivity')} - ${title}`,
+  `${tr(locale, 'Período', 'Period')}: ${formatDateRange(timeInterval, locale)}`,
+  `${tr(locale, 'Tipo', 'Type')}: ${activeTab === 'ultra' ? 'Ultra 6 Cores' : 'XDR 10 Cores'}`,
+];
 
 // =============================================================================
 // EXCEL EXPORT FUNCTIONS
@@ -26,16 +68,18 @@ export const prepareMapDataForExcelExport = (
   }
 
   const exportData = prepareMapDataForExcel(data);
+  const locale = getLocale();
+  const [titleLine, periodLine, typeLine] = metadataLines(tr(locale, 'Mapa', 'Map'), timeInterval, activeTab, locale);
   
   // Add metadata rows
   const metadataRows = [
-    { Provincia: 'Relatório: Positividade de TB - Mapa', 'Amostras Testadas': '', 'Detectado': '', 'Não Detectado': '', 'Inválido': '', 'Erros': '', 'Taxa de Positividade': '', 'Data Início': '', 'Data Fim': '', 'Tipo de Resultado': '' },
-    { Provincia: `Período: ${formatDateRange(timeInterval)}`, 'Amostras Testadas': '', 'Detectado': '', 'Não Detectado': '', 'Inválido': '', 'Erros': '', 'Taxa de Positividade': '', 'Data Início': '', 'Data Fim': '', 'Tipo de Resultado': ''},
-    { Provincia: `Tipo: ${activeTab === 'ultra' ? 'Ultra 6 Cores' : 'XDR 10 Cores'}`, 'Amostras Testadas': '', 'Detectado': '', 'Não Detectado': '', 'Inválido': '', 'Erros': '', 'Taxa de Positividade': '', 'Data Início': '', 'Data Fim': '', 'Tipo de Resultado': '' },
+    { Provincia: titleLine, 'Amostras Testadas': '', 'Detectado': '', 'Não Detectado': '', 'Inválido': '', 'Erros': '', 'Taxa de Positividade': '', 'Data Início': '', 'Data Fim': '', 'Tipo de Resultado': '' },
+    { Provincia: periodLine, 'Amostras Testadas': '', 'Detectado': '', 'Não Detectado': '', 'Inválido': '', 'Erros': '', 'Taxa de Positividade': '', 'Data Início': '', 'Data Fim': '', 'Tipo de Resultado': ''},
+    { Provincia: typeLine, 'Amostras Testadas': '', 'Detectado': '', 'Não Detectado': '', 'Inválido': '', 'Erros': '', 'Taxa de Positividade': '', 'Data Início': '', 'Data Fim': '', 'Tipo de Resultado': '' },
     { Provincia: '', 'Amostras Testadas': 'Amostras Testadas', 'Detectado': 'Resultado Positivo', 'Não Detectado': 'Resultado Negativo', 'Inválido': 'Inválido', 'Erros': 'Erros', 'Taxa de Positividade': 'Taxa de Positividade', 'Data Início': 'Data Início', 'Data Fim': 'Data Fim', 'Tipo de Resultado': 'Tipo de Resultado'}, // Empty row
   ];
 
-  return [...metadataRows, ...exportData];
+  return localizeRows([...metadataRows, ...exportData], locale);
 };
 
 /**
@@ -91,7 +135,7 @@ export const createAndSaveWorkbook = (
   filename: string
 ): void => {
   const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, worksheet, 'Positividade TB');
+  XLSX.utils.book_append_sheet(workbook, worksheet, tr(getLocale(), 'Positividade TB', 'TB Positivity'));
   XLSX.writeFile(workbook, filename);
 };
 
@@ -114,7 +158,7 @@ export const exportMapToExcel = (
 ): void => {
   try {
     if (!validateExportData(data)) {
-      throw new Error('Nenhum dado disponível para exportar');
+      throw new Error(tr(getLocale(), 'Nenhum dado disponível para exportar', 'No data available to export'));
     }
 
     const formattedData = prepareMapDataForExcelExport(data, timeInterval, activeTab);
@@ -143,7 +187,7 @@ export const exportDistrictDataToExcel = (
 ): void => {
   try {
     if (!validateExportData(data)) {
-      throw new Error('Nenhum dado disponível para exportar');
+      throw new Error(tr(getLocale(), 'Nenhum dado disponível para exportar', 'No data available to export'));
     }
 
     const exportData = data.map((item) => ({
@@ -162,14 +206,16 @@ export const exportDistrictDataToExcel = (
     }));
 
     // Add metadata rows
+    const locale = getLocale();
+    const [titleLine, periodLine, typeLine] = metadataLines(provinceName, timeInterval, activeTab, locale);
     const metadataRows = [
-      { [levelLabel]: `Relatório: Positividade de TB - ${provinceName}`, 'Amostras Testadas': '', 'Detectado': '', 'Não Detectado': '', 'Inválido': '', 'Erros': '', 'Taxa de Positividade': '', 'Data Início': '', 'Data Fim': '', 'Tipo de Resultado': '' },
-      { [levelLabel]: `Período: ${formatDateRange(timeInterval)}`, 'Amostras Testadas': '', 'Detectado': '', 'Não Detectado': '', 'Inválido': '', 'Erros': '', 'Taxa de Positividade': '', 'Data Início': '', 'Data Fim': '', 'Tipo de Resultado': '' },
-      { [levelLabel]: `Tipo: ${activeTab === 'ultra' ? 'Ultra 6 Cores' : 'XDR 10 Cores'}`, 'Amostras Testadas': '', 'Detectado': '', 'Não Detectado': '', 'Inválido': '', 'Erros': '', 'Taxa de Positividade': '', 'Data Início': '', 'Data Fim': '', 'Tipo de Resultado': '' },
+      { [levelLabel]: titleLine, 'Amostras Testadas': '', 'Detectado': '', 'Não Detectado': '', 'Inválido': '', 'Erros': '', 'Taxa de Positividade': '', 'Data Início': '', 'Data Fim': '', 'Tipo de Resultado': '' },
+      { [levelLabel]: periodLine, 'Amostras Testadas': '', 'Detectado': '', 'Não Detectado': '', 'Inválido': '', 'Erros': '', 'Taxa de Positividade': '', 'Data Início': '', 'Data Fim': '', 'Tipo de Resultado': '' },
+      { [levelLabel]: typeLine, 'Amostras Testadas': '', 'Detectado': '', 'Não Detectado': '', 'Inválido': '', 'Erros': '', 'Taxa de Positividade': '', 'Data Início': '', 'Data Fim': '', 'Tipo de Resultado': '' },
       { [levelLabel]: '', 'Amostras Testadas': 'Amostras Testadas', 'Detectado': 'Resultado Positivo', 'Não Detectado': 'Resultado Negativo', 'Inválido': 'Inválido', 'Erros': 'Erros', 'Taxa de Positividade': 'Taxa de Positividade', 'Data Início': 'Data Início', 'Data Fim': 'Data Fim', 'Tipo de Resultado': 'Tipo de Resultado'}, // Empty row
     ];
 
-    const formattedData = [...metadataRows, ...exportData];
+    const formattedData = localizeRows([...metadataRows, ...exportData], locale);
     const worksheet = createFormattedWorksheet(formattedData);
     
     const timestamp = new Date().toISOString().split('T')[0];

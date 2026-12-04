@@ -2,6 +2,10 @@
 import { useMemo } from "react"
 import { History } from "lucide-react"
 import { useUser, useAuth, useClerk } from "@clerk/nextjs"
+import { useSyncUserLocale } from "@repo/design_system/i18n/user-locale"
+import { useTutorialSeen } from "@repo/design_system/tutorial/use-tutorial"
+import type { Tutorial } from "@repo/design_system/tutorial/tutorial"
+import { useLocale } from "@repo/design_system/i18n/store"
 import { usePathname } from "next/navigation"
 import { DashboardShell, type ShellNavItem } from "@repo/design_system/layout/DashboardShell"
 import { SplashScreen } from "@repo/design_system/layout/SplashScreen"
@@ -13,7 +17,7 @@ import { ReportProvider, type ReportServices } from "@repo/design_system/hooks/r
 import { SuggestionProvider } from "@repo/design_system/app/organisms/cards/suggestion-context"
 import type { Params } from "@repo/design_system/lib/report/params"
 import { monitoringGet } from "@/lib/monitoring/api"
-import { buildNavItems, PAGE_LABELS, type NavItem } from "@/lib/monitoring/nav"
+import { buildNavItems, pageLabel, type NavItem } from "@/lib/monitoring/nav"
 
 const ICONS: Record<NavItem["icon"], React.ReactNode> = {
   grid: <IconlyGrid style="two-tone" size={18} />,
@@ -22,6 +26,11 @@ const ICONS: Record<NavItem["icon"], React.ReactNode> = {
 };
 
 /** Report params as query strings; arrays are joined with commas. */
+/** The tutorial video (public/tutorial/monitoring-pt.mp4 and -en.mp4). Bump `version` when it is replaced. */
+const TUTORIAL: Tutorial = { dashboard: "monitoring", version: 1, duration: "6 min" };
+/** Off until the Monitoring video is recorded: it needs site data from DisaStatus, which is unavailable. */
+const TUTORIAL_READY = false;
+
 function toQuery(params: Params): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [key, value] of Object.entries(params)) {
@@ -33,12 +42,15 @@ function toQuery(params: Params): Record<string, string> {
 
 function Shell({ children }: { children: React.ReactNode }) {
   const { user, isLoaded } = useUser();
+  const onLanguageChange = useSyncUserLocale(user);
+  const tutorial = useTutorialSeen(user, TUTORIAL);
   const { signOut, getToken, isSignedIn } = useAuth();
   const { openUserProfile } = useClerk();
   const pathname = usePathname();
+  const locale = useLocale();
   useUsageBeacon("monitoring", pathname, () => getToken(), isLoaded && !!isSignedIn);
 
-  const nav: ShellNavItem[] = buildNavItems(pathname).map((item) => ({
+  const nav: ShellNavItem[] = buildNavItems(pathname, undefined, locale).map((item) => ({
     label: item.label,
     href: item.href,
     active: item.active,
@@ -50,9 +62,11 @@ function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <DashboardShell
+      onLanguageChange={onLanguageChange}
+      tutorial={TUTORIAL_READY ? { video: TUTORIAL, seen: tutorial.seen, onSeen: tutorial.markSeen } : undefined}
       access={parseAccess(user?.publicMetadata)}
       dashboard="monitoring"
-      pageTitle={PAGE_LABELS[pathname]}
+      pageTitle={pageLabel(pathname, locale)}
       nav={nav}
       user={{
         name: user?.fullName || "",

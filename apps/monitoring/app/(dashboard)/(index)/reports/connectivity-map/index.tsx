@@ -7,6 +7,7 @@ import { DrillBreadcrumb } from "@repo/design_system/app/molecules/maps/DrillBre
 import { MapHint } from "@repo/design_system/app/molecules/maps/MapHint";
 import { ReportCard } from "@repo/design_system/app/organisms/report/report-card";
 import { useReport } from "@repo/design_system/hooks/report/use-report";
+import { useI18n, useT } from "@repo/design_system/i18n/store";
 import { PROVINCE_LABELS } from "@repo/design_system/lib/report/districts";
 import { CONNECTIVITY_COLOR } from "@/lib/monitoring/colors";
 import { CARD_ID, LABELS, NO_DATA_COLOR, TITLE } from "./constants";
@@ -14,13 +15,15 @@ import { districtRowFor, fetchData, provinceRowFor, toDistrictColors, toExcel, t
 import { ConnectivityLegend } from "./connectivity-legend";
 import Docs from "./docs";
 
-const PERIOD = "Últimos 12 meses";
+const PERIOD_LABEL = { pt: "Últimos 12 meses", en: "Last 12 months" };
 
 // Laid out as the Minimals chart tooltip: grey title bar, then label: value rows.
 function Tooltip({ name, row }: { name: string; row: Row | undefined }) {
+  const t = useT();
+  const connectivity = t("Conectividade", "Connectivity");
   const rows: [string, string][] = row
-    ? [["Conectividade", `${row.uptimePct}%`], ["Sites", String(row.hostCount)]]
-    : [["Conectividade", "sem sites"]];
+    ? [[connectivity, `${row.uptimePct}%`], ["Sites", String(row.hostCount)]]
+    : [[connectivity, t("sem sites", "no sites")]];
   return (
     <div className="pb-1 text-xs leading-[18px]">
       <div className="minimals-popover-title">{name}</div>
@@ -36,6 +39,8 @@ function Tooltip({ name, row }: { name: string; row: Row | undefined }) {
 }
 
 export default function ConnectivityMap() {
+  const { locale, t } = useI18n();
+  const PERIOD = t(PERIOD_LABEL);
   const [province, setProvince] = useState<string | null>(null);
   const national = useReport(() => fetchData(null), []);
   const drill = useReport(() => (province ? fetchData(province) : Promise.resolve(null)), [province]);
@@ -67,7 +72,7 @@ export default function ConnectivityMap() {
 
   return (
     <ReportCard
-      title={TITLE}
+      title={t(TITLE)}
       subtitle={PERIOD}
       exportSubtitle={province ? `${PERIOD} | ${provinceLabel}` : PERIOD}
       cardId={CARD_ID}
@@ -77,16 +82,16 @@ export default function ConnectivityMap() {
       empty={false}
       onRetry={retry}
       onRestart={() => setProvince(null)}
-      excel={() => (province ? toExcel(districtRows, "district") : toExcel(provinceRows, "province"))}
+      excel={() => (province ? toExcel(districtRows, "district", locale) : toExcel(provinceRows, "province", locale))}
       documentation={<Docs />}
       footer={<ConnectivityLegend />}
     >
       <div className="flex flex-col gap-2">
         <div className="flex min-h-9 flex-col justify-center gap-1 px-1">
           {province ? (
-            <DrillBreadcrumb items={[{ label: LABELS.HOME, onSelect: () => setProvince(null) }, { label: provinceLabel }]} />
+            <DrillBreadcrumb items={[{ label: t(LABELS.HOME), onSelect: () => setProvince(null) }, { label: provinceLabel }]} />
           ) : (
-            <MapHint>{LABELS.PROVINCE_HINT}</MapHint>
+            <MapHint>{t(LABELS.PROVINCE_HINT)}</MapHint>
           )}
         </div>
         {/* Labels stay dark in dark mode: they sit on the light shades (as EID). */}
@@ -96,7 +101,7 @@ export default function ConnectivityMap() {
           }`}
         >
           {province && ProvinceMap && districtColors ? (
-            <ProvinceMap key={province} {...districtColors} height="400px" showPopover legend={LABELS.LEGEND} getPopoverContent={districtPopover} />
+            <ProvinceMap key={province} {...districtColors} height="400px" showPopover legend={t(LABELS.LEGEND)} getPopoverContent={districtPopover} />
           ) : (
             <InteractiveSvgMap
               height="400px"
@@ -104,7 +109,7 @@ export default function ConnectivityMap() {
               {...provinceColors}
               highlightedColor={CONNECTIVITY_COLOR}
               showPopover
-              clickHint="Clique para ver os distritos"
+              clickHint={t("Clique para ver os distritos", "Click to see the districts")}
               onClick={(value: { key: string }) => setProvince(value.key)}
               getPopoverContent={provincePopover}
             />

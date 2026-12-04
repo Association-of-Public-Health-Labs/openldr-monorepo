@@ -8,6 +8,7 @@ import { DIALOG_BUTTON_OUTLINE, DIALOG_BUTTON_PRIMARY } from "../../../lib/dialo
 import { cn } from "../../../lib/utils";
 import { weekRangeLabel, type Week, type WeekRange } from "../../../lib/weeks";
 import { OVERLINE } from "../../molecules/metrics/SummaryStrip";
+import { useLocale, useT } from "../../../i18n/store";
 
 export type WeekBars = { values: number[]; colors: string[] };
 
@@ -63,6 +64,8 @@ function MiniBars({ bars, active }: { bars?: WeekBars; active: boolean }) {
  * month on a scrolling strip. Styled like the other filter dialogs.
  */
 export function WeekPicker({ open, onOpenChange, weeks, value, onApply, bars }: WeekPickerProps) {
+  const t = useT();
+  const locale = useLocale();
   const [mode, setMode] = useState<Mode>(value.from === value.to ? "single" : "range");
   const [draft, setDraft] = useState<WeekRange>(value);
   // In range mode, the first click sets one end and waits for the second.
@@ -97,25 +100,30 @@ export function WeekPicker({ open, onOpenChange, weeks, value, onApply, bars }: 
   };
 
   const SHORTCUTS = [
-    { label: "Última semana", range: { from: last, to: last } },
-    { label: "Últimas 4 semanas", range: { from: Math.max(0, last - 3), to: last } },
-    { label: "Todo o período", range: { from: 0, to: last } },
+    { label: t("Última semana", "Last week"), range: { from: last, to: last } },
+    { label: t("Últimas 4 semanas", "Last 4 weeks"), range: { from: Math.max(0, last - 3), to: last } },
+    { label: t("Todo o período", "Whole period"), range: { from: 0, to: last } },
   ];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-5 sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Período</DialogTitle>
-          <DialogDescription>Uma semana (domingo a sábado, como nos relatórios semanais) ou um intervalo de semanas.</DialogDescription>
+          <DialogTitle>{t("Período", "Period")}</DialogTitle>
+          <DialogDescription>
+            {t(
+              "Uma semana (domingo a sábado, como nos relatórios semanais) ou um intervalo de semanas.",
+              "One week (Sunday to Saturday, as in the weekly reports) or a range of weeks.",
+            )}
+          </DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <div role="radiogroup" aria-label="Tipo de período" className={SEGMENTED_TRACK}>
+          <div role="radiogroup" aria-label={t("Tipo de período", "Period type")} className={SEGMENTED_TRACK}>
             {(
               [
-                ["single", "Semana única"],
-                ["range", "Intervalo"],
+                ["single", t("Semana única", "Single week")],
+                ["range", t("Intervalo", "Range")],
               ] as const
             ).map(([m, label]) => (
               <button
@@ -135,7 +143,7 @@ export function WeekPicker({ open, onOpenChange, weeks, value, onApply, bars }: 
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className={OVERLINE}>Atalhos</span>
+            <span className={OVERLINE}>{t("Atalhos", "Shortcuts")}</span>
             {SHORTCUTS.map((s) => {
               const on = draft.from === s.range.from && draft.to === s.range.to;
               return (
@@ -159,7 +167,7 @@ export function WeekPicker({ open, onOpenChange, weeks, value, onApply, bars }: 
         </div>
 
         {/* The weeks by month, oldest on the left. */}
-        <div ref={strip} role="listbox" aria-label="Semanas" aria-multiselectable={mode === "range"} className="-mx-1 flex gap-4 overflow-x-auto px-1 pb-2">
+        <div ref={strip} role="listbox" aria-label={t("Semanas", "Weeks")} aria-multiselectable={mode === "range"} className="-mx-1 flex gap-4 overflow-x-auto px-1 pb-2">
           {monthGroups(weeks).map((group) => (
             <div key={group.key} className="flex shrink-0 flex-col gap-2">
               <span className={cn(OVERLINE, "pl-1")}>{group.title}</span>
@@ -197,12 +205,12 @@ export function WeekPicker({ open, onOpenChange, weeks, value, onApply, bars }: 
         <DialogFooter className="items-center pt-1 sm:justify-between">
           <p className="flex items-center gap-2 text-sm text-[#637381] dark:text-[#919EAB]">
             <span aria-hidden className="size-2 rounded-full bg-[var(--primary)]" />
-            Selecção: <b className="font-semibold text-[#1C252E] dark:text-white">{weekRangeLabel(weeks, draft)}</b>
-            {anchor !== null && <span className="text-xs">(escolha a outra semana)</span>}
+            {t("Selecção:", "Selection:")} <b className="font-semibold text-[#1C252E] dark:text-white">{weekRangeLabel(weeks, draft, locale)}</b>
+            {anchor !== null && <span className="text-xs">{t("(escolha a outra semana)", "(choose the other week)")}</span>}
           </p>
           <div className="flex gap-2">
             <button type="button" className={DIALOG_BUTTON_OUTLINE} onClick={() => onOpenChange(false)}>
-              Cancelar
+              {t("Cancelar", "Cancel")}
             </button>
             <button
               type="button"
@@ -212,7 +220,7 @@ export function WeekPicker({ open, onOpenChange, weeks, value, onApply, bars }: 
                 onOpenChange(false);
               }}
             >
-              Aplicar
+              {t("Aplicar", "Apply")}
             </button>
           </div>
         </DialogFooter>
@@ -223,6 +231,7 @@ export function WeekPicker({ open, onOpenChange, weeks, value, onApply, bars }: 
 
 /** The toolbar button that opens the week picker: calendar chip, "Período" caption, the period. */
 export function PeriodButton({ label, onClick, className }: { label: string; onClick: () => void; className?: string }) {
+  const t = useT();
   return (
     <button
       type="button"
@@ -236,7 +245,7 @@ export function PeriodButton({ label, onClick, className }: { label: string; onC
         <CalendarDays className="size-[18px]" />
       </span>
       <span className="flex flex-col">
-        <span className={cn(OVERLINE, "text-[10px] leading-3")}>Período</span>
+        <span className={cn(OVERLINE, "text-[10px] leading-3")}>{t("Período", "Period")}</span>
         <span className="text-sm leading-5 font-semibold whitespace-nowrap text-[#1C252E] dark:text-white">{label}</span>
       </span>
       <ChevronDown aria-hidden className="ml-1 size-4 text-[#637381]" />

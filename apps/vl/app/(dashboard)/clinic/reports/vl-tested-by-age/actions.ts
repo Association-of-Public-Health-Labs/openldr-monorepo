@@ -1,3 +1,4 @@
+import type { Locale } from "@repo/design_system/i18n/locale";
 import { cvSeries } from "@/lib/vl/series";
 import { chartToSheet, type ChartModel } from "@repo/design_system/lib/report/series";
 import type { AgeByFacility, TestedByFacility } from "@/lib/vl/types";
@@ -15,9 +16,9 @@ export function sumByFacility(rows: AgeByFacility[]): TestedByFacility[] {
   return [...byName.values()];
 }
 
-export function toChart(rows: AgeByFacility[]): ChartModel {
+export function toChart(rows: AgeByFacility[], locale: Locale = "pt"): ChartModel {
   const summed = sumByFacility(rows);
-  return { labels: summed.map((r) => r.requesting_facility), series: cvSeries(summed) };
+  return { labels: summed.map((r) => r.requesting_facility), series: cvSeries(summed, locale) };
 }
 
-export const toExcel = (rows: AgeByFacility[], levelLabel: string) => chartToSheet(toChart(rows), levelLabel);
+export const toExcel = (rows: AgeByFacility[], levelLabel: string, locale: Locale = "pt") => chartToSheet(toChart(rows, locale), levelLabel);

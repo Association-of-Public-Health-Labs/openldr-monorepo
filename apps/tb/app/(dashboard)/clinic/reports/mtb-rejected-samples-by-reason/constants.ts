@@ -1,3 +1,5 @@
+import type { Localized } from "@repo/design_system/i18n/locale";
+
 // Types
 export type Data = {
     Facility: string;
@@ -55,17 +57,17 @@ export interface PatientDataParams {
 
 // Rejection Reason Categories
 export const REJECTION_REASONS = [
-    { key: 'Double_Registration', label: 'Registo Duplo', color: '#FF6B6B' },
-    { key: 'Equipment_Failure', label: 'Falha do Equipamento', color: '#4ECDC4' },
-    { key: 'Isuficient_Specimen', label: 'Amostra Insuficiente', color: '#45B7D1' },
-    { key: 'Laboratory_Acident', label: 'Acidente Laboratorial', color: '#96CEB4' },
-    { key: 'Missing_Reagent', label: 'Reagente em Falta', color: '#FFEAA7' },
-    { key: 'Other', label: 'Outros', color: '#DDA0DD' },
-    { key: 'Repeat_Specimen_Collection', label: 'Repetir Colheita', color: '#98D8C8' },
-    { key: 'Specimen_Not_Labeled', label: 'Amostra Não Rotulada', color: '#F7DC6F' },
-    { key: 'Specimen_Not_Received', label: 'Amostra Não Recebida', color: '#BB8FCE' },
-    { key: 'Specimen_Unsuitable_For_Testing', label: 'Amostra Inadequada', color: '#85C1E9' },
-    { key: 'Technical_Error', label: 'Erro Técnico', color: '#F8C471' },
+    { key: 'Double_Registration', label: { pt: 'Registo Duplo', en: 'Double Registration' }, color: '#FF6B6B' },
+    { key: 'Equipment_Failure', label: { pt: 'Falha do Equipamento', en: 'Equipment Failure' }, color: '#4ECDC4' },
+    { key: 'Isuficient_Specimen', label: { pt: 'Amostra Insuficiente', en: 'Insufficient Specimen' }, color: '#45B7D1' },
+    { key: 'Laboratory_Acident', label: { pt: 'Acidente Laboratorial', en: 'Laboratory Accident' }, color: '#96CEB4' },
+    { key: 'Missing_Reagent', label: { pt: 'Reagente em Falta', en: 'Missing Reagent' }, color: '#FFEAA7' },
+    { key: 'Other', label: { pt: 'Outros', en: 'Other' }, color: '#DDA0DD' },
+    { key: 'Repeat_Specimen_Collection', label: { pt: 'Repetir Colheita', en: 'Repeat Specimen Collection' }, color: '#98D8C8' },
+    { key: 'Specimen_Not_Labeled', label: { pt: 'Amostra Não Rotulada', en: 'Specimen Not Labelled' }, color: '#F7DC6F' },
+    { key: 'Specimen_Not_Received', label: { pt: 'Amostra Não Recebida', en: 'Specimen Not Received' }, color: '#BB8FCE' },
+    { key: 'Specimen_Unsuitable_For_Testing', label: { pt: 'Amostra Inadequada', en: 'Specimen Unsuitable for Testing' }, color: '#85C1E9' },
+    { key: 'Technical_Error', label: { pt: 'Erro Técnico', en: 'Technical Error' }, color: '#F8C471' },
 ] as const;
 
 // Utility Functions
@@ -115,7 +117,7 @@ export const DEFAULTS = {
   TIME_INTERVAL: getLastTwelveMonths(),
   FACILITY_TYPE: "province" as FacilityType,
   DISAGGREGATION: false,
-  REPORT_NAME: "Relatório de Amostras Rejeitadas por Motivo",
+  REPORT_NAME: { pt: "Relatório de Amostras Rejeitadas por Motivo", en: "Rejected Samples by Reason Report" } as Localized,
   ACTIVE_TAB: "ultra" as ActiveTab,
 } as const;
 
@@ -129,7 +131,7 @@ export const TABS = [
 export const CHART_CONFIG = {
   HEIGHT: 350,
   CHART_ID: "clinic_rejected_samples_by_reason_chart",
-  SERIES_NAME: "Amostras Rejeitadas por Motivo",
+  SERIES_NAME: { pt: "Amostras Rejeitadas por Motivo", en: "Rejected Samples by Reason" } as Localized,
 } as const;
 
 // UI Configuration
@@ -142,6 +144,6 @@ export const UI_CONFIG = {
         HEIGHT: "auto",
         LAB_TYPE: "poc",
         REPORT_TYPE: "facility",
-        SUBTITLE: "Últimos 12 meses",
+        SUBTITLE: { pt: "Últimos 12 meses", en: "Last 12 months" } as Localized,
     } as const,
 } as const;

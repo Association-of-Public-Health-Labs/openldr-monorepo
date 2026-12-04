@@ -3,11 +3,11 @@ import type { DashboardInfo } from "@repo/design_system/dashboards";
 import { buildCatalog, buildTools } from "./catalog";
 
 const DASHBOARDS: DashboardInfo[] = [
-  { id: "vl", name: "Carga Viral", portalTitle: "Portal de Carga Viral", url: "https://vl.example", primary: "#00B000", primaryForeground: "#fff", ready: true },
-  { id: "tb", name: "Tuberculose", portalTitle: "Portal de TB", url: "https://tb.example", primary: "#FF3030", primaryForeground: "#fff", ready: true },
-  { id: "eid", name: "DPI", portalTitle: "Portal de DPI", url: "https://eid.example", primary: "#fda92d", primaryForeground: "#1C252E", ready: false },
-  { id: "monitoring", name: "Monitoria", portalTitle: "Monitoria de Conectividade", url: "https://monitoria.example", primary: "#5B6CFF", primaryForeground: "#fff", ready: false },
-  { id: "admin", name: "Administração", portalTitle: "Administração", url: "https://admin.example", primary: "#00d0f0", primaryForeground: "#1C252E", ready: true },
+  { id: "vl", name: "Carga Viral", portalTitle: "Portal de Carga Viral", en: { name: "Viral Load", portalTitle: "Viral Load Portal" }, url: "https://vl.example", primary: "#00B000", primaryForeground: "#fff", ready: true },
+  { id: "tb", name: "Tuberculose", portalTitle: "Portal de TB", en: { name: "Tuberculosis", portalTitle: "TB Portal" }, url: "https://tb.example", primary: "#FF3030", primaryForeground: "#fff", ready: true },
+  { id: "eid", name: "DPI", portalTitle: "Portal de DPI", en: { name: "Early Infant Diagnosis", portalTitle: "EID Portal" }, url: "https://eid.example", primary: "#fda92d", primaryForeground: "#1C252E", ready: false },
+  { id: "monitoring", name: "Monitoria", portalTitle: "Monitoria de Conectividade", en: { name: "Monitoring", portalTitle: "Connectivity Monitoring" }, url: "https://monitoria.example", primary: "#5B6CFF", primaryForeground: "#fff", ready: false },
+  { id: "admin", name: "Administração", portalTitle: "Administração", en: { name: "Administration", portalTitle: "Administration" }, url: "https://admin.example", primary: "#00d0f0", primaryForeground: "#1C252E", ready: true },
 ];
 
 describe("buildCatalog", () => {
@@ -56,5 +56,22 @@ describe("buildTools", () => {
     const tools = buildTools(DASHBOARDS);
     expect(tools.map((t) => t.href)).toEqual(["https://monitoria.example", "https://dashboards.openldr.org.mz", "https://admin.example"]);
     expect(tools[0]).toMatchObject({ name: "Monitoria da Conectividade", color: "#5B6CFF" });
+  });
+});
+
+describe("English", () => {
+  it("builds the catalog in English, keeping test names that are proper nouns", () => {
+    const catalog = buildCatalog(DASHBOARDS, "en");
+    expect(catalog[0]).toMatchObject({ name: "Viral Load", portalTitle: "Viral Load Portal", tests: ["Viral load"] });
+    expect(catalog[1]).toMatchObject({ programme: "Tuberculosis", tests: ["Xpert MTB/RIF Ultra", "Xpert MTB/XDR"] });
+    expect(catalog.find((e) => e.id === "ad")).toMatchObject({ name: "Advanced Disease", tests: ["CD4", "CrAg", "TB-LAM"] });
+  });
+
+  it("builds the tools in English", () => {
+    expect(buildTools(DASHBOARDS, "en").map((t) => t.name)).toEqual([
+      "Connectivity Monitoring",
+      "EPTS Interoperability Monitoring",
+      "Administration",
+    ]);
   });
 });

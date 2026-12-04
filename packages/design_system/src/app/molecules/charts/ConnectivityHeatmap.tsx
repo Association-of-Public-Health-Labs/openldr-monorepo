@@ -1,3 +1,9 @@
+"use client";
+
+import { useI18n } from "../../../i18n/store";
+import { MONTHS_SHORT } from "../../../i18n/format";
+import type { Locale } from "../../../i18n/locale";
+
 export type HeatmapDay = { date: string; uptime: number };
 
 export type ConnectivityHeatmapProps = {
@@ -10,6 +16,7 @@ export type ConnectivityHeatmapProps = {
 
 const MONTHS = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 const WEEKDAYS = ["Seg", "", "Qua", "", "Sex", "", ""];
+const WEEKDAYS_EN = ["Mon", "", "Wed", "", "Fri", "", ""];
 const DAY = 86_400_000;
 
 /** Weeks as columns, Monday first; each week keeps the month of its first day. */
@@ -38,13 +45,14 @@ export function heatmapWeeks(data: HeatmapDay[]): { month: number; cells: (Heatm
  * The month name over the first week of each month. When two labels would sit within three
  * columns (a partial first month running into the next: "NovDez"), the earlier one is dropped.
  */
-export function monthLabels(weeks: { month: number }[]): string[] {
+export function monthLabels(weeks: { month: number }[], locale: Locale = "pt"): string[] {
+  const months = locale === "en" ? MONTHS_SHORT.en : MONTHS;
   const out = weeks.map(() => "");
   let last = -Infinity;
   weeks.forEach((w, i) => {
     if (i > 0 && w.month === weeks[i - 1].month) return;
     if (i - last < 3) out[last] = "";
-    out[i] = MONTHS[w.month];
+    out[i] = months[w.month];
     last = i;
   });
   return out;
@@ -57,21 +65,26 @@ const ddmmyyyy = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}/${d
 
 /** Daily connectivity as a calendar: one square per day, darker = more time online. */
 export function ConnectivityHeatmap({ data, baseColor = "var(--success)", showLegend = true }: ConnectivityHeatmapProps) {
+  const { locale, t } = useI18n();
   const weeks = heatmapWeeks(data);
   if (!weeks.length) {
-    return <p className="py-10 text-center text-sm text-muted-foreground">Sem dados para o período e filtros seleccionados.</p>;
+    return (
+      <p className="py-10 text-center text-sm text-muted-foreground">
+        {t("Sem dados para o período e filtros seleccionados.", "No data for the selected period and filters.")}
+      </p>
+    );
   }
   return (
     <div className="flex flex-col gap-3">
       <div className="overflow-x-auto pb-1">
         <div className="inline-grid gap-[3px]" style={{ gridTemplateColumns: `28px repeat(${weeks.length}, 12px)` }}>
           <span />
-          {monthLabels(weeks).map((label, i) => (
+          {monthLabels(weeks, locale).map((label, i) => (
             <span key={i} className="h-3 overflow-visible whitespace-nowrap text-[9px] leading-3 text-muted-foreground">
               {label}
             </span>
           ))}
-          {WEEKDAYS.map((label, row) => (
+          {(locale === "en" ? WEEKDAYS_EN : WEEKDAYS).map((label, row) => (
             <div key={row} className="contents">
               <span className="text-[10px] leading-3 text-muted-foreground">{label}</span>
               {weeks.map((w, i) => {
@@ -93,12 +106,12 @@ export function ConnectivityHeatmap({ data, baseColor = "var(--success)", showLe
         </div>
       </div>
       {showLegend && (
-        <div className="flex items-center justify-center gap-1 text-[11px] text-muted-foreground" aria-label="Legenda">
-          <span>Menos</span>
+        <div className="flex items-center justify-center gap-1 text-[11px] text-muted-foreground" aria-label={t("Legenda", "Legend")}>
+          <span>{t("Menos", "Less")}</span>
           {[0, 25, 50, 75, 100].map((u) => (
             <span key={u} aria-hidden className="size-3 rounded-[3px]" style={{ backgroundColor: shade(u, baseColor) }} />
           ))}
-          <span>Mais</span>
+          <span>{t("Mais", "More")}</span>
         </div>
       )}
     </div>

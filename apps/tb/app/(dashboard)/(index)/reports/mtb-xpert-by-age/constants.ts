@@ -1,3 +1,7 @@
+import type { Locale } from "@repo/design_system/i18n/locale";
+import { tr } from "@repo/design_system/i18n/locale";
+import { formatDateLong, LAST_12_MONTHS, MENU_LABELS } from "../i18n";
+
 // =============================================================================
 // TYPES
 // =============================================================================
@@ -63,10 +67,10 @@ export const API_CONFIG = {
 export const DEFAULTS = {
     ACTIVE_TAB: "ultra" as ActiveTab,
     REPORT_NAME: {
-        ULTRA: "Relatório de Distribuição de Resultados por Faixa Etária - Ultra",
-        XDR: "Relatório de Distribuição de Resultados por Faixa Etária - XDR",
+        ULTRA: { pt: "Relatório de Distribuição de Resultados por Faixa Etária - Ultra", en: "Results by Age Group - Ultra" },
+        XDR: { pt: "Relatório de Distribuição de Resultados por Faixa Etária - XDR", en: "Results by Age Group - XDR" },
     },
-    SUBTITLE: "Últimos 12 meses",
+    SUBTITLE: LAST_12_MONTHS,
     AGE_GROUPS: ["0-4", "5-9", "10-14", "15-19", "20-24", "25-29", "30-34", "35-39", "40-44", "45-49", "50-54", "55-59", "60-64", "65+"],
 } as const;
 
@@ -77,12 +81,12 @@ export const DEFAULTS = {
 export const CHART_CONFIG = {
     CHART_ID: "mtb-xpert-age-chart",
     HEIGHT: 350,
-    Y_LABEL: "Número de Casos",
+    Y_LABEL: { pt: "Número de Casos", en: "Number of cases" },
     SERIES_NAMES: {
-        DETECTED: "Resultados Positivos",
-        NOT_DETECTED: "Resultados Negativos",
-        ERRORS: "Erros",
-        INVALID: "Inválido",
+        DETECTED: { pt: "Resultados Positivos", en: "Positive results" },
+        NOT_DETECTED: { pt: "Resultados Negativos", en: "Negative results" },
+        ERRORS: { pt: "Erros", en: "Errors" },
+        INVALID: { pt: "Inválido", en: "Invalid" },
     },
     COLORS: {
         ULTRA: ["#2563eb", "#16a34a", "#dc2626", "#ea580c"],
@@ -101,16 +105,16 @@ export const UI_CONFIG = {
     ],
     EXPORT_OPTIONS: {
         EXCEL: {
-            LABEL: "Exportar para Excel",
+            LABEL: MENU_LABELS.EXPORT_EXCEL,
             FILENAME_PREFIX: "MTB_Xpert_Por_Idade",
         },
         IMAGE: {
-            LABEL: "Exportar imagem",
+            LABEL: MENU_LABELS.EXPORT_IMAGE,
             FILENAME_PREFIX: "MTB_Xpert_Por_Idade_Chart",
             FORMAT: "png" as const,
         },
     },
-    RESTART_LABEL: "Reiniciar o relatório",
+    RESTART_LABEL: MENU_LABELS.RESTART,
 } as const;
 
 // =============================================================================
@@ -137,20 +141,10 @@ export const getGenexpertResultType = (activeTab: ActiveTab): string => {
     return activeTab === "ultra" ? "Ultra 6 Cores" : "XDR 10 Cores";
 };
 
-export const formatDateInPortuguese = (dateString: string): string => {
-    const months = [
-        'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
-        'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'
-    ];
-    
-    const date = new Date(dateString);
-    const day = date.getDate();
-    const month = months[date.getMonth()];
-    const year = date.getFullYear();
-    
-    return `${day} de ${month} de ${year}`;
+export const formatDateInPortuguese = (dateString: string, locale: Locale = "pt"): string => {
+    return formatDateLong(dateString, locale);
 };
 
-export const getReportName = (activeTab: ActiveTab): string => {
-    return activeTab === "ultra" ? DEFAULTS.REPORT_NAME.ULTRA : DEFAULTS.REPORT_NAME.XDR;
+export const getReportName = (activeTab: ActiveTab, locale: Locale = "pt"): string => {
+    return tr(locale, activeTab === "ultra" ? DEFAULTS.REPORT_NAME.ULTRA : DEFAULTS.REPORT_NAME.XDR);
 };

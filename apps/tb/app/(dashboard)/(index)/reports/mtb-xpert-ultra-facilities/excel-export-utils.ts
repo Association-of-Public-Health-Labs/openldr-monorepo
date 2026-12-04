@@ -1,5 +1,7 @@
 import * as XLSX from 'xlsx';
 import { DistrictData, ChartData } from './constants';
+import { getLocale } from '@repo/design_system/i18n/store';
+import { tr, INTL_LOCALE } from '@repo/design_system/i18n/locale';
 
 export function validateExportData(data: DistrictData[]): boolean {
   return Array.isArray(data) && data.length > 0;
@@ -25,9 +27,11 @@ export function createFormattedWorksheet(chartData: ChartData[], reportName: str
   // Create header rows
   const headerRows = [
     [reportName],
-    [`Gerado em: ${new Date().toLocaleDateString('pt-BR')}`],
+    [getLocale() === 'en' ? `Generated on: ${new Date().toLocaleDateString(INTL_LOCALE.en)}` : `Gerado em: ${new Date().toLocaleDateString('pt-BR')}`],
     [], // Empty row
-    ['Distrito', 'MTB Detectado', 'MTB Não Detectado', 'Inválido', 'Sem Resultado', 'Erros', 'Total']
+    getLocale() === 'en'
+      ? ['District', 'MTB Detected', 'MTB Not Detected', 'Invalid', 'No result', 'Errors', 'Total']
+      : ['Distrito', 'MTB Detectado', 'MTB Não Detectado', 'Inválido', 'Sem Resultado', 'Erros', 'Total']
   ];
 
   // Add data rows
@@ -90,7 +94,7 @@ export function applyWorksheetFormatting(worksheet: XLSX.WorkSheet): void {
 
 export function createAndSaveWorkbook(worksheet: XLSX.WorkSheet, filename: string): void {
   const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, worksheet, 'Dados MTB Xpert Facilities');
+  XLSX.utils.book_append_sheet(workbook, worksheet, tr(getLocale(), 'Dados MTB Xpert Facilities', 'MTB Xpert Facilities Data'));
   XLSX.writeFile(workbook, filename);
 }
 
@@ -101,7 +105,7 @@ export function exportChartToExcel(
 ): void {
   try {
     if (!validateExportData(data)) {
-      throw new Error('Dados inválidos para exportação');
+      throw new Error(tr(getLocale(), 'Dados inválidos para exportação', 'Invalid data for export'));
     }
 
     const chartData = prepareChartDataForExcel(data);
@@ -114,6 +118,6 @@ export function exportChartToExcel(
     createAndSaveWorkbook(worksheet, filename);
   } catch (error) {
     console.error('Erro ao exportar para Excel:', error);
-    throw new Error('Falha na exportação para Excel');
+    throw new Error(tr(getLocale(), 'Falha na exportação para Excel', 'Failed to export to Excel'));
   }
 }

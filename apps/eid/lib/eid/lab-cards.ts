@@ -7,6 +7,7 @@ import type { LabLevel } from "@repo/design_system/lib/report/lab-drill";
 import type { Params } from "@repo/design_system/lib/report/params";
 import { num } from "@repo/design_system/lib/report/format";
 import { chartToSheet, type ChartModel, type Series } from "@repo/design_system/lib/report/series";
+import { tr, type Locale } from "@repo/design_system/i18n/locale";
 
 /** Excel corner cell per drill level. */
 export const LEVEL_LABELS: Record<LabLevel, string> = {
@@ -15,6 +16,14 @@ export const LEVEL_LABELS: Record<LabLevel, string> = {
   district: "Distrito",
   health_facility: "Unidade Sanitária",
 };
+export const LEVEL_LABELS_EN: Record<LabLevel, string> = {
+  lab: "Laboratory",
+  province: "Province",
+  district: "District",
+  health_facility: "Health Facility",
+};
+/** The Excel corner cell of `level` in `locale`. */
+export const levelLabel = (level: LabLevel, locale: Locale = "pt"): string => tr(locale, LEVEL_LABELS[level], LEVEL_LABELS_EN[level]);
 
 /**
  * Request builder of the lab cards. `extra` (the card's params plus, with a drill, the drill's) goes after
@@ -33,9 +42,9 @@ export const labFetch =
     );
 
 /** Positivo = positive, Negativo = total − positive (never below 0; ✱7). */
-export const testedSeries = (rows: { total: number; positive: number }[]): Series[] => [
-  { name: "Positivo", color: RESULT_COLORS.positive, data: rows.map((r) => num(r.positive)) },
-  { name: "Negativo", color: RESULT_COLORS.negative, data: rows.map((r) => Math.max(0, num(r.total) - num(r.positive))) },
+export const testedSeries = (rows: { total: number; positive: number }[], locale: Locale = "pt"): Series[] => [
+  { name: tr(locale, "Positivo", "Positive"), color: RESULT_COLORS.positive, data: rows.map((r) => num(r.positive)) },
+  { name: tr(locale, "Negativo", "Negative"), color: RESULT_COLORS.negative, data: rows.map((r) => Math.max(0, num(r.total) - num(r.positive))) },
 ];
 
 /**
@@ -56,18 +65,19 @@ export const labelRows = <Row>(rows: Row[]): Row[] => {
   return rows.map((r, i) => (labels[i] === baseLabel(r as Named) ? r : { ...r, label: labels[i] }));
 };
 
-export const toTestedChart = (all: TestedByLab[]): ChartModel => {
+export const toTestedChart = (all: TestedByLab[], locale: Locale = "pt"): ChartModel => {
   // A row with no name would be a null category, which crashes ApexCharts.
   const rows = all.filter((r) => baseLabel(r));
-  return { labels: labelsOf(rows), series: testedSeries(rows) };
+  return { labels: labelsOf(rows), series: testedSeries(rows, locale) };
 };
 
-export const toTestedExcel = (rows: TestedByLab[], level: LabLevel = "lab") => chartToSheet(toTestedChart(rows), LEVEL_LABELS[level]);
+export const toTestedExcel = (rows: TestedByLab[], level: LabLevel = "lab", locale: Locale = "pt") =>
+  chartToSheet(toTestedChart(rows, locale), levelLabel(level, locale));
 
 /** Average days per TAT segment, one bar per lab (or province/district/facility when drilled). */
-export const toTatChart = (all: TatByLab[]): ChartModel => {
+export const toTatChart = (all: TatByLab[], locale: Locale = "pt"): ChartModel => {
   const rows = all.filter((r) => baseLabel(r));
-  return { labels: labelsOf(rows), series: tatSeries(rows) };
+  return { labels: labelsOf(rows), series: tatSeries(rows, locale) };
 };
 
 /**
@@ -75,15 +85,15 @@ export const toTatChart = (all: TatByLab[]): ChartModel => {
  * columns belong to each bar, so each bar stays a row. Below lab level the rows carry `province`/`district` (the API adds them), so the sheet
  * gets "Província"/"Distrito" columns after the first one, when any row has a value for them.
  */
-export const toTatExcel = (all: TatByLab[], level: LabLevel = "lab") => {
+export const toTatExcel = (all: TatByLab[], level: LabLevel = "lab", locale: Locale = "pt") => {
   const rows = all.filter((r) => baseLabel(r));
-  const chart = toTatChart(rows);
+  const chart = toTatChart(rows, locale);
   const extras = [
-    { header: "Província", value: (r: TatByLab) => r.province ?? "" },
-    { header: "Distrito", value: (r: TatByLab) => r.district ?? "" },
+    { header: tr(locale, "Província", "Province"), value: (r: TatByLab) => r.province ?? "" },
+    { header: tr(locale, "Distrito", "District"), value: (r: TatByLab) => r.district ?? "" },
   ].filter((e) => rows.some((r) => e.value(r)));
   return {
-    header: [LEVEL_LABELS[level], ...extras.map((e) => e.header), ...chart.series.map((s) => s.name)],
+    header: [levelLabel(level, locale), ...extras.map((e) => e.header), ...chart.series.map((s) => s.name)],
     rows: rows.map((r, i) => [chart.labels[i], ...extras.map((e) => e.value(r)), ...chart.series.map((s) => s.data[i])]),
   };
 };

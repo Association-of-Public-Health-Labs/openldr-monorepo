@@ -4,6 +4,8 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth, useSignIn } from "@clerk/nextjs";
 import { getDashboards } from "@repo/design_system/dashboards";
+import { tr } from "@repo/design_system/i18n/locale";
+import { getLocale } from "@repo/design_system/i18n/store";
 import { SignInScreen } from "@repo/design_system/app/organisms/auth/SignInScreen";
 import {
   completePasswordReset,
@@ -27,7 +29,7 @@ export default function SignInClientPage() {
   }, [isSignedIn, router]);
 
   function clerk(): SignInResourceLike {
-    if (!isLoaded || !signIn) throw new Error("A autenticação ainda está a carregar. Tente de novo.");
+    if (!isLoaded || !signIn) throw new Error(tr(getLocale(), "A autenticação ainda está a carregar. Tente de novo.", "Authentication is still loading. Please try again."));
     return signIn as unknown as SignInResourceLike;
   }
 

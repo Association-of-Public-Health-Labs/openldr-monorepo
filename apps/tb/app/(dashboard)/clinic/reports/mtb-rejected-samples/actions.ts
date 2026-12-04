@@ -1,5 +1,6 @@
 import axios, { AxiosError } from "axios";
 import { api } from "../../../../../config/api";
+import { tr, type Locale } from "@repo/design_system/i18n/locale";
 import { 
     API_CONFIG, 
     Data, 
@@ -9,7 +10,8 @@ import {
     FacilityType,
     ActiveTab,
     PatientDataParams,
-    getGenexpertResultType
+    getGenexpertResultType,
+    CHART_CONFIG
 } from "./constants";
 
 // ============================================================================
@@ -129,7 +131,7 @@ export const fetchPatientData = async (
 // DATA PROCESSING
 // ============================================================================
 
-export const prepareChartData = (data: Data[]): ChartData => {
+export const prepareChartData = (data: Data[], locale: Locale = "pt"): ChartData => {
     if (data.length === 0) {
         return { labels: [], series: [] };
     }
@@ -140,7 +142,7 @@ export const prepareChartData = (data: Data[]): ChartData => {
     // Build series for rejected samples
     const series = [
         {
-            name: "Amostras Rejeitadas",
+            name: tr(locale, CHART_CONFIG.SERIES_NAME),
             data: data.map(item => item.Rejected_Samples || 0),
             group: "apexcharts-axis-0"
         }
@@ -182,12 +184,12 @@ export const createFacilityOptions = (
     };
 };
 
-export const getFacilityProperty = (facilityType: FacilityType, label: string) => {
+export const getFacilityProperty = (facilityType: FacilityType, label: string, locale: Locale = "pt") => {
     const facilityMap = {
-      province: 'Provincia',
-      district: 'Distrito',
-      clinic: 'Unidade de Sanitária',
+      province: { pt: 'Provincia', en: 'Province' },
+      district: { pt: 'Distrito', en: 'District' },
+      clinic: { pt: 'Unidade de Sanitária', en: 'Health facility' },
     };
   
-    return { [facilityMap[facilityType]]: label };
+    return { [tr(locale, facilityMap[facilityType])]: label };
 };

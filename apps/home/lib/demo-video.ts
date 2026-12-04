@@ -1,7 +1,9 @@
+import type { Localized } from "@repo/design_system/i18n/locale";
+
 /** The demo video's two versions, served from public/demo. */
 export const DEMO_VERSIONS = {
-  hd: { src: "/demo/openldr-demo.mp4", label: "HD 1080p", size: "28 MB" },
-  light: { src: "/demo/openldr-demo-720p.mp4", label: "Versão leve 720p", size: "15 MB" },
+  hd: { src: "/demo/openldr-demo.mp4", label: { pt: "HD 1080p", en: "HD 1080p" } as Localized, size: "28 MB" },
+  light: { src: "/demo/openldr-demo-720p.mp4", label: { pt: "Versão leve 720p", en: "Light version 720p" } as Localized, size: "15 MB" },
 } as const;
 
 export type DemoQuality = keyof typeof DEMO_VERSIONS;

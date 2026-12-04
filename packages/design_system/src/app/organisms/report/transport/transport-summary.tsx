@@ -7,12 +7,15 @@ import { OVERLINE, SummaryStrip, SummaryStripItem } from "../../../molecules/met
 import { formatNumber } from "../../../../lib/format-number";
 import type { TransportData } from "../../../../lib/report/transport/data";
 import { statusOf, TARGET, TARGET_DAYS, totalOf, withinTarget } from "../../../../lib/report/tat";
-import { CHILD_LABEL, formatShare, offTargetCount, toSegments } from "./actions";
+import { childLabel, formatShare, offTargetCount, toSegments } from "./actions";
+import { useLocale, useT } from "../../../../i18n/store";
 
 const BONE = "animate-pulse rounded-md bg-[rgba(145,158,171,0.2)]";
 
 /** Headline figures of the area being viewed, as the mockup's strip under its header. */
 export function TransportSummary({ view, place }: { view: TransportData | null; place: string }) {
+  const t = useT();
+  const locale = useLocale();
   if (!view) {
     return (
       <SummaryStrip>
@@ -28,7 +31,7 @@ export function TransportSummary({ view, place }: { view: TransportData | null; 
 
   const { area, children, childLevel } = view;
   const share = withinTarget(area.counts);
-  const status = statusOf(area.counts);
+  const status = statusOf(area.counts, locale);
   const off = offTargetCount(children);
 
   return (
@@ -42,18 +45,21 @@ export function TransportSummary({ view, place }: { view: TransportData | null; 
           <span className="text-[32px] leading-10 font-bold text-[#1C252E] tabular-nums dark:text-white">{formatShare(share)}</span>
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <span className={OVERLINE}>
-              % transportadas &lt;{TARGET_DAYS} dias · <span className="text-[#637381] normal-case dark:text-[#C4CDD5]">alvo {Math.round(TARGET * 100)}%</span>
+              {t(`% transportadas <${TARGET_DAYS} dias`, `% transported <${TARGET_DAYS} days`)} ·{" "}
+              <span className="text-[#637381] normal-case dark:text-[#C4CDD5]">
+                {t("alvo", "target")} {Math.round(TARGET * 100)}%
+              </span>
             </span>
             <TargetProgress value={share} target={TARGET} />
           </div>
         </div>
       </SummaryStripItem>
-      <SummaryStripItem label="Distribuição TAT (dias)">
-        <DistributionBar variant="micro" segments={toSegments(area.counts)} className="mt-1" />
+      <SummaryStripItem label={t("Distribuição TAT (dias)", "TAT distribution (days)")}>
+        <DistributionBar variant="micro" segments={toSegments(area.counts, locale)} className="mt-1" />
       </SummaryStripItem>
-      <SummaryStripItem value={formatNumber(totalOf(area.counts))} label="Amostras" />
-      <SummaryStripItem value={off} alert={off > 0} label={CHILD_LABEL[childLevel].offTarget} />
-      <SummaryStripItem value={formatNumber(area.noReceptionDate)} label="Sem data de recepção" />
+      <SummaryStripItem value={formatNumber(totalOf(area.counts))} label={t("Amostras", "Samples")} />
+      <SummaryStripItem value={off} alert={off > 0} label={childLabel(childLevel, locale).offTarget} />
+      <SummaryStripItem value={formatNumber(area.noReceptionDate)} label={t("Sem data de recepção", "No reception date")} />
     </SummaryStrip>
   );
 }

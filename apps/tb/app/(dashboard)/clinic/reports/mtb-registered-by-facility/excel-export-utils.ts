@@ -2,6 +2,8 @@
 // Handles Excel export functionality with proper data formatting and styling
 
 import * as XLSX from 'xlsx';
+import { tr, type Locale } from "@repo/design_system/i18n/locale";
+import { FACILITY_TYPE_LABELS, FACILITY_FALLBACK_LABEL, rangeConnector } from "../shared/i18n";
 
 interface ExcelExportOptions {
   data: any[];
@@ -38,25 +40,20 @@ export function prepareChartDataForExcel(
   chartLabels: string[],
   chartSeries: any[],
   reportState: any,
-  getFacilityProperty: (facilityType: string, label: string) => any
+  getFacilityProperty: (facilityType: string, label: string) => any,
+  locale: Locale = "pt"
 ): any[] {
   if (!chartLabels || chartLabels.length === 0) {
     return [];
   }
 
-  const facilityTypeLabels = {
-    province: "Província",
-    district: "Distrito",
-    clinic: "Unidade Sanitária"
-  };
-
-  const facilityTypeLabel = facilityTypeLabels[reportState.facilityType] || "Unidade";
+  const facilityTypeLabel = tr(locale, FACILITY_TYPE_LABELS[reportState.facilityType] || FACILITY_FALLBACK_LABEL);
 
   return reportState.data.map(item => ({
     [facilityTypeLabel]: item.Facility,
-    'Amostras Registadas': item.Registered_Samples,
-    'Tipo de Resultado': reportState.activeTab.toUpperCase(),
-    'Período': `${reportState.timeInterval.startDate} à ${reportState.timeInterval.endDate}`,
+    [tr(locale, 'Amostras Registadas', 'Registered Samples')]: item.Registered_Samples,
+    [tr(locale, 'Tipo de Resultado', 'Result Type')]: reportState.activeTab.toUpperCase(),
+    [tr(locale, 'Período', 'Period')]: `${reportState.timeInterval.startDate} ${rangeConnector(locale)} ${reportState.timeInterval.endDate}`,
   }));
 }
 
@@ -194,14 +191,16 @@ export async function exportChartToExcel(
   chartData: { labels: string[], series: any[] },
   reportState: any,
   reportName: string,
-  getFacilityProperty: (facilityType: string, label: string) => any
+  getFacilityProperty: (facilityType: string, label: string) => any,
+  locale: Locale = "pt"
 ): Promise<void> {
   // Prepare data
   const exportData = prepareChartDataForExcel(
     chartData.labels,
     chartData.series,
     reportState,
-    getFacilityProperty
+    getFacilityProperty,
+    locale
   );
 
   // Função para construir o título

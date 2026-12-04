@@ -18,6 +18,7 @@ import React from 'react';
 // import { DialogTitle } from '@mui/material';
 
 import { Dialog } from '@repo/design_system/app/atoms/modals/Dialog';
+import { useT } from '@repo/design_system/i18n/store';
 
 import {
   DialogTitle,
@@ -53,7 +54,8 @@ export const PatientDialog: React.FC<PatientDialogProps> = ({
     loading,
     error,
 }) => {
-    const title = facilityName ? `Pacientes - ${facilityName}` : 'Detalhes dos Pacientes';
+    const t = useT();
+    const title = facilityName ? `${t('Pacientes', 'Patients')} - ${facilityName}` : t('Detalhes dos Pacientes', 'Patient Details');
 
     return (
         <Dialog
@@ -77,10 +79,10 @@ export const PatientDialog: React.FC<PatientDialogProps> = ({
                         {error}
                     </Typography>
                 ) : data.length === 0 ? (
-                    <Typography variant="body1">Nenhum dado de paciente disponível.</Typography>
+                    <Typography variant="body1">{t("Nenhum dado de paciente disponível.", "No patient data available.")}</Typography>
                 ) : (
                     <TableContainer component={Paper}>
-                        <Table size="small" aria-label="Tabela de pacientes">
+                        <Table size="small" aria-label={t("Tabela de pacientes", "Patients table")}>
                             <TableHead>
                                 <TableRow>
                                     {Object.keys(data[0] || {}).map((key) => (
@@ -108,7 +110,7 @@ export const PatientDialog: React.FC<PatientDialogProps> = ({
 
             <DialogActions>
                 <Button onClick={onClose} color="primary">
-                    Fechar
+                    {t("Fechar", "Close")}
                 </Button>
             </DialogActions>
         </Dialog>

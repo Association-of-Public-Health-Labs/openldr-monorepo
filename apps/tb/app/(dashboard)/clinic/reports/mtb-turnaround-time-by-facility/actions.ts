@@ -1,5 +1,6 @@
 import { API_CONFIG } from "./constants";
 import { api } from "../../../../../config/api";
+import { tr, type Locale } from "@repo/design_system/i18n/locale";
 import { AxiosError } from "axios";
 
 // Types
@@ -57,7 +58,10 @@ export const getGenexpertResultType = (activeTab: ActiveTab): string => {
   return activeTab === "ultra" ? "Ultra 6 Cores" : "XDR 10 Cores";
 };
 
-export const getReportName = (activeTab: ActiveTab): string => {
+export const getReportName = (activeTab: ActiveTab, locale: Locale = "pt"): string => {
+  if (locale === "en") {
+    return `Turnaround Time Report by Province - ${activeTab === "ultra" ? "Ultra" : "XDR"}`;
+  }
   return activeTab === "ultra"
     ? "Relatório de Tempo de Resposta por Província - Ultra"
     : "Relatório de Tempo de Resposta por Província - XDR";
@@ -132,7 +136,7 @@ export const fetchTurnaroundData = async (
   }
 };
 
-export const prepareChartData = (data: Data[]): ChartData => {
+export const prepareChartData = (data: Data[], locale: Locale = "pt"): ChartData => {
   if (data.length === 0) {
     return { labels: [], series: [] };
   }
@@ -141,22 +145,22 @@ export const prepareChartData = (data: Data[]): ChartData => {
 
   const series = [
     {
-      name: 'Colheita US → Recepção Lab',
+      name: tr(locale, 'Colheita US → Recepção Lab', 'HF Collection → Lab Reception'),
       data: data.map(item => item.colheita_us__recepcao_lab || 0),
       group: 'apexcharts-axis-0'
     },
     {
-      name: 'Recepção Lab → Registo no Lab',
+      name: tr(locale, 'Recepção Lab → Registo no Lab', 'Lab Reception → Lab Registration'),
       data: data.map(item => item.recepcao_lab__registo_no_lab || 0),
       group: 'apexcharts-axis-0'
     },
     {
-      name: 'Registo no Lab → Análise no Lab',
+      name: tr(locale, 'Registo no Lab → Análise no Lab', 'Lab Registration → Lab Analysis'),
       data: data.map(item => item.registo_no_lab__analise_no_lab || 0),
       group: 'apexcharts-axis-0'
     },
     {
-      name: 'Análise no Lab → Validação no Lab',
+      name: tr(locale, 'Análise no Lab → Validação no Lab', 'Lab Analysis → Lab Validation'),
       data: data.map(item => item.analise_no_lab__validacao_no_lab || 0),
       group: 'apexcharts-axis-0'
     },

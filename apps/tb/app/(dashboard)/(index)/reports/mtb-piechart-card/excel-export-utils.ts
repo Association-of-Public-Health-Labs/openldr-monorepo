@@ -1,6 +1,8 @@
 import * as XLSX from 'xlsx';
 import { ChartData, Data, formatNumber } from './actions';
 import { CHART_CONFIG } from './constants';
+import { getLocale } from '@repo/design_system/i18n/store';
+import { tr } from '@repo/design_system/i18n/locale';
 
 // ============================================================================
 // EXCEL EXPORT UTILITIES
@@ -21,26 +23,27 @@ export const prepareChartDataForExcel = (chartData: ChartData[], rawData: Data[]
         return [];
     }
 
+    const locale = getLocale();
     const labelMap = {
-        mtb_not_detected: CHART_CONFIG.LABELS.NOT_DETECTED,
-        mtb_detected: CHART_CONFIG.LABELS.DETECTED,
-        invalid: CHART_CONFIG.LABELS.INVALID,
-        errors: CHART_CONFIG.LABELS.ERRORS,
-        not_analysed: CHART_CONFIG.LABELS.NOT_ANALYSED,
+        mtb_not_detected: tr(locale, CHART_CONFIG.LABELS.NOT_DETECTED),
+        mtb_detected: tr(locale, CHART_CONFIG.LABELS.DETECTED),
+        invalid: tr(locale, CHART_CONFIG.LABELS.INVALID),
+        errors: tr(locale, CHART_CONFIG.LABELS.ERRORS),
+        not_analysed: tr(locale, CHART_CONFIG.LABELS.NOT_ANALYSED),
     };
 
     const totalSamples = chartData.reduce((sum, item) => sum + item.data, 0);
 
     const excelData = chartData.map(item => ({
         'Categoria': labelMap[item.label as keyof typeof labelMap] || item.label,
-        'Quantidade': formatNumber(item.data),
+        'Quantidade': formatNumber(item.data, locale),
         'Percentagem': totalSamples > 0 ? `${((item.data / totalSamples) * 100).toFixed(1)}%` : '0%'
     }));
 
     // Add total row
     excelData.push({
         'Categoria': 'TOTAL',
-        'Quantidade': formatNumber(totalSamples),
+        'Quantidade': formatNumber(totalSamples, locale),
         'Percentagem': '100%'
     });
 
@@ -58,7 +61,7 @@ export const createFormattedWorksheet = (data: any[], title: string): XLSX.WorkS
     XLSX.utils.sheet_add_aoa(worksheet, [[]], { origin: 'A2' }); // Empty row
     
     // Add headers starting from row 3
-    const headers = ['Categoria', 'Quantidade', 'Percentagem'];
+    const headers = getLocale() === 'en' ? ['Category', 'Count', 'Percentage'] : ['Categoria', 'Quantidade', 'Percentagem'];
     XLSX.utils.sheet_add_aoa(worksheet, [headers], { origin: 'A3' });
     
     // Add data starting from row 4
@@ -90,7 +93,7 @@ export const applyWorksheetFormatting = (worksheet: XLSX.WorkSheet, title: strin
  */
 export const createAndSaveWorkbook = (worksheet: XLSX.WorkSheet, filename: string): void => {
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Dados');
+    XLSX.utils.book_append_sheet(workbook, worksheet, tr(getLocale(), 'Dados', 'Data'));
     XLSX.writeFile(workbook, filename);
 };
 

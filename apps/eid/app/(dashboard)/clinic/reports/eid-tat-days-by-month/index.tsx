@@ -2,22 +2,24 @@
 
 import { useState } from "react";
 import { FacilityReportCard } from "@repo/design_system/app/organisms/report/facility-report-card";
+import { useI18n } from "@repo/design_system/i18n/store";
 import { TatSegmentSelect } from "@/components/tat-segment-select";
 import { categoryParams, DEFAULT_CATEGORY, segmentTitle } from "@/lib/eid/tat-segment";
 import type { TatDaysByFacilityByMonth } from "@/lib/eid/types";
 import { toChart, toExcel } from "./actions";
-import { CARD_ID, ENDPOINT, TITLE } from "./constants";
+import { CARD_ID, ENDPOINT, TITLE, TITLE_EN } from "./constants";
 import Docs from "./docs";
 
 export default function EidTatDaysByMonth() {
+  const { locale, t } = useI18n();
   const [category, setCategory] = useState(DEFAULT_CATEGORY);
   return (
     <FacilityReportCard<TatDaysByFacilityByMonth>
       cardId={CARD_ID}
-      title={segmentTitle(TITLE, category)}
+      title={segmentTitle(t(TITLE, TITLE_EN), category, locale)}
       endpoint={ENDPOINT}
-      toChart={toChart}
-      toExcel={toExcel}
+      toChart={(rows) => toChart(rows, locale)}
+      toExcel={(rows) => toExcel(rows, locale)}
       documentation={<Docs />}
       chart="stacked"
       extraParams={categoryParams(category)}

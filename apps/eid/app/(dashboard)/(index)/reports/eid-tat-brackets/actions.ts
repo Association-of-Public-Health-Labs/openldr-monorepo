@@ -5,6 +5,7 @@ import type { TatBracketsByMonth } from "@/lib/eid/types";
 import { intervalParam, monthLabel, type DateRange } from "@repo/design_system/lib/report/dates";
 import type { ExcelSheet } from "@repo/design_system/lib/report/export/excel";
 import { chartToSheet, type ChartModel } from "@repo/design_system/lib/report/series";
+import { tr, type Locale } from "@repo/design_system/i18n/locale";
 import { ENDPOINT } from "./constants";
 
 export { titleFor };
@@ -17,9 +18,10 @@ export const fetchData = (range: DateRange, category: number, token: string | nu
     token,
   );
 
-export const toChart = (rows: TatBracketsByMonth[]): ChartModel => ({
-  labels: rows.map((r) => monthLabel(r.year, r.month)),
-  series: bracketSeries(rows),
+export const toChart = (rows: TatBracketsByMonth[], locale: Locale = "pt"): ChartModel => ({
+  labels: rows.map((r) => monthLabel(r.year, r.month, locale)),
+  series: bracketSeries(rows, locale),
 });
 
-export const toExcel = (rows: TatBracketsByMonth[]): ExcelSheet => chartToSheet(toChart(rows), "Tempo Resposta");
+export const toExcel = (rows: TatBracketsByMonth[], locale: Locale = "pt"): ExcelSheet =>
+  chartToSheet(toChart(rows, locale), tr(locale, "Tempo Resposta", "Turnaround Time"));

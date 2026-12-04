@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useT } from "../../../i18n/store";
 import {
   AlignCenter,
   AlignLeft,
@@ -47,6 +48,7 @@ const Divider = () => <span aria-hidden className="mx-1 h-5 w-px bg-[rgba(145,15
  * in a 8px-radius outlined field.
  */
 export function RichTextEditor({ editor, className }: { editor: Editor | null; className?: string }) {
+  const t = useT();
   const [linkOpen, setLinkOpen] = useState(false);
   const [url, setUrl] = useState("");
 
@@ -68,41 +70,41 @@ export function RichTextEditor({ editor, className }: { editor: Editor | null; c
         className,
       )}
     >
-      <div role="toolbar" aria-label="Formatação" className="flex flex-wrap items-center gap-0.5 border-b border-[rgba(145,158,171,0.2)] px-2 py-1.5">
-        <Tool label="Negrito" active={editor.isActive("bold")} onClick={() => chain().toggleBold().run()}>
+      <div role="toolbar" aria-label={t("Formatação", "Formatting")} className="flex flex-wrap items-center gap-0.5 border-b border-[rgba(145,158,171,0.2)] px-2 py-1.5">
+        <Tool label={t("Negrito", "Bold")} active={editor.isActive("bold")} onClick={() => chain().toggleBold().run()}>
           <Bold className="size-4" />
         </Tool>
-        <Tool label="Itálico" active={editor.isActive("italic")} onClick={() => chain().toggleItalic().run()}>
+        <Tool label={t("Itálico", "Italic")} active={editor.isActive("italic")} onClick={() => chain().toggleItalic().run()}>
           <Italic className="size-4" />
         </Tool>
-        <Tool label="Sublinhado" active={editor.isActive("underline")} onClick={() => chain().toggleUnderline().run()}>
+        <Tool label={t("Sublinhado", "Underline")} active={editor.isActive("underline")} onClick={() => chain().toggleUnderline().run()}>
           <Underline className="size-4" />
         </Tool>
-        <Tool label="Riscado" active={editor.isActive("strike")} onClick={() => chain().toggleStrike().run()}>
+        <Tool label={t("Riscado", "Strikethrough")} active={editor.isActive("strike")} onClick={() => chain().toggleStrike().run()}>
           <Strikethrough className="size-4" />
         </Tool>
         <Divider />
-        <Tool label="Lista" active={editor.isActive("bulletList")} onClick={() => chain().toggleBulletList().run()}>
+        <Tool label={t("Lista", "Bulleted list")} active={editor.isActive("bulletList")} onClick={() => chain().toggleBulletList().run()}>
           <List className="size-4" />
         </Tool>
-        <Tool label="Lista numerada" active={editor.isActive("orderedList")} onClick={() => chain().toggleOrderedList().run()}>
+        <Tool label={t("Lista numerada", "Numbered list")} active={editor.isActive("orderedList")} onClick={() => chain().toggleOrderedList().run()}>
           <ListOrdered className="size-4" />
         </Tool>
         <Divider />
-        <Tool label="Alinhar à esquerda" active={editor.isActive({ textAlign: "left" })} onClick={() => chain().setTextAlign("left").run()}>
+        <Tool label={t("Alinhar à esquerda", "Align left")} active={editor.isActive({ textAlign: "left" })} onClick={() => chain().setTextAlign("left").run()}>
           <AlignLeft className="size-4" />
         </Tool>
-        <Tool label="Centrar" active={editor.isActive({ textAlign: "center" })} onClick={() => chain().setTextAlign("center").run()}>
+        <Tool label={t("Centrar", "Center")} active={editor.isActive({ textAlign: "center" })} onClick={() => chain().setTextAlign("center").run()}>
           <AlignCenter className="size-4" />
         </Tool>
-        <Tool label="Alinhar à direita" active={editor.isActive({ textAlign: "right" })} onClick={() => chain().setTextAlign("right").run()}>
+        <Tool label={t("Alinhar à direita", "Align right")} active={editor.isActive({ textAlign: "right" })} onClick={() => chain().setTextAlign("right").run()}>
           <AlignRight className="size-4" />
         </Tool>
         <Divider />
-        <Tool label="Inserir ligação" active={editor.isActive("link") || linkOpen} onClick={() => setLinkOpen((v) => !v)}>
+        <Tool label={t("Inserir ligação", "Insert link")} active={editor.isActive("link") || linkOpen} onClick={() => setLinkOpen((v) => !v)}>
           <Link2 className="size-4" />
         </Tool>
-        <Tool label="Remover ligação" disabled={!editor.isActive("link")} onClick={() => chain().unsetLink().run()}>
+        <Tool label={t("Remover ligação", "Remove link")} disabled={!editor.isActive("link")} onClick={() => chain().unsetLink().run()}>
           <Unlink className="size-4" />
         </Tool>
       </div>
@@ -122,7 +124,7 @@ export function RichTextEditor({ editor, className }: { editor: Editor | null; c
               if (e.key === "Escape") setLinkOpen(false);
             }}
             placeholder="https://"
-            aria-label="Endereço da ligação"
+            aria-label={t("Endereço da ligação", "Link address")}
             className="h-8 min-w-0 flex-1 rounded-md border border-[rgba(145,158,171,0.32)] bg-transparent px-2 text-sm outline-none focus:border-[#1C252E] dark:focus:border-white"
           />
           <button

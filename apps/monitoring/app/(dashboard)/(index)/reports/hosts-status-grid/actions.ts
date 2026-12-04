@@ -1,4 +1,5 @@
 import type { ExcelSheet } from "@repo/design_system/lib/report/export/excel";
+import { tr, type Locale } from "@repo/design_system/i18n/locale";
 import { monitoringGet } from "@/lib/monitoring/api";
 import { CATEGORY_LABELS } from "@/lib/monitoring/colors";
 import type { Host, HostType } from "@/lib/monitoring/types";
@@ -18,9 +19,12 @@ export function hostsForTab(hosts: Host[], tab: Tab, limit: number | null): Host
   return limit === null ? shown : shown.slice(0, limit);
 }
 
-export function toExcel(hosts: Host[]): ExcelSheet {
+export function toExcel(hosts: Host[], locale: Locale = "pt"): ExcelSheet {
   return {
-    header: ["Código", "Nome", "Categoria", "Província", "Distrito", "Estado"],
+    header:
+      locale === "en"
+        ? ["Code", "Name", "Category", "Province", "District", "Status"]
+        : ["Código", "Nome", "Categoria", "Província", "Distrito", "Estado"],
     rows: hosts.map((h) => [
       h.code ?? "", h.name ?? "", h.type ? CATEGORY_LABELS[h.type] : "", h.ProvinceName ?? "", h.DistrictName ?? "", h.status ?? "",
     ]),

@@ -10,6 +10,7 @@ import {
     getGenexpertResultType,
     CHART_CONFIG
 } from "./constants";
+import { tr, type Locale } from "@repo/design_system/i18n/locale";
 
 // =============================================================================
 // TYPES
@@ -266,24 +267,24 @@ export const prepareMapDataForExcel = (data: MapData[]): Array<{
 /**
  * Get user-friendly error message
  */
-export const getErrorMessage = (error: any): string => {
+export const getErrorMessage = (error: any, locale: Locale = "pt"): string => {
     if (axios.isAxiosError(error)) {
         if (error.code === 'ECONNABORTED') {
-            return UI_CONFIG.ERROR_MESSAGES.TIMEOUT;
+            return tr(locale, UI_CONFIG.ERROR_MESSAGES.TIMEOUT);
         }
         if (error.response?.status === 404) {
-            return UI_CONFIG.ERROR_MESSAGES.NOT_FOUND;
+            return tr(locale, UI_CONFIG.ERROR_MESSAGES.NOT_FOUND);
         }
         if (error.response?.status >= 500) {
-            return UI_CONFIG.ERROR_MESSAGES.SERVER_ERROR;
+            return tr(locale, UI_CONFIG.ERROR_MESSAGES.SERVER_ERROR);
         }
         if (!error.response) {
-            return UI_CONFIG.ERROR_MESSAGES.NETWORK_ERROR;
+            return tr(locale, UI_CONFIG.ERROR_MESSAGES.NETWORK_ERROR);
         }
-        return error.response?.data?.message || error.message || UI_CONFIG.ERROR_MESSAGES.GENERIC;
+        return error.response?.data?.message || error.message || tr(locale, UI_CONFIG.ERROR_MESSAGES.GENERIC);
     }
 
-    return error instanceof Error ? error.message : UI_CONFIG.ERROR_MESSAGES.GENERIC;
+    return error instanceof Error ? error.message : tr(locale, UI_CONFIG.ERROR_MESSAGES.GENERIC);
 };
 
 // =============================================================================

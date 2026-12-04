@@ -12,9 +12,10 @@ import { formatNumber } from "../../../../lib/format-number";
 import type { Week, WeekRange } from "../../../../lib/weeks";
 import { cn } from "../../../../lib/utils";
 import { ReportCard } from "../report-card";
-import { NATIONAL, type TatUnit, type TransportData } from "../../../../lib/report/transport/data";
-import { classify, classMeta, severity, TARGET, TARGET_DAYS, totalOf, withinTarget } from "../../../../lib/report/tat";
-import { CHILD_LABEL, formatShare, toExcel, toSegments } from "./actions";
+import { nationalLabel, unitLabel, type TatUnit, type TransportData } from "../../../../lib/report/transport/data";
+import { classify, classMeta, severity, TARGET, TARGET_DAYS, tatLabel, totalOf, withinTarget } from "../../../../lib/report/tat";
+import { childLabel, formatShare, toExcel, toSegments } from "./actions";
+import { useLocale, useT } from "../../../../i18n/store";
 import { PROVINCE_LABELS } from "../../../../lib/report/districts";
 import type { TransportIds, TransportLabels } from "./labels";
 
@@ -80,27 +81,30 @@ export type TransportDetailProps = {
 
 /** The open province or district: its class, share within target, distribution, weekly trend and areas. */
 export function TransportDetail({ labels, ids, docs, trendColor, view, loading, error, onRetry, province, district, weeks, range, period }: TransportDetailProps) {
+  const t = useT();
+  const locale = useLocale();
+  const national = nationalLabel(locale);
   const provinceLabel = province ? PROVINCE_LABELS[province] ?? province : "";
-  const title = district ?? (provinceLabel || "Detalhe");
-  const path = district ? `${provinceLabel} · ${NATIONAL}` : province ? NATIONAL : "";
+  const title = district ?? (provinceLabel || t("Detalhe", "Detail"));
+  const path = district ? `${provinceLabel} · ${national}` : province ? national : "";
 
   const level = view?.childLevel ?? "district";
   const columns = useMemo<SortableColumn<TatUnit>[]>(
     () => [
-      { key: "name", header: CHILD_LABEL[level].one, cell: (u) => u.name, sortValue: (u) => u.name, className: "min-w-[120px]" },
+      { key: "name", header: childLabel(level, locale).one, cell: (u) => unitLabel(u, locale), sortValue: (u) => u.name, className: "min-w-[120px]" },
       {
         key: "class",
-        header: "Classe TAT",
+        header: t("Classe TAT", "TAT class"),
         cell: (u) => {
           const meta = classMeta(classify(u.counts));
-          return <StatusBadge label={meta.label} color={meta.color} />;
+          return <StatusBadge label={tatLabel(meta, locale)} color={meta.color} />;
         },
         sortValue: (u) => severity(u.counts),
       },
       { key: "share", header: `% <${TARGET_DAYS}`, align: "right", cell: (u) => <ShareCell share={withinTarget(u.counts)} />, sortValue: (u) => withinTarget(u.counts) ?? -1 },
-      { key: "total", header: "Amostras", align: "right", cell: (u) => formatNumber(totalOf(u.counts)), sortValue: (u) => totalOf(u.counts) },
+      { key: "total", header: t("Amostras", "Samples"), align: "right", cell: (u) => formatNumber(totalOf(u.counts)), sortValue: (u) => totalOf(u.counts) },
     ],
-    [level],
+    [level, locale, t],
   );
 
   const weekly = useMemo(() => view?.weekly ?? [], [view]);
@@ -111,9 +115,9 @@ export function TransportDetail({ labels, ids, docs, trendColor, view, loading, 
         return s === null ? null : Math.round(s * 1000) / 10;
       }),
       colors: weekly.map((c) => classMeta(classify(c)).color),
-      classes: weekly.map((c) => classMeta(classify(c)).label),
+      classes: weekly.map((c) => tatLabel(classMeta(classify(c)), locale)),
     }),
-    [weekly],
+    [weekly, locale],
   );
 
   return (
@@ -125,14 +129,14 @@ export function TransportDetail({ labels, ids, docs, trendColor, view, loading, 
       error={error}
       empty={false}
       onRetry={onRetry}
-      excel={() => (view ? toExcel(view.area, view.children, view.childLevel) : { header: [], rows: [] })}
+      excel={() => (view ? toExcel(view.area, view.children, view.childLevel, locale) : { header: [], rows: [] })}
       documentation={docs}
     >
       {!province || !view ? (
         <Empty labels={labels} />
       ) : (
         <div className="flex flex-col gap-4">
-          <Section title={`% de amostras transportadas em <${TARGET_DAYS} dias`}>
+          <Section title={t(`% de amostras transportadas em <${TARGET_DAYS} dias`, `% of samples transported in <${TARGET_DAYS} days`)}>
             {(() => {
               const meta = classMeta(classify(view.area.counts));
               const share = withinTarget(view.area.counts);
@@ -142,36 +146,46 @@ export function TransportDetail({ labels, ids, docs, trendColor, view, loading, 
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="flex items-baseline gap-2">
                       <span className="text-[32px] leading-10 font-bold text-[#1C252E] tabular-nums dark:text-white">{formatShare(share)}</span>
-                      <span className="text-sm text-[#637381] dark:text-[#919EAB]">alvo {Math.round(TARGET * 100)}%</span>
+                      <span className="text-sm text-[#637381] dark:text-[#919EAB]">{t("alvo", "target")} {Math.round(TARGET * 100)}%</span>
                     </span>
-                    <StatusBadge label={meta.label} color={meta.color} size="md" />
+                    <StatusBadge label={tatLabel(meta, locale)} color={meta.color} size="md" />
                   </div>
                   <TargetProgress value={share} target={TARGET} size="md" />
-                  <p className="text-[13px] text-[#637381] dark:text-[#919EAB]">
-                    Total de <b className="text-[#1C252E] tabular-nums dark:text-white">{formatNumber(total)}</b> amostras no período ·{" "}
-                    <b className="text-[#1C252E] tabular-nums dark:text-white">{formatNumber(view.area.counts[0] + view.area.counts[1])}</b> dentro do alvo
-                  </p>
+                  {locale === "en" ? (
+                    <p className="text-[13px] text-[#637381] dark:text-[#919EAB]">
+                      Total of <b className="text-[#1C252E] tabular-nums dark:text-white">{formatNumber(total)}</b> samples in the period ·{" "}
+                      <b className="text-[#1C252E] tabular-nums dark:text-white">{formatNumber(view.area.counts[0] + view.area.counts[1])}</b> within target
+                    </p>
+                  ) : (
+                    <p className="text-[13px] text-[#637381] dark:text-[#919EAB]">
+                      Total de <b className="text-[#1C252E] tabular-nums dark:text-white">{formatNumber(total)}</b> amostras no período ·{" "}
+                      <b className="text-[#1C252E] tabular-nums dark:text-white">{formatNumber(view.area.counts[0] + view.area.counts[1])}</b> dentro do alvo
+                    </p>
+                  )}
                 </>
               );
             })()}
           </Section>
 
-          <Section title="Distribuição por intervalo (dias)">
-            <DistributionBar segments={toSegments(view.area.counts)} />
+          <Section title={t("Distribuição por intervalo (dias)", "Distribution by interval (days)")}>
+            <DistributionBar segments={toSegments(view.area.counts, locale)} />
             <p className="flex items-center gap-2 rounded-lg bg-[rgba(145,158,171,0.08)] px-3 py-2 text-[13px] text-[#637381] dark:text-[#919EAB]">
               <Info aria-hidden className="size-4 shrink-0" />
-              Amostras sem data de recepção no laboratório: <b className="text-[#1C252E] tabular-nums dark:text-white">{formatNumber(view.area.noReceptionDate)}</b>
+              {t("Amostras sem data de recepção no laboratório:", "Samples without a laboratory reception date:")} <b className="text-[#1C252E] tabular-nums dark:text-white">{formatNumber(view.area.noReceptionDate)}</b>
             </p>
           </Section>
 
-          <Section title="Evolução semanal" aside={`% <${TARGET_DAYS} dias · ${weeks.length} semanas`}>
+          <Section
+            title={t("Evolução semanal", "Weekly trend")}
+            aside={t(`% <${TARGET_DAYS} dias · ${weeks.length} semanas`, `% <${TARGET_DAYS} days · ${weeks.length} weeks`)}
+          >
             <WeeklyTrend
               id={`${ids.detail}-trend`}
               labels={weeks.map((w) => w.label)}
               values={trend.values}
               target={Math.round(TARGET * 100)}
               selected={range}
-              detail={(i) => `${formatNumber(totalOf(weekly[i] ?? [0, 0, 0, 0]))} amostras`}
+              detail={(i) => `${formatNumber(totalOf(weekly[i] ?? [0, 0, 0, 0]))} ${t("amostras", "samples")}`}
               classColors={trend.colors}
               classLabels={trend.classes}
               color={trendColor}
@@ -179,17 +193,21 @@ export function TransportDetail({ labels, ids, docs, trendColor, view, loading, 
             />
           </Section>
 
-          <Section title={`${CHILD_LABEL[level].many} · pior desempenho primeiro`}>
+          <Section title={`${childLabel(level, locale).many} · ${t("pior desempenho primeiro", "worst performance first")}`}>
             <SortableTable
               id={`${ids.detail}-table`}
-              label={`${CHILD_LABEL[level].many}: ${title}`}
+              label={`${childLabel(level, locale).many}: ${title}`}
               columns={columns}
               rows={view.children}
               rowKey={(u) => u.name}
               defaultSort={{ key: "class", direction: "desc" }}
-              search={view.children.length > 8 ? { placeholder: `Procurar ${CHILD_LABEL[level].one.toLowerCase()}`, text: (u) => u.name } : undefined}
+              search={
+                view.children.length > 8
+                  ? { placeholder: `${t("Procurar", "Search")} ${childLabel(level, locale).one.toLowerCase()}`, text: (u) => unitLabel(u, locale) }
+                  : undefined
+              }
               loading={loading}
-              emptyMessage="Sem dados no período."
+              emptyMessage={t("Sem dados no período.", "No data in the period.")}
               maxHeight={360}
             />
           </Section>

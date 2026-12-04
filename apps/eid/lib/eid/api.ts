@@ -3,6 +3,7 @@ import { api } from "@/config/api";
 
 import { ApiError, asList, cleanParams, errorMessage } from "@repo/design_system/lib/report/api";
 import type { Params } from "@repo/design_system/lib/report/params";
+import { getLocale } from "@repo/design_system/i18n/store";
 
 export type { Params };
 export { ApiError, cleanParams, errorMessage };
@@ -19,9 +20,9 @@ export async function eidGet<T>(path: string, params: Params, token: string | nu
   } catch (error) {
     if (axios.isAxiosError(error)) {
       const status = error.response?.status ?? null;
-      throw new ApiError(errorMessage(status), status);
+      throw new ApiError(errorMessage(status, getLocale()), status);
     }
-    throw new ApiError(errorMessage(500), 500);
+    throw new ApiError(errorMessage(500, getLocale()), 500);
   }
 }
 

@@ -12,10 +12,11 @@ import { ReportCard } from "@repo/design_system/app/organisms/report/report-card
 import { useReport } from "@repo/design_system/hooks/report/use-report";
 import { formatPeriodPt, formatRangePt, lastYear, type DateRange } from "@repo/design_system/lib/report/dates";
 import { num } from "@repo/design_system/lib/report/format";
-import { EID_PRIMARY, LAB_TYPE_TABS } from "@/lib/eid/series";
+import { EID_PRIMARY, LAB_TYPE_LABELS, labTypeTabs } from "@/lib/eid/series";
 import type { IndicatorsByProvince, KeyIndicators, LabType } from "@/lib/eid/types";
 import { PROVINCE_LABELS } from "@repo/design_system/lib/report/districts";
-import { CARD_ID, LABELS, NO_DATA_COLOR, TITLE } from "./constants";
+import { useI18n, type TFunction } from "@repo/design_system/i18n/store";
+import { CARD_ID, labelsFor, NO_DATA_COLOR, TITLE, TITLE_EN } from "./constants";
 import {
   exportLabType, facilitiesForView, facilityName, fetchData, rowFor, rowsForView, sumFacilities, toDistrictColors, toExcel, toFacilityExcel, toProvinceColors,
 } from "./actions";
@@ -27,20 +28,20 @@ const DEFAULT_LAB_TYPE: LabType = "conventional";
 const percent = (value: number | null | undefined) => `${num(value).toFixed(1)}%`;
 
 // Laid out as the Minimals chart tooltip: grey title bar, then label: value rows.
-function Tooltip({ name, row }: { name: string; row: IndicatorsByProvince | KeyIndicators | undefined }) {
+function Tooltip({ name, row, t }: { name: string; row: IndicatorsByProvince | KeyIndicators | undefined; t: TFunction }) {
   const rows: [string, string][] = row
     ? [
-        ["Positividade", percent(row.positivity)],
-        ["Registadas", formatNumber(num(row.registered))],
-        ["Testadas", formatNumber(num(row.tested))],
+        [t("Positividade", "Positivity"), percent(row.positivity)],
+        [t("Registadas", "Registered"), formatNumber(num(row.registered))],
+        [t("Testadas", "Tested"), formatNumber(num(row.tested))],
         ...("province" in row
           ? ([
-              ["Convencional", formatNumber(num(row.conventional))],
+              [t(LAB_TYPE_LABELS.conventional), formatNumber(num(row.conventional))],
               ["PoC", formatNumber(num(row.poc))],
             ] as [string, string][])
           : []),
       ]
-    : [["Positividade", "sem dados"]];
+    : [[t("Positividade", "Positivity"), t("sem dados", "no data")]];
   return (
     <div className="pb-1 text-xs leading-[18px]">
       <div className="minimals-popover-title">{name}</div>
@@ -60,6 +61,8 @@ const shareOf = (r: { positivity: number | null }) => num(r.positivity) / 100;
 const maxOf = (rows: { positivity: number | null }[]) => Math.max(0, ...rows.map((r) => num(r.positivity)));
 
 export default function EidProvinceMap() {
+  const { locale, t } = useI18n();
+  const LABELS = labelsFor(locale);
   const [range, setRange] = useState<DateRange>(() => lastYear());
   const [province, setProvince] = useState<string | null>(null);
   const [district, setDistrict] = useState<string | null>(null);
@@ -90,8 +93,8 @@ export default function EidProvinceMap() {
   // swallow clicks while hovering (see the province map components).
   const districtColors = useMemo(() => (province ? toDistrictColors(province, districtRows) : null), [province, districtRows]);
   const provinceColors = useMemo(() => toProvinceColors(provinceRows), [provinceRows]);
-  const districtPopover = useCallback((name: string) => <Tooltip name={name} row={rowFor(districtRows, name)} />, [districtRows]);
-  const provincePopover = useCallback((name: string) => <Tooltip name={name} row={rowFor(provinceRows, name)} />, [provinceRows]);
+  const districtPopover = useCallback((name: string) => <Tooltip name={name} row={rowFor(districtRows, name)} t={t} />, [districtRows, t]);
+  const provincePopover = useCallback((name: string) => <Tooltip name={name} row={rowFor(provinceRows, name)} t={t} />, [provinceRows, t]);
   const openDistrict = useCallback((name: string) => setDistrict(name), []);
 
   const goHome = () => {
@@ -99,6 +102,7 @@ export default function EidProvinceMap() {
     setDistrict(null);
   };
 
+  const nameOf = useCallback((row: KeyIndicators) => facilityName(row, locale), [locale]);
   const columns = useMemo<SortableColumn<KeyIndicators>[]>(() => {
     const total = sumFacilities(facilities);
     const count = (key: "registered" | "tested" | "rejected" | "pending" | "positive", header: string): SortableColumn<KeyIndicators> => ({
@@ -112,32 +116,32 @@ export default function EidProvinceMap() {
     return [
       {
         key: "facility",
-        header: "Unidade sanitária",
-        cell: facilityName,
-        sortValue: facilityName,
-        footer: LABELS.FACILITY_TOTAL,
+        header: t("Unidade sanitária", "Health facility"),
+        cell: nameOf,
+        sortValue: nameOf,
+        footer: labelsFor(locale).FACILITY_TOTAL,
         className: "min-w-[130px]",
       },
-      count("registered", "Registadas"),
-      count("tested", "Testadas"),
-      count("rejected", "Rejeitadas"),
-      count("pending", "Pendentes"),
-      count("positive", "Positivas"),
+      count("registered", t("Registadas", "Registered")),
+      count("tested", t("Testadas", "Tested")),
+      count("rejected", t("Rejeitadas", "Rejected")),
+      count("pending", t("Pendentes", "Pending")),
+      count("positive", t("Positivas", "Positive")),
       {
         key: "positivity",
-        header: "Positividade",
+        header: t("Positividade", "Positivity"),
         align: "right",
         cell: (row) => <BarValue value={shareOf(row)} color={EID_PRIMARY} />,
         sortValue: shareOf,
         footer: <BarValue value={shareOf(total)} color={EID_PRIMARY} />,
       },
     ];
-  }, [facilities]);
+  }, [facilities, locale, t, nameOf]);
 
   const provinceLabel = province ? PROVINCE_LABELS[province] ?? province : "";
   // The label follows the data applied, not the selected tab, which is ahead of it while loading.
   const exportType = exportLabType(drill.data, labType);
-  const labLabel = LAB_TYPE_TABS.find((t) => t.value === exportType)?.label ?? "";
+  const labLabel = t(LAB_TYPE_LABELS[exportType]);
   const loading = province ? drill.loading || national.loading : national.loading;
   const error = national.error ?? (province ? drill.error : null);
   const retry = () => {
@@ -147,12 +151,12 @@ export default function EidProvinceMap() {
 
   return (
     <ReportCard
-      title={TITLE}
-      subtitle={formatPeriodPt(range)}
+      title={t(TITLE, TITLE_EN)}
+      subtitle={formatPeriodPt(range, undefined, locale)}
       exportSubtitle={
         province
-          ? `${formatRangePt(range)} | ${provinceLabel}${district ? ` - ${district}` : ""} | ${labLabel}`
-          : formatRangePt(range)
+          ? `${formatRangePt(range, locale)} | ${provinceLabel}${district ? ` - ${district}` : ""} | ${labLabel}`
+          : formatRangePt(range, locale)
       }
       cardId={CARD_ID}
       reportType="national"
@@ -167,12 +171,12 @@ export default function EidProvinceMap() {
         setLabType(DEFAULT_LAB_TYPE);
         goHome();
       }}
-      excel={() => (district ? toFacilityExcel(facilities) : province ? toExcel(districtRows, false) : toExcel(provinceRows, true))}
+      excel={() => (district ? toFacilityExcel(facilities, locale) : province ? toExcel(districtRows, false, locale) : toExcel(provinceRows, true, locale))}
       documentation={<Docs />}
       footer={district ? undefined : <PositivityLegend max={maxOf(province ? districtRows : provinceRows)} />}
       controls={
         province ? (
-          <SegmentedSwitch<LabType> items={LAB_TYPE_TABS} value={labType} onChange={setLabType} rootClassName="w-full" className="mx-4 ml-auto" />
+          <SegmentedSwitch<LabType> items={labTypeTabs(locale)} value={labType} onChange={setLabType} rootClassName="w-full" className="mx-4 ml-auto" />
         ) : undefined
       }
     >
@@ -200,9 +204,9 @@ export default function EidProvinceMap() {
             label={`${LABELS.FACILITY_TABLE}: ${district}`}
             columns={columns}
             rows={facilities}
-            rowKey={facilityName}
+            rowKey={nameOf}
             defaultSort={{ key: "registered", direction: "desc" }}
-            search={{ placeholder: LABELS.FACILITY_SEARCH, text: facilityName }}
+            search={{ placeholder: LABELS.FACILITY_SEARCH, text: nameOf }}
             loading={drill.loading}
             emptyMessage={LABELS.FACILITY_EMPTY}
             error={drill.error ? { message: drill.error, onRetry: drill.retry } : null}
@@ -233,7 +237,7 @@ export default function EidProvinceMap() {
                 {...provinceColors}
                 highlightedColor={EID_PRIMARY}
                 showPopover
-                clickHint="Clique para ver os distritos"
+                clickHint={t("Clique para ver os distritos", "Click to see the districts")}
                 onClick={(value: { key: string }) => setProvince(value.key)}
                 getPopoverContent={provincePopover}
               />

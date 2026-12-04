@@ -1,4 +1,7 @@
+"use client";
+
 import { Activity, ArrowUpRight, Baby, FlaskConical, Microscope, type LucideIcon } from "lucide-react";
+import { useT } from "@repo/design_system/i18n/store";
 import type { CatalogEntry, CatalogId } from "../lib/catalog";
 
 const ICONS: Record<CatalogId, LucideIcon> = {
@@ -10,6 +13,7 @@ const ICONS: Record<CatalogId, LucideIcon> = {
 
 /** One portal: a colour rule and icon chip in its primary colour, what it covers, and the way in. */
 export function DashboardCard({ entry }: { entry: CatalogEntry }) {
+  const t = useT();
   const Icon = ICONS[entry.id];
   const body = (
     <>
@@ -25,11 +29,11 @@ export function DashboardCard({ entry }: { entry: CatalogEntry }) {
         {entry.available ? (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#22c55e]/12 px-2.5 py-1 text-xs font-semibold text-[#118d57] dark:text-[#77ed8b]">
             <span aria-hidden className="size-1.5 rounded-full bg-current" />
-            Disponível
+            {t("Disponível", "Available")}
           </span>
         ) : (
           <span className="rounded-full bg-[rgba(145,158,171,0.16)] px-2.5 py-1 text-xs font-semibold text-[#637381] dark:text-[#919EAB]">
-            Em breve
+            {t("Em breve", "Coming soon")}
           </span>
         )}
       </div>
@@ -40,13 +44,13 @@ export function DashboardCard({ entry }: { entry: CatalogEntry }) {
         <p className="text-sm text-[#637381] dark:text-[#919EAB]">{entry.portalTitle}</p>
         <p className="mt-3 text-sm leading-6 text-[#454F5B] dark:text-[#C4CDD5]">{entry.description}</p>
 
-        <ul className="mt-4 flex flex-wrap gap-2" aria-label="Testes">
-          {entry.tests.map((t) => (
+        <ul className="mt-4 flex flex-wrap gap-2" aria-label={t("Testes", "Tests")}>
+          {entry.tests.map((test) => (
             <li
-              key={t}
+              key={test}
               className="rounded-md border border-dashed border-[rgba(145,158,171,0.32)] px-2 py-0.5 text-xs font-medium text-[#637381] dark:text-[#919EAB]"
             >
-              {t}
+              {test}
             </li>
           ))}
         </ul>
@@ -54,11 +58,11 @@ export function DashboardCard({ entry }: { entry: CatalogEntry }) {
         <div className="mt-auto pt-6">
           {entry.available ? (
             <span className="inline-flex items-center gap-1 text-sm font-semibold" style={{ color: entry.color }}>
-              Abrir o portal
+              {t("Abrir o portal", "Open the portal")}
               <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </span>
           ) : (
-            <span className="text-sm font-medium text-[#919EAB]">Em desenvolvimento</span>
+            <span className="text-sm font-medium text-[#919EAB]">{t("Em desenvolvimento", "In development")}</span>
           )}
         </div>
       </div>

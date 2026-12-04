@@ -4,6 +4,9 @@ import { AxiosError } from "axios";
 import * as XLSX from "xlsx";
 import { maskName } from "@repo/design_system/lib/mask-name";
 import { formatDay, resultLabel, sexLabel } from "./patient-format";
+import { tr, type Locale } from "@repo/design_system/i18n/locale";
+import { getLocale } from "@repo/design_system/i18n/store";
+import { MONTHS } from "@repo/design_system/i18n/format";
 
 // ============================================================================
 // TYPES
@@ -73,12 +76,12 @@ export const getLastTwelveMonths = (): TimeInterval => {
   return { startDate: formatDate(startDate), endDate: formatDate(endDate) };
 };
 
-export const formatDatePt = (dateString: string): string => {
+export const formatDatePt = (dateString: string, locale: Locale = "pt"): string => {
   const date = new Date(dateString);
   const day = date.getDate().toString().padStart(2, "0");
-  const month = date.toLocaleDateString("pt-BR", { month: "long" });
+  const month = MONTHS[locale][date.getMonth()];
   const year = date.getFullYear();
-  return `${day} de ${month} de ${year}`;
+  return locale === "en" ? `${day} ${month} ${year}` : `${day} de ${month} de ${year}`;
 };
 
 // ============================================================================
@@ -133,6 +136,18 @@ function buildParams(
   return params;
 }
 
+class AccessRestrictedError extends Error {
+  constructor(locale: Locale) {
+    super(
+      tr(
+        locale,
+        "Acesso restrito a utilizadores com permissao de Administrador.",
+        "Access restricted to users with Administrator permission."
+      )
+    );
+  }
+}
+
 export async function fetchPatients(
   searchMode: SearchMode,
   filters: SearchFilters,
@@ -154,11 +169,9 @@ export async function fetchPatients(
     // Handle error responses that come with 200 status (like 403 from API)
     if (response.data?.status === "error") {
       const code = response.data.code || 500;
-      const message =
-        code === 403
-          ? "Acesso restrito a utilizadores com permissao de Administrador."
-          : response.data.message || "Ocorreu um erro.";
-      throw new Error(message);
+      const locale = getLocale();
+      if (code === 403) throw new AccessRestrictedError(locale);
+      throw new Error(response.data.message || tr(locale, "Ocorreu um erro.", "An error occurred."));
     }
 
     return {
@@ -170,7 +183,7 @@ export async function fetchPatients(
       data: response.data.data || [],
     };
   } catch (error) {
-    if (error instanceof Error && error.message.includes("Acesso restrito")) {
+    if (error instanceof AccessRestrictedError) {
       throw error;
     }
     const errorMessage =
@@ -178,7 +191,7 @@ export async function fetchPatients(
         ? error.response?.data?.message || error.message
         : error instanceof Error
           ? error.message
-          : "Ocorreu um erro.";
+          : tr(getLocale(), "Ocorreu um erro.", "An error occurred.");
     throw new Error(errorMessage);
   }
 }
@@ -212,22 +225,23 @@ export async function fetchAllPatients(
 
 export function validateFilters(
   searchMode: SearchMode,
-  filters: SearchFilters
+  filters: SearchFilters,
+  locale: Locale = "pt"
 ): string | null {
   switch (searchMode) {
     case "facility":
       if (!filters.healthFacility.trim())
-        return "Escolha a Unidade Sanitária.";
+        return tr(locale, "Escolha a Unidade Sanitária.", "Choose the health facility.");
       break;
     case "name":
       if (!filters.firstName.trim() && !filters.surname.trim())
-        return "Preencha pelo menos o primeiro nome ou o apelido.";
+        return tr(locale, "Preencha pelo menos o primeiro nome ou o apelido.", "Fill in at least the first name or the surname.");
       break;
     case "sample_type":
-      if (!filters.sampleType) return "Selecione o tipo de amostra.";
+      if (!filters.sampleType) return tr(locale, "Selecione o tipo de amostra.", "Select the sample type.");
       break;
     case "result_type":
-      if (!filters.resultType) return "Selecione o tipo de resultado.";
+      if (!filters.resultType) return tr(locale, "Selecione o tipo de resultado.", "Select the result type.");
       break;
   }
   return null;
@@ -237,27 +251,29 @@ export function validateFilters(
 // EXCEL EXPORT
 // ============================================================================
 
-/** The records in Portuguese, as in the table; names masked when `hideNames` is on. */
+/** The records in the user's language, as in the table; names masked when `hideNames` is on. */
 export function exportPatientsToExcel(
   data: PatientRecord[],
   reportName: string,
-  hideNames = false
+  hideNames = false,
+  locale: Locale = "pt"
 ): void {
   if (!data || data.length === 0) return;
 
+  const h = (pt: string, en: string) => tr(locale, pt, en);
   const exportData = data.map((p) => {
     const name = `${p.first_name || ""} ${p.last_name || ""}`.trim();
     return {
-      Nome: hideNames ? maskName(name) : name,
-      Idade: p.age_in_years,
-      Sexo: sexLabel(p.sex_code),
-      "Província": p.province,
-      Distrito: p.district,
-      "Unidade Sanitária": p.health_facility,
-      "Resultado de Xpert": resultLabel(p.final_result).label,
-      "Tipo de Amostra": p.specimen_source_desc,
-      "Data de Colheita": formatDay(p.specimen_datetime),
-      "Data de Análise": formatDay(p.analysis_datetime),
+      [h("Nome", "Name")]: hideNames ? maskName(name) : name,
+      [h("Idade", "Age")]: p.age_in_years,
+      [h("Sexo", "Sex")]: sexLabel(p.sex_code, locale),
+      [h("Província", "Province")]: p.province,
+      [h("Distrito", "District")]: p.district,
+      [h("Unidade Sanitária", "Health Facility")]: p.health_facility,
+      [h("Resultado de Xpert", "Xpert Result")]: resultLabel(p.final_result, locale).label,
+      [h("Tipo de Amostra", "Sample Type")]: p.specimen_source_desc,
+      [h("Data de Colheita", "Collection Date")]: formatDay(p.specimen_datetime, locale),
+      [h("Data de Análise", "Analysis Date")]: formatDay(p.analysis_datetime, locale),
     };
   });
 
@@ -278,7 +294,7 @@ export function exportPatientsToExcel(
   ];
 
   const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, worksheet, "Pacientes");
+  XLSX.utils.book_append_sheet(workbook, worksheet, tr(locale, "Pacientes", "Patients"));
 
   const timestamp = new Date().toISOString().split("T")[0];
   XLSX.writeFile(workbook, `${reportName}_${timestamp}.xlsx`);

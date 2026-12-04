@@ -5,6 +5,7 @@ import { SplashScreen } from "@repo/design_system/layout/SplashScreen"
 import { IconlyGrid } from "@repo/design_system/app/atoms/icons/Grid"
 import { IconlyPatients } from "@repo/design_system/app/atoms/icons/Patients"
 import { useUser, useAuth, useClerk } from "@clerk/nextjs"
+import { useSyncUserLocale } from "@repo/design_system/i18n/user-locale"
 import { usePathname } from "next/navigation"
 import { useMemo } from "react"
 import { ReportProvider, type ReportServices } from "@repo/design_system/hooks/report/report-context"
@@ -18,6 +19,7 @@ const ICONS: Record<NavItem["icon"], React.ReactNode> = {
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const { user, isLoaded } = useUser();
+  const onLanguageChange = useSyncUserLocale(user);
   const { signOut, getToken } = useAuth();
   const { openUserProfile } = useClerk();
   const pathname = usePathname();
@@ -47,6 +49,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   return (
     <DashboardShell
+      onLanguageChange={onLanguageChange}
       access={parseAccess(user?.publicMetadata)}
       dashboard="admin"
       pageTitle={PAGE_LABELS[pathname]}

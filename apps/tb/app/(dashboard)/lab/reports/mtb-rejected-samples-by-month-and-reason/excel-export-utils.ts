@@ -2,6 +2,7 @@
 // Handles Excel export functionality with proper data formatting and styling
 
 import * as XLSX from 'xlsx';
+import { tr, type Locale } from '@repo/design_system/i18n/locale';
 
 interface ExcelExportOptions {
   data: any[];
@@ -72,32 +73,33 @@ export function prepareChartDataForExcel(
   chartLabels: string[],
   chartSeries: any[],
   reportState: any,
-  getLabProperty: (labType: string, label: string) => any
+  getLabProperty: (labType: string, label: string) => any,
+  locale: Locale = 'pt'
 ): any[] {
   if (!chartLabels || chartLabels.length === 0) {
     return [];
   }
 
   return reportState.data.map(item => ({
-    'Mês': translateMonthToPortuguese(item.Month_Name),
-    'Ano': item.Year,
-    'Amostras Rejeitadas': item.Rejected_Samples,
-    'Amostra Insuficiente': item.Isuficient_Specimen,
-    'Amostra Não Recebida': item.Specimen_Not_Received,
-    'Amostra Inadequada': item.Specimen_Unsuitable_For_Testing,
-    'Falha do Equipamento': item.Equipment_Failure,
-    'Repetir Coleta': item.Repeat_Specimen_Collection,
-    'Amostra Não Etiquetada': item.Specimen_Not_Labeled,
-    'Acidente Laboratorial': item.Laboratory_Acident,
-    'Reagente em Falta': item.Missing_Reagent,
-    'Registo Duplo': item.Double_Registration,
-    'Erro Técnico': item.Technical_Error,
-    'Outros': item.Other,
-    'Tipo de Resultado': reportState.activeTab.toUpperCase(),
-    'Tipo de Laboratório': item.Lab_Type,
-    'Data Início': item.Start_Date,
-    'Data Fim': item.End_Date,
-    'Período': `${reportState.timeInterval.startDate} à ${reportState.timeInterval.endDate}`,
+    [tr(locale, 'Mês', 'Month')]: locale === 'en' ? item.Month_Name : translateMonthToPortuguese(item.Month_Name),
+    [tr(locale, 'Ano', 'Year')]: item.Year,
+    [tr(locale, 'Amostras Rejeitadas', 'Rejected Samples')]: item.Rejected_Samples,
+    [tr(locale, 'Amostra Insuficiente', 'Insufficient Sample')]: item.Isuficient_Specimen,
+    [tr(locale, 'Amostra Não Recebida', 'Sample Not Received')]: item.Specimen_Not_Received,
+    [tr(locale, 'Amostra Inadequada', 'Sample Unsuitable for Testing')]: item.Specimen_Unsuitable_For_Testing,
+    [tr(locale, 'Falha do Equipamento', 'Equipment Failure')]: item.Equipment_Failure,
+    [tr(locale, 'Repetir Coleta', 'Repeat Collection')]: item.Repeat_Specimen_Collection,
+    [tr(locale, 'Amostra Não Etiquetada', 'Sample Not Labelled')]: item.Specimen_Not_Labeled,
+    [tr(locale, 'Acidente Laboratorial', 'Laboratory Accident')]: item.Laboratory_Acident,
+    [tr(locale, 'Reagente em Falta', 'Missing Reagent')]: item.Missing_Reagent,
+    [tr(locale, 'Registo Duplo', 'Double Registration')]: item.Double_Registration,
+    [tr(locale, 'Erro Técnico', 'Technical Error')]: item.Technical_Error,
+    [tr(locale, 'Outros', 'Other')]: item.Other,
+    [tr(locale, 'Tipo de Resultado', 'Result Type')]: reportState.activeTab.toUpperCase(),
+    [tr(locale, 'Tipo de Laboratório', 'Laboratory Type')]: item.Lab_Type,
+    [tr(locale, 'Data Início', 'Start Date')]: item.Start_Date,
+    [tr(locale, 'Data Fim', 'End Date')]: item.End_Date,
+    [tr(locale, 'Período', 'Period')]: `${reportState.timeInterval.startDate} ${tr(locale, 'à', 'to')} ${reportState.timeInterval.endDate}`,
   }));
 }
 
@@ -250,14 +252,16 @@ export async function exportChartToExcel(
   chartData: { labels: string[], series: any[] },
   reportState: any,
   reportName: string,
-  getLabProperty: (labType: string, label: string) => any
+  getLabProperty: (labType: string, label: string) => any,
+  locale: Locale = 'pt'
 ): Promise<void> {
   // Prepare data
   const exportData = prepareChartDataForExcel(
     chartData.labels,
     chartData.series,
     reportState,
-    getLabProperty
+    getLabProperty,
+    locale
   );
 
   // Função para construir o título

@@ -5,7 +5,9 @@ import { PiMicrosoftExcelLogoFill } from "react-icons/pi";
 import { IoImageOutline } from "react-icons/io5";
 import { VscDebugRestart } from "react-icons/vsc";
 import { MainCard } from "@repo/design_system/app/organisms/cards/MainCard";
-import { periodLabel } from "@repo/design_system/lib/period";
+import { useI18n, getLocale } from "@repo/design_system/i18n/store";
+import { tr } from "@repo/design_system/i18n/locale";
+import { MENU_LABELS, reportPeriodLabel } from "../shared/i18n";
 import { Tabs, TabsContent } from "@repo/design_system/components/ui/tabs";
 import { SegmentedTabsList, SegmentedTabsTrigger } from "@repo/design_system/components/ui/segmented-tabs";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@repo/design_system/components/ui/select";
@@ -21,6 +23,7 @@ import { Box, Typography, Button } from "@mui/material";
 export default function MTBResponseTimeInDays() {
     const { user } = useUser();
     const { getToken } = useAuth();
+    const { locale, t } = useI18n();
 
     const [reportState, setReportState] = useState<ReportState>({
         data: [],
@@ -45,18 +48,7 @@ export default function MTBResponseTimeInDays() {
     // Dynamic subtitle that combines time interval and clicked labels
     const dynamicSubtitle = useMemo(() => {
         const { startDate, endDate } = reportState.timeInterval;
-        // Format dates to dd-MMM-yyyy
-        const formatDate = (dateString: string) => {
-            const date = new Date(dateString);
-            const day = date.getDate().toString().padStart(2, '0');
-            const month = date.toLocaleDateString('pt-BR', { month: 'long' });
-            const year = date.getFullYear();
-            return `${day} de ${month} de ${year}`;
-        };
-
-        const formattedStartDate = formatDate(startDate);
-        const formattedEndDate = formatDate(endDate);
-        const dateRange = periodLabel(startDate, endDate, () => `${formattedStartDate} à ${formattedEndDate}`);
+        const dateRange = reportPeriodLabel(startDate, endDate, locale);
 
         if (clickedLabels.length === 0) {
             return dateRange;
@@ -64,15 +56,15 @@ export default function MTBResponseTimeInDays() {
 
         const labelsText = clickedLabels.join(' → ');
         return `${dateRange} | ${labelsText}`;
-    }, [reportState, clickedLabels]);
+    }, [reportState, clickedLabels, locale]);
 
     const chartData = useMemo(() =>
-        prepareChartData(reportState.data, reportState.timeIntervalType),
-        [reportState.data, reportState.timeIntervalType]
+        prepareChartData(reportState.data, reportState.timeIntervalType, locale),
+        [reportState.data, reportState.timeIntervalType, locale]
     );
 
-    const reportName = useMemo(() => getReportName(reportState.timeIntervalType), [reportState.timeIntervalType]);
-    const excelData = useMemo(() => prepareExcelData(reportState.data, reportState.timeIntervalType), [reportState.data, reportState.timeIntervalType]);
+    const reportName = useMemo(() => getReportName(reportState.timeIntervalType, locale), [reportState.timeIntervalType, locale]);
+    const excelData = useMemo(() => prepareExcelData(reportState.data, reportState.timeIntervalType, locale), [reportState.data, reportState.timeIntervalType, locale]);
 
     const fetchDataFromApi = useCallback(async (
         timeInterval: TimeInterval,
@@ -86,7 +78,7 @@ export default function MTBResponseTimeInDays() {
 
             const token = await getToken();
             if (!token) {
-                throw new Error('Token de autenticação não disponível');
+                throw new Error(tr(getLocale(), 'Token de autenticação não disponível', 'Authentication token not available'));
             }
 
             const params = buildApiParams(
@@ -99,7 +91,7 @@ export default function MTBResponseTimeInDays() {
             const data = await fetchFacilityData(params, token);
             setReportState(prev => ({ ...prev, data, loading: false, timeInterval, facilities, facilityType, disaggregation, activeTab }));
         } catch (error) {
-            setReportState(prev => ({ ...prev, loading: false, error: 'Erro ao carregar dados' }));
+            setReportState(prev => ({ ...prev, loading: false, error: tr(getLocale(), 'Erro ao carregar dados', 'Error loading data') }));
         }
     }, [reportState.facilityType, getToken]);
 
@@ -240,41 +232,42 @@ export default function MTBResponseTimeInDays() {
 
     const handleExportToExcel = useCallback(() => {
         try {
-            exportChartToExcel(excelData, reportName, reportName, TIME_INTERVAL_OPTIONS.find(opt => opt.value === reportState.timeIntervalType)?.label || reportState.timeIntervalType, dynamicSubtitle, reportState.facilityType);
+            const intervalOption = TIME_INTERVAL_OPTIONS.find(opt => opt.value === reportState.timeIntervalType);
+            exportChartToExcel(excelData, reportName, reportName, intervalOption ? t(intervalOption.label) : reportState.timeIntervalType, dynamicSubtitle, reportState.facilityType, locale);
         } catch (error) {
             console.error('Error exporting to Excel:', error);
         }
-    }, [excelData, reportName, dynamicSubtitle, reportState]);
+    }, [excelData, reportName, dynamicSubtitle, reportState, t, locale]);
 
     const handleExportToImage = useCallback(() => {
         try {
-            const filename = `tempo_resposta_${reportState.timeIntervalType.toLowerCase().replace(/__/g, '_')}`;
+            const filename = `${tr(locale, 'tempo_resposta', 'turnaround_time')}_${reportState.timeIntervalType.toLowerCase().replace(/__/g, '_')}`;
             exportChart(CHART_CONFIG.CHART_ID, filename, 'png');
         } catch (error) {
             console.error('Error exporting image:', error);
         }
-    }, [reportState.timeIntervalType]);
+    }, [reportState.timeIntervalType, locale]);
 
     const mainCardOptions = useMemo(() => [
         {
             action: handleExportToExcel,
             icon: <PiMicrosoftExcelLogoFill size={20} />,
-            label: "Exportar para Excel",
+            label: t(MENU_LABELS.EXPORT_EXCEL),
             type: "primary" as const
         },
         {
             action: handleExportToImage,
             icon: <IoImageOutline size={20} />,
-            label: "Exportar imagem",
+            label: t(MENU_LABELS.EXPORT_IMAGE),
             type: "primary" as const
         },
         {
             action: handleRestart,
             icon: <VscDebugRestart size={20} />,
-            label: "Reiniciar o relatorio",
+            label: t(MENU_LABELS.RESTART),
             type: "primary" as const
         },
-    ], [handleRestart, handleExportToExcel, handleExportToImage]);
+    ], [handleRestart, handleExportToExcel, handleExportToImage, t]);
 
     useEffect(() => {
         fetchDataFromApi(
@@ -304,8 +297,8 @@ export default function MTBResponseTimeInDays() {
                 labType={UI_CONFIG.MAIN_CARD_OPTIONS.LAB_TYPE}
                 loading={reportState.loading}
                 reportType={UI_CONFIG.MAIN_CARD_OPTIONS.REPORT_TYPE}
-                subtitle={dynamicSubtitle || UI_CONFIG.MAIN_CARD_OPTIONS.SUBTITLE}
-                title={DEFAULTS.REPORT_NAME}
+                subtitle={dynamicSubtitle || t(UI_CONFIG.MAIN_CARD_OPTIONS.SUBTITLE)}
+                title={t(DEFAULTS.REPORT_NAME)}
                 user={{
                     email: user?.emailAddresses[0].emailAddress,
                     name: user?.fullName || ""
@@ -315,14 +308,14 @@ export default function MTBResponseTimeInDays() {
                 footerComponent={
                     <Select value={reportState.timeIntervalType} onValueChange={handleTimeIntervalTypeChange}>
                         <SelectTrigger className="w-[280px]">
-                            <SelectValue placeholder="Selecionar intervalo de tempo" />
+                            <SelectValue placeholder={t("Selecionar intervalo de tempo", "Select time interval")} />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectGroup>
-                                <SelectLabel>Intervalos de Tempo</SelectLabel>
+                                <SelectLabel>{t("Intervalos de Tempo", "Time Intervals")}</SelectLabel>
                                 {TIME_INTERVAL_OPTIONS.map((option) => (
                                     <SelectItem key={option.value} value={option.value}>
-                                        {option.label}
+                                        {t(option.label)}
                                     </SelectItem>
                                 ))}
                             </SelectGroup>

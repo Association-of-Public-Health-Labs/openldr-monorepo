@@ -1,3 +1,4 @@
+import type { Locale } from "../../i18n/locale";
 import type { AdminStatus } from "../../hooks/report/report-context";
 import type { DateRange } from "./dates";
 import type { Params } from "./params";
@@ -84,5 +85,9 @@ export function createSearchSession() {
   };
 }
 
-export const pageSummary = (page: PatientsPage<unknown> | null): string =>
-  page ? `${page.total_count} pacientes · página ${page.page} de ${Math.max(page.total_pages, 1)}` : "";
+export const pageSummary = (page: PatientsPage<unknown> | null, locale: Locale = "pt"): string =>
+  page
+    ? locale === "en"
+      ? `${page.total_count} patients · page ${page.page} of ${Math.max(page.total_pages, 1)}`
+      : `${page.total_count} pacientes · página ${page.page} de ${Math.max(page.total_pages, 1)}`
+    : "";

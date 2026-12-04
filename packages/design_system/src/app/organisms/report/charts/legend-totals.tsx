@@ -1,3 +1,7 @@
+"use client";
+
+import { useT } from "../../../../i18n/store";
+
 export type LegendTotalItem = { name: string; color: string; value: string };
 
 /**
@@ -6,8 +10,9 @@ export type LegendTotalItem = { name: string; color: string; value: string };
  * Aligned with the card title (card body 16px + 8px).
  */
 export function LegendTotals({ items }: { items: LegendTotalItem[] }) {
+  const t = useT();
   return (
-    <ul aria-label="Legenda" className="flex flex-wrap gap-x-6 gap-y-3 px-2 pb-2">
+    <ul aria-label={t("Legenda", "Legend")} className="flex flex-wrap gap-x-6 gap-y-3 px-2 pb-2">
       {items.map((item) => (
         <li key={item.name} className="flex flex-col">
           <span className="flex items-center gap-1.5 text-[13px] leading-[19.5px] font-medium text-[#1C252E] dark:text-white">

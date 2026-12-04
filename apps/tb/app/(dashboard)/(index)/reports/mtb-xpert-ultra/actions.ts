@@ -1,4 +1,6 @@
 import { Data } from "./constants";
+import { tr, type Locale } from "@repo/design_system/i18n/locale";
+import { englishMonth } from "../i18n";
 
 // Portuguese month names mapping
 const PORTUGUESE_MONTHS: Record<string, { full: string; short: string }> = {
@@ -31,8 +33,13 @@ const PORTUGUESE_MONTHS: Record<string, { full: string; short: string }> = {
 /**
  * Format month label based on data span
  */
-const formatMonthLabel = (monthName: string, year: number, shouldIncludeYear: boolean): string => {
+const formatMonthLabel = (monthName: string, year: number, shouldIncludeYear: boolean, locale: Locale = 'pt'): string => {
   const monthData = PORTUGUESE_MONTHS[monthName];
+
+  const english = locale === 'en' && monthData ? englishMonth(monthName, shouldIncludeYear) : undefined;
+  if (english) {
+    return shouldIncludeYear ? `${english} ${year}` : english;
+  }
 
   if (!monthData) {
     return shouldIncludeYear ? `${monthName.substring(0, 3)} ${year}` : monthName;
@@ -51,32 +58,32 @@ const shouldShowYearInLabels = (data: Array<{ Year: number }>): boolean => {
   return years.size > 1;
 };
 
-export const prepareChartData = (data: Data[]) => {
+export const prepareChartData = (data: Data[], locale: Locale = 'pt') => {
   if (data.length === 0) return {
     labels: [],
     series: []
   };
 
   const includeYear = shouldShowYearInLabels(data);
-  const labels = data?.map((item) => formatMonthLabel(item?.Month_Name, item?.Year, includeYear));
+  const labels = data?.map((item) => formatMonthLabel(item?.Month_Name, item?.Year, includeYear, locale));
   const series = [
     {
-      name: 'MTB Detectado',
+      name: tr(locale, 'MTB Detectado', 'MTB Detected'),
       data: data?.map((item) => item?.Detected_Samples),
       group: 'apexcharts-axis-0'
     },
     {
-      name: 'MTB Não Detectado',
+      name: tr(locale, 'MTB Não Detectado', 'MTB Not Detected'),
       data: data?.map((item) => item?.Not_Detected_Samples),
       group: 'apexcharts-axis-0'
     },
     {
-      name: 'Inválido',
+      name: tr(locale, 'Inválido', 'Invalid'),
       data: data?.map((item) => item?.Invalid_Samples),
       group: 'apexcharts-axis-0'
     },
     {
-      name: 'Erros',
+      name: tr(locale, 'Erros', 'Errors'),
       data: data?.map((item: any) => item?.Errors),
       group: 'apexcharts-axis-0'
     }

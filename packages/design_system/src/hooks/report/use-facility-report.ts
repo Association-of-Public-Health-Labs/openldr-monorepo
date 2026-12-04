@@ -1,14 +1,14 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { formatPeriodPt, lastYear, type DateRange } from "../../lib/report/dates";
+import { formatPeriodPt, formatRangePt, lastYear, type DateRange } from "../../lib/report/dates";
 import {
   drillClick,
   drillSubtitle,
   facilityParams,
   fromFilter,
   INITIAL_DRILL,
-  LEVEL_LABEL,
+  levelLabel,
   rowLevel,
   withLocation,
   type DrillState,
@@ -19,6 +19,7 @@ import type { PatientRecord } from "../../lib/report/patients";
 import { createRequestGate } from "../../lib/report/request-gate";
 import { useReportServices } from "./report-context";
 import { useReport } from "./use-report";
+import { getLocale, useLocale } from "../../i18n/store";
 
 export type PatientsDialogState = {
   open: boolean;
@@ -42,6 +43,7 @@ type PopupOption = { value?: string; label: string };
 
 export function useFacilityReport<Row>(config: FacilityReportConfig) {
   const { getToken, getList, fetchPatients, adminStatus } = useReportServices();
+  const locale = useLocale();
   const isAdmin = adminStatus === "admin";
   const [range, setRange] = useState<DateRange>(lastYear);
   const [drill, setDrill] = useState<DrillState>(INITIAL_DRILL);
@@ -67,7 +69,7 @@ export function useFacilityReport<Row>(config: FacilityReportConfig) {
       const requestId = patientsGate.current.next();
       setPatients({ ...CLOSED_PATIENTS, open: true, title: action.facility, loading: true });
       try {
-        if (!fetchPatients) throw new Error("fetchPatients em falta no ReportProvider");
+        if (!fetchPatients) throw new Error(getLocale() === "en" ? "fetchPatients missing from ReportProvider" : "fetchPatients em falta no ReportProvider");
         const token = await getToken();
         const page = await fetchPatients(patientRequestParams(range, action, config.patientParams), token);
         if (!patientsGate.current.isCurrent(requestId)) return;
@@ -77,7 +79,7 @@ export function useFacilityReport<Row>(config: FacilityReportConfig) {
         setPatients((prev) => ({
           ...prev,
           loading: false,
-          error: error instanceof Error ? error.message : "Ocorreu um erro.",
+          error: error instanceof Error ? error.message : getLocale() === "en" ? "An error occurred." : "Ocorreu um erro.",
         }));
       }
     },
@@ -106,10 +108,10 @@ export function useFacilityReport<Row>(config: FacilityReportConfig) {
     range,
     drill,
     isAdmin,
-    subtitle: drillSubtitle(range, drill, formatPeriodPt),
-    exportSubtitle: drillSubtitle(range, drill),
-    levelLabel: LEVEL_LABEL[level],
-    facilityHint: facilityHint(level, adminStatus),
+    subtitle: drillSubtitle(range, drill, (r) => formatPeriodPt(r, undefined, locale), locale),
+    exportSubtitle: drillSubtitle(range, drill, (r) => formatRangePt(r, locale), locale),
+    levelLabel: levelLabel(level, locale),
+    facilityHint: facilityHint(level, adminStatus, locale),
     onChartClick,
     onSubmit,
     onRestart,

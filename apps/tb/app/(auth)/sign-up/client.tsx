@@ -24,22 +24,24 @@ import {
 } from "@repo/design_system/components/ui/dropdown-menu"
 
 import { Logo } from "@repo/design_system/app/atoms/images/Logo"
+import { useT } from "@repo/design_system/i18n/store"
+import type { Localized } from "@repo/design_system/i18n/locale"
 
 const dashboards = [
   {
-    name: "Portal de Tuberculose",
+    name: { pt: "Portal de Tuberculose", en: "Tuberculosis Portal" } as Localized,
     slug: "TB",
     category: "GenXpert",
     active: true,
   },
   {
-    name: "Portal de DPI",
+    name: { pt: "Portal de DPI", en: "EID Portal" } as Localized,
     slug: "DPI",
     category: "HIV/SIDA",
     active: false,
   },
   {
-    name: "Portal de Carga Viral",
+    name: { pt: "Portal de Carga Viral", en: "Viral Load Portal" } as Localized,
     slug: "CV",
     category: "HIV/SIDA",
     active: false,
@@ -48,6 +50,7 @@ const dashboards = [
 
 export default function SignUpPage() {
   const { signUp, isLoaded } = useSignUp();
+  const t = useT();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [firstName, setFirstName] = useState("");
@@ -160,14 +163,14 @@ export default function SignUpPage() {
           <Logo width={75} />
         </div>
         <CardTitle className="text-center text-lg font-bold text-[#222]">
-          Republica de Moçambique
+          {t("Republica de Moçambique", "Republic of Mozambique")}
         </CardTitle>
         <CardTitle className="text-center text-lg font-bold text-[#222]">
-          Ministério da Saúde
+          {t("Ministério da Saúde", "Ministry of Health")}
         </CardTitle>
 
         <CardTitle className="text-center text-2xl font-extrabold text-[#00B000]">
-          Criar uma conta
+          {t("Criar uma conta", "Create an account")}
         </CardTitle>
       </CardHeader>
       <CardContent className="py-4">
@@ -193,7 +196,7 @@ export default function SignUpPage() {
                     </div>
                     <div className="grid flex-1 text-left text-sm leading-tight">
                       <span className="truncate font-semibold">
-                        {selectedDashboard?.name}
+                        {selectedDashboard ? t(selectedDashboard.name) : null}
                       </span>
                       <span className="truncate text-xs">
                         {selectedDashboard?.category}
@@ -212,11 +215,11 @@ export default function SignUpPage() {
                   }}
                 >
                   <DropdownMenuLabel className="text-xs text-muted-foreground">
-                    Portais
+                    {t("Portais", "Portals")}
                   </DropdownMenuLabel>
                   {dashboards?.map((dashboard, index) => (
                     <DropdownMenuItem
-                      key={dashboard.name}
+                      key={dashboard.slug}
                       onClick={() => setSelectedDashboard(dashboard)}
                       className="gap-2 p-2"
                       disabled={!dashboard.active}
@@ -224,14 +227,14 @@ export default function SignUpPage() {
                       <div className="flex size-8 items-center justify-center rounded-sm border">
                         {dashboard?.slug}
                       </div>
-                      {dashboard.name}
-                      <DropdownMenuShortcut>{dashboard.active ? "" : "Em breve"}</DropdownMenuShortcut>
+                      {t(dashboard.name)}
+                      <DropdownMenuShortcut>{dashboard.active ? "" : t("Em breve", "Coming soon")}</DropdownMenuShortcut>
                     </DropdownMenuItem>
                   ))}
                 </DropdownMenuContent>
               </DropdownMenu>
               <Input
-                placeholder="Nome"
+                placeholder={t("Nome", "First name")}
                 type="text"
                 value={firstName}
                 onChange={e => setFirstName(e.target.value)}
@@ -239,7 +242,7 @@ export default function SignUpPage() {
                 className="w-full mb-4 h-12 rounded-lg"
               />
               <Input
-                placeholder="Apelido"
+                placeholder={t("Apelido", "Last name")}
                 type="text"
                 value={lastName}
                 onChange={e => setLastName(e.target.value)}
@@ -270,34 +273,34 @@ export default function SignUpPage() {
                 {isSignUpLoading ? (
                   <SyncLoader color="#ffffff" size={8} />
                 ) : (
-                  "Criar uma conta"
+                  t("Criar uma conta", "Create an account")
                 )}
               </Button>
             </form>
             <p className="text-xs text-center text-gray-500 mt-2">
-              Ao criar uma conta, você concorda com os{" "}
+              {t("Ao criar uma conta, você concorda com os", "By creating an account, you agree to the")}{" "}
               <a
                 href="/terms"
                 className="text-[#3a5a40] underline hover:text-[#00B000]"
               >
-                Termos de uso
+                {t("Termos de uso", "Terms of use")}
               </a>{" "}
-              e{" "}
+              {t("e", "and")}{" "}
               <a
                 href="/privacy"
                 className="text-[#3a5a40] underline hover:text-[#00B000]"
               >
-                Política de protecção de dados
+                {t("Política de protecção de dados", "Data protection policy")}
               </a>
               .
             </p>
             <p className="text-sm text-center mt-4">
-              Já tem uma conta?{" "}
+              {t("Já tem uma conta?", "Already have an account?")}{" "}
               <a
                 href="/sign-in"
                 className="text-[#00B000] font-semibold hover:underline"
               >
-                Entrar
+                {t("Entrar", "Sign in")}
               </a>
             </p>
             {error && (
@@ -315,10 +318,10 @@ export default function SignUpPage() {
             }}
           >
             <p className="text-sm text-center mt-2">
-              Por favor, verifique o seu email para continuar.
+              {t("Por favor, verifique o seu email para continuar.", "Please check your email to continue.")}
             </p>
             <Input
-              placeholder="Código de verificação"
+              placeholder={t("Código de verificação", "Verification code")}
               value={code}
               onChange={e => setCode(e.target.value)}
               required
@@ -331,7 +334,7 @@ export default function SignUpPage() {
               {isVerifyLoading ? (
                 <SyncLoader color="#ffffff" size={8} />
               ) : (
-                "Verificar Email"
+                t("Verificar Email", "Verify email")
               )}
             </Button>
             {error && (

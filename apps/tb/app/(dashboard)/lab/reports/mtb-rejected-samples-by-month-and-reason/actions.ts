@@ -1,3 +1,5 @@
+import { tr, type Locale, type Localized } from "@repo/design_system/i18n/locale";
+import { MONTHS, MONTHS_SHORT } from "@repo/design_system/i18n/format";
 
 // Types
 export type Data = {
@@ -54,8 +56,12 @@ const PORTUGUESE_MONTHS: Record<string, { full: string; short: string }> = {
 /**
  * Format month label based on data span
  */
-const formatMonthLabel = (monthName: string, year: number, shouldIncludeYear: boolean): string => {
+const formatMonthLabel = (monthName: string, year: number, shouldIncludeYear: boolean, locale: Locale = "pt"): string => {
   const monthData = PORTUGUESE_MONTHS[monthName];
+  if (monthData && locale === "en") {
+    const index = MONTHS.pt.indexOf(monthData.full.toLowerCase());
+    if (index >= 0) return shouldIncludeYear ? `${MONTHS_SHORT.en[index]} ${year}` : MONTHS.en[index];
+  }
 
   if (!monthData) {
     return shouldIncludeYear ? `${monthName.substring(0, 3)} ${year}` : monthName;
@@ -106,10 +112,10 @@ export const getGenexpertResultType = (activeTab: ActiveTab): string => {
   return activeTab === "ultra" ? "Ultra 6 Cores" : "XDR 10 Cores";
 };
 
-export const getReportName = (activeTab: ActiveTab): string => {
+export const getReportName = (activeTab: ActiveTab, locale: Locale = "pt"): string => {
   return activeTab === "ultra" 
-    ? "Relatório Xpert MTB Ultra Rejeitadas por mês" 
-    : "Relatório Xpert MTB XDR Rejeitadas por mês";
+    ? tr(locale, "Relatório Xpert MTB Ultra Rejeitadas por mês", "Xpert MTB Ultra Rejected Samples Report by Month") 
+    : tr(locale, "Relatório Xpert MTB XDR Rejeitadas por mês", "Xpert MTB XDR Rejected Samples Report by Month");
 };  
 
 export const buildApiParams = (
@@ -142,55 +148,55 @@ export const buildApiParams = (
 };
 
 
-export const prepareChartData = (data: Data[]) => {
+export const prepareChartData = (data: Data[], locale: Locale = "pt") => {
   if (data.length === 0) {
     return { labels: [], series: [] };
   }
 
   const includeYear = shouldShowYearInLabels(data);
-  const labels = data.map(item => formatMonthLabel(item.Month_Name, item.Year, includeYear));
+  const labels = data.map(item => formatMonthLabel(item.Month_Name, item.Year, includeYear, locale));
   const series = [{
-    name: 'Amostra Insuficiente',
+    name: tr(locale, 'Amostra Insuficiente', 'Insufficient Sample'),
     data: data.map(item => item.Isuficient_Specimen),
     group: 'apexcharts-axis-0'
   }, {
-    name: 'Amostra Não Recebida',
+    name: tr(locale, 'Amostra Não Recebida', 'Sample Not Received'),
     data: data.map(item => item.Specimen_Not_Received),
     group: 'apexcharts-axis-0'
   }, {
-    name: 'Amostra Inadequada para Teste',
+    name: tr(locale, 'Amostra Inadequada para Teste', 'Sample Unsuitable for Testing'),
     data: data.map(item => item.Specimen_Unsuitable_For_Testing),
     group: 'apexcharts-axis-0'
   }, {
-    name: 'Falha de Equipamento',
+    name: tr(locale, 'Falha de Equipamento', 'Equipment Failure'),
     data: data.map(item => item.Equipment_Failure),
     group: 'apexcharts-axis-0'
   }, {
-    name: 'Amostra Não Etiquetada',
+    name: tr(locale, 'Amostra Não Etiquetada', 'Sample Not Labelled'),
     data: data.map(item => item.Specimen_Not_Labeled),
     group: 'apexcharts-axis-0'
   }, {
-    name: 'Acidente no Laboratório',
+    name: tr(locale, 'Acidente no Laboratório', 'Laboratory Accident'),
     data: data.map(item => item.Laboratory_Acident),
     group: 'apexcharts-axis-0'
   }, {
-    name: 'Reagente Ausente',
+    name: tr(locale, 'Reagente Ausente', 'Missing Reagent'),
     data: data.map(item => item.Missing_Reagent),
     group: 'apexcharts-axis-0'
   }, {
-    name: 'Duplicação de Registo',
+    name: tr(locale, 'Duplicação de Registo', 'Double Registration'),
     data: data.map(item => item.Double_Registration),
     group: 'apexcharts-axis-0'
   }, {
-    name: 'Erro Técnico',
+    name: tr(locale, 'Erro Técnico', 'Technical Error'),
     data: data.map(item => item.Technical_Error),
     group: 'apexcharts-axis-0'
   }, {
-    name: 'Amostra Repetida',
+    name: tr(locale, 'Amostra Repetida', 'Repeat Sample Collection'),
     data: data.map(item => item.Repeat_Specimen_Collection),
     group: 'apexcharts-axis-0'
   }, {
-    name: 'Outro',
+    name: tr(locale, 'Outro', 'Other'),
     data: data.map(item => item.Other),
     group: 'apexcharts-axis-0'
   }];

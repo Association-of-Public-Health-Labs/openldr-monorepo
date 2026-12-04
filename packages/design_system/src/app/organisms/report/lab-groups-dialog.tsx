@@ -5,6 +5,7 @@ import { Check } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../../../components/ui/dialog";
 import { DIALOG_BUTTON_OUTLINE, DIALOG_BUTTON_PRIMARY } from "../../../lib/dialog-styles";
 import { cn } from "../../../lib/utils";
+import { useT } from "../../../i18n/store";
 
 export function LabGroupsDialog({
   open,
@@ -22,6 +23,7 @@ export function LabGroupsDialog({
   /** Shown above the list (e.g. the list could not be loaded). */
   notice?: string;
 }) {
+  const t = useT();
   const [checked, setChecked] = useState<string[]>(selected);
   useEffect(() => {
     if (open) setChecked(selected);
@@ -34,8 +36,13 @@ export function LabGroupsDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Seleccionar laboratórios</DialogTitle>
-          <DialogDescription>Sem selecção, cada relatório usa o seu filtro por omissão (ver a documentação do cartão).</DialogDescription>
+          <DialogTitle>{t("Seleccionar laboratórios", "Select laboratories")}</DialogTitle>
+          <DialogDescription>
+            {t(
+              "Sem selecção, cada relatório usa o seu filtro por omissão (ver a documentação do cartão).",
+              "With no selection, each report uses its default filter (see the card's documentation).",
+            )}
+          </DialogDescription>
         </DialogHeader>
 
         {notice && (
@@ -45,7 +52,7 @@ export function LabGroupsDialog({
         )}
 
         {/* One tile per lab: name and its LIMS codes, ticked when chosen. */}
-        <div role="group" aria-label="Laboratórios" className="grid max-h-[55vh] grid-cols-1 gap-2 overflow-y-auto p-0.5 sm:grid-cols-2">
+        <div role="group" aria-label={t("Laboratórios", "Laboratories")} className="grid max-h-[55vh] grid-cols-1 gap-2 overflow-y-auto p-0.5 sm:grid-cols-2">
           {groups.map((group) => {
             const on = checked.includes(group.name);
             return (
@@ -82,20 +89,22 @@ export function LabGroupsDialog({
 
         <DialogFooter className="items-center pt-2 sm:justify-between">
           <p className="text-sm text-[#637381] dark:text-[#919EAB]">
-            {checked.length === 0 ? "Nenhum seleccionado" : `${checked.length} seleccionado${checked.length > 1 ? "s" : ""}`}
+            {checked.length === 0
+              ? t("Nenhum seleccionado", "None selected")
+              : t(`${checked.length} seleccionado${checked.length > 1 ? "s" : ""}`, `${checked.length} selected`)}
             {checked.length > 0 && (
               <button
                 type="button"
                 onClick={() => setChecked([])}
                 className="ml-3 font-semibold text-[#1C252E] underline-offset-4 hover:underline dark:text-white"
               >
-                Limpar
+                {t("Limpar", "Clear")}
               </button>
             )}
           </p>
           <div className="flex gap-2">
-            <button type="button" className={DIALOG_BUTTON_OUTLINE} onClick={() => onOpenChange(false)}>Cancelar</button>
-            <button type="button" className={DIALOG_BUTTON_PRIMARY} onClick={() => onApply(checked)}>Aplicar</button>
+            <button type="button" className={DIALOG_BUTTON_OUTLINE} onClick={() => onOpenChange(false)}>{t("Cancelar", "Cancel")}</button>
+            <button type="button" className={DIALOG_BUTTON_PRIMARY} onClick={() => onApply(checked)}>{t("Aplicar", "Apply")}</button>
           </div>
         </DialogFooter>
       </DialogContent>

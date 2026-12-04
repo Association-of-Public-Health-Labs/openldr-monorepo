@@ -2,6 +2,7 @@
 
 import { Button } from "../../../components/ui/button";
 import { cn } from "../../../lib/utils";
+import { useT } from "../../../i18n/store";
 
 export function CardMessage({
   tone,
@@ -12,6 +13,7 @@ export function CardMessage({
   message: string;
   onRetry?: () => void;
 }) {
+  const t = useT();
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
@@ -23,7 +25,7 @@ export function CardMessage({
       <p>{message}</p>
       {onRetry && (
         <Button size="sm" variant="outline" onClick={onRetry}>
-          Tentar novamente
+          {t("Tentar novamente", "Try again")}
         </Button>
       )}
     </div>

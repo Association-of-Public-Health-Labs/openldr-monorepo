@@ -1,5 +1,6 @@
 import axios, { AxiosError } from "axios";
 import { api } from "../../../../../config/api";
+import { tr, type Locale } from "@repo/design_system/i18n/locale";
 import { 
     API_CONFIG, 
     Data, 
@@ -159,7 +160,7 @@ export const fetchPatientData = async (
 // DATA PROCESSING
 // ============================================================================
 
-export const prepareChartData = (data: Data[]): ChartData => {
+export const prepareChartData = (data: Data[], locale: Locale = "pt"): ChartData => {
     if (data.length === 0) {
         return { labels: [], series: [] };
     }
@@ -169,7 +170,7 @@ export const prepareChartData = (data: Data[]): ChartData => {
 
     // Build series for each rejection reason
     const series = REJECTION_REASONS.map(reason => ({
-        name: reason.label,
+        name: tr(locale, reason.label),
         data: data.map(item => (item as any)[reason.key] || 0),
         group: "apexcharts-axis-0"
     }));
@@ -210,12 +211,12 @@ export const createFacilityOptions = (
     };
 };
 
-export const getFacilityProperty = (facilityType: FacilityType, label: string) => {
+export const getFacilityProperty = (facilityType: FacilityType, label: string, locale: Locale = "pt") => {
     const facilityMap = {
-      province: 'Provincia',
-      district: 'Distrito',
-      clinic: 'Unidade de Sanitária',
+      province: { pt: 'Provincia', en: 'Province' },
+      district: { pt: 'Distrito', en: 'District' },
+      clinic: { pt: 'Unidade de Sanitária', en: 'Health facility' },
     };
   
-    return { [facilityMap[facilityType]]: label };
+    return { [tr(locale, facilityMap[facilityType])]: label };
 };

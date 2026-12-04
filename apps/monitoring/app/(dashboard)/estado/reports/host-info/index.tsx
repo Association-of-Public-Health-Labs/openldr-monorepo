@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import { CardMessage } from "@repo/design_system/app/organisms/report/card-message";
 import { Skeleton } from "@repo/design_system/components/ui/skeleton";
+import { useI18n } from "@repo/design_system/i18n/store";
 import { HostPicker } from "@/components/host-picker";
-import { CATEGORY_LABELS } from "@/lib/monitoring/colors";
+import { categoryLabel } from "@/lib/monitoring/colors";
 import { checkedLabel, locationLabel, onlineSinceLabel } from "@/lib/monitoring/host-labels";
 import type { Host, HostDetail } from "@/lib/monitoring/types";
 
@@ -31,10 +32,11 @@ export default function HostInfo({
   hosts: Host[]; code: string | null; detail: HostDetail | null; loading: boolean; error: string | null;
   onRetry: () => void; onSelect: (code: string) => void;
 }) {
+  const { locale, t } = useI18n();
   const now = useNow(TICK_MS);
   const host = !error && !loading ? detail?.host : undefined;
   const online = host?.status === "Online";
-  const checked = host ? checkedLabel(host.updated_at, now) : undefined;
+  const checked = host ? checkedLabel(host.updated_at, now, locale) : undefined;
   const uptime = detail ? Math.max(0, Math.min(100, detail.uptimePct)) : 0;
 
   return (
@@ -49,7 +51,7 @@ export default function HostInfo({
               <Skeleton className="h-4 w-44" />
             </div>
           ) : !host ? (
-            <p className="py-1 text-sm text-muted-foreground">Escolha um site na lista ao lado.</p>
+            <p className="py-1 text-sm text-muted-foreground">{t("Escolha um site na lista ao lado.", "Choose a site from the list alongside.")}</p>
           ) : (
             <>
               <div className="flex min-w-0 items-baseline gap-2.5">
@@ -59,10 +61,10 @@ export default function HostInfo({
                 )}
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                <span className="text-[13px] text-muted-foreground">{locationLabel(host)}</span>
+                <span className="text-[13px] text-muted-foreground">{locationLabel(host, locale)}</span>
                 {host.type && (
                   <span className="rounded-md bg-muted px-1.5 py-px text-[11.5px] font-semibold text-muted-foreground">
-                    {CATEGORY_LABELS[host.type]}
+                    {categoryLabel(host.type, locale)}
                   </span>
                 )}
               </div>
@@ -73,7 +75,7 @@ export default function HostInfo({
           hosts={hosts}
           value={code}
           onSelect={onSelect}
-          label="Trocar de site"
+          label={t("Trocar de site", "Change site")}
           className="w-full @[420px]:w-56"
         />
       </div>
@@ -86,12 +88,12 @@ export default function HostInfo({
         >
           <p className={`inline-flex flex-wrap items-center gap-x-2 text-sm font-bold ${online ? "text-success" : "text-destructive"}`}>
             <span aria-hidden className="size-2 rounded-full bg-current" />
-            {online ? onlineSinceLabel(detail.onlineSinceHours) : "Offline"}
+            {online ? onlineSinceLabel(detail.onlineSinceHours, locale) : "Offline"}
             {checked && <span className="text-[13px] font-normal text-muted-foreground">· {checked}</span>}
           </p>
           <p className="inline-flex items-center gap-2.5 text-muted-foreground">
             <span>
-              Disponibilidade <span className="hidden @[480px]:inline">12 meses</span>
+              {t("Disponibilidade", "Availability")} <span className="hidden @[480px]:inline">{t("12 meses", "12 months")}</span>
               <span className="@[480px]:hidden">· 12 m</span>
             </span>
             <span aria-hidden className="h-1.5 w-[70px] overflow-hidden rounded-full bg-destructive/10 @[480px]:w-[120px]">

@@ -1,3 +1,6 @@
+"use client";
+
+import { useT } from "../../../i18n/store";
 import { cn } from "../../../lib/utils";
 import { formatNumber } from "../../../lib/format-number";
 
@@ -23,7 +26,9 @@ export type DistributionBarProps = {
 const share = (value: number, total: number) => (total ? Math.round((value / total) * 100) : 0);
 
 /** How a total splits into ordered classes (TAT intervals, results…), as one stacked bar. */
-export function DistributionBar({ segments, variant = "full", emptyLabel = "Sem dados", className }: DistributionBarProps) {
+export function DistributionBar({ segments, variant = "full", emptyLabel: emptyLabelProp, className }: DistributionBarProps) {
+  const t = useT();
+  const emptyLabel = emptyLabelProp ?? t("Sem dados", "No data");
   const total = segments.reduce((n, s) => n + s.value, 0);
   const summary = segments.map((s) => `${s.label}: ${s.value}`).join(", ");
 

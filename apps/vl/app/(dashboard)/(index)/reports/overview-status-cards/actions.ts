@@ -1,11 +1,13 @@
 import { vlGetList } from "@/lib/vl/api";
-import { intervalParam, monthLabel, type DateRange } from "@repo/design_system/lib/report/dates";
+import { intervalParam, type DateRange } from "@repo/design_system/lib/report/dates";
+import { tr, type Locale, type Localized } from "@repo/design_system/i18n/locale";
+import { monthLabelFor } from "@/lib/vl/i18n";
 import { completeMonths, mean, num, pct, sum, type MonthPair } from "@repo/design_system/lib/report/format";
 import { kpiDocs, kpiFigures, kpiSheet, type KpiFigure, type KpiKind } from "@repo/design_system/lib/report/kpi-detail";
 import type { ExcelSheet } from "@repo/design_system/lib/report/export/excel";
 import type { RejectedByMonth, SamplesByMonth, SuppressionByMonth, TatByMonth } from "@/lib/vl/types";
 import { ENDPOINTS } from "./constants";
-import { DOCS } from "./docs";
+import { DOCS, DOCS_EN } from "./docs";
 
 export type Overview = { samples: SamplesByMonth[]; suppression: SuppressionByMonth[]; tat: TatByMonth[]; rejected: RejectedByMonth[] };
 export type TileKey = "samples" | "suppression" | "tat" | "rejected";
@@ -23,8 +25,8 @@ export async function fetchOverview(range: DateRange, token: string | null): Pro
 }
 
 /** Ruling P13: legacy maths. */
-export function summarize(o: Overview, today = new Date()): { samples: Tile; suppression: Tile; tat: Tile; rejected: Tile } {
-  const label = (r: { year: number; month: number }) => monthLabel(r.year, r.month);
+export function summarize(o: Overview, today = new Date(), locale: Locale = "pt"): { samples: Tile; suppression: Tile; tat: Tile; rejected: Tile } {
+  const label = (r: { year: number; month: number }) => monthLabelFor(r.year, r.month, locale);
   const suppressionPct = o.suppression.map((r) => pct(r.suppressed, r.total));
   const tatSums = o.tat.map(
     (r) => num(r.collection_reception) + num(r.reception_registration) + num(r.registration_analysis) + num(r.analysis_validation),
@@ -53,11 +55,11 @@ export const rateFloor = (data: number[]): number | undefined => {
 };
 
 /** What each tile measures and its Excel column. */
-export const TILE_KIND: Record<TileKey, { kind: KpiKind; header: string }> = {
-  samples: { kind: "count", header: "Número de amostras" },
-  suppression: { kind: "rate", header: "Supressão viral (%)" },
-  tat: { kind: "days", header: "Tempo de resposta (dias)" },
-  rejected: { kind: "count", header: "Amostras rejeitadas" },
+export const TILE_KIND: Record<TileKey, { kind: KpiKind; header: Localized }> = {
+  samples: { kind: "count", header: { pt: "Número de amostras", en: "Number of samples" } },
+  suppression: { kind: "rate", header: { pt: "Supressão viral (%)", en: "Viral suppression (%)" } },
+  tat: { kind: "days", header: { pt: "Tempo de resposta (dias)", en: "Turnaround time (days)" } },
+  rejected: { kind: "count", header: { pt: "Amostras rejeitadas", en: "Rejected samples" } },
 };
 
 /** The drawer's figures, Excel sheet and docs for one tile, from the data the tile already has. */
@@ -69,16 +71,18 @@ export function tileDetail(
   format: (v: number) => string,
   start: string,
   today = new Date(),
+  locale: Locale = "pt",
 ): { figures: KpiFigure[]; sheet: ExcelSheet; docs: string[] } {
   const { kind, header } = TILE_KIND[key];
   const figures = kpiFigures({ kind, months: o[key], data: tile.data, value: tile.value, trend: tile.trend, format, start }, today);
   const extra =
     key === "suppression"
       ? [
-          { header: "Amostras com resultado", values: o.suppression.map((r) => num(r.total)) },
-          { header: "Suprimidas", values: o.suppression.map((r) => num(r.suppressed)) },
-          { header: "Não suprimidas", values: o.suppression.map((r) => num(r.not_suppressed)) },
+          { header: tr(locale, "Amostras com resultado", "Samples with a result"), values: o.suppression.map((r) => num(r.total)) },
+          { header: tr(locale, "Suprimidas", "Suppressed"), values: o.suppression.map((r) => num(r.suppressed)) },
+          { header: tr(locale, "Não suprimidas", "Unsuppressed"), values: o.suppression.map((r) => num(r.not_suppressed)) },
         ]
       : [];
-  return { figures, sheet: kpiSheet(header, tile.labels, tile.data, extra), docs: kpiDocs(kind, [...DOCS[key]]) };
+  const docs = locale === "en" ? DOCS_EN : DOCS;
+  return { figures, sheet: kpiSheet(tr(locale, header), tile.labels, tile.data, extra), docs: kpiDocs(kind, [...docs[key]]) };
 }

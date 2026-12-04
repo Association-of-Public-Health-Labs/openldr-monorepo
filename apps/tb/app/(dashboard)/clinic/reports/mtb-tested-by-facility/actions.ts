@@ -1,6 +1,7 @@
 import axios, { AxiosError } from "axios";
 import { API_CONFIG } from "./constants";
 import { api } from "../../../../../config/api";
+import { tr, type Locale } from "@repo/design_system/i18n/locale";
 
 // ============================================================================
 // TYPES
@@ -89,13 +90,13 @@ export const getGenexpertResultType = (activeTab: ActiveTab): string => {
 /**
  * Get report name based on active tab
  */
-export const getReportName = (activeTab: ActiveTab): string => {
+export const getReportName = (activeTab: ActiveTab, locale: Locale = "pt"): string => {
     const reportNames = {
-        ultra: "Amostras Testadas - Ultra",
-        xdr: "Amostras Testadas - XDR"
+        ultra: { pt: "Amostras Testadas - Ultra", en: "Tested Samples - Ultra" },
+        xdr: { pt: "Amostras Testadas - XDR", en: "Tested Samples - XDR" }
     } as const;
 
-    return reportNames[activeTab];
+    return tr(locale, reportNames[activeTab]);
 };
 
 /**
@@ -227,34 +228,34 @@ export const fetchPatientData = async (params: PatientDataParams, token: string)
 // DATA TRANSFORMATION FUNCTIONS
 // ============================================================================
 
-export const prepareChartData = (data: Data[]) => {
+export const prepareChartData = (data: Data[], locale: Locale = "pt") => {
     if (data.length === 0) {
         return { labels: [], series: [] };
     }
 
     const labels = data.map(item => item.Facility);
     const series = [{
-        name: 'Resultados Positivos',
+        name: tr(locale, 'Resultados Positivos', 'Positive Results'),
         data: data.map(item => item.Detected),
         group: 'apexcharts-axis-0'
     },
     {
-        name: 'Resultados Negativos',
+        name: tr(locale, 'Resultados Negativos', 'Negative Results'),
         data: data.map(item => item.Not_Detected),
         group: 'apexcharts-axis-0'
     },
     {
-        name: 'Resultados Inválidos',
+        name: tr(locale, 'Resultados Inválidos', 'Invalid Results'),
         data: data.map(item => item.Invalid),
         group: 'apexcharts-axis-0'
     },
     {
-        name: 'Resultados com Erros',
+        name: tr(locale, 'Resultados com Erros', 'Results with Errors'),
         data: data.map(item => item.Errors),
         group: 'apexcharts-axis-0'
     },
     {
-        name: 'Sem resultado',
+        name: tr(locale, 'Sem resultado', 'No result'),
         data: data.map(item => item.Tested_Samples - item.Detected - item.Not_Detected - item.Invalid - item.Errors),
         group: 'apexcharts-axis-0'
     }

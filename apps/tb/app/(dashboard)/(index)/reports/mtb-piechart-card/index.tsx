@@ -5,12 +5,13 @@ import { PiMicrosoftExcelLogoFill } from "react-icons/pi";
 import { IoImageOutline } from "react-icons/io5";
 import { VscDebugRestart } from "react-icons/vsc";
 import { MainCard } from "@repo/design_system/app/organisms/cards/MainCard";
-import { periodLabel } from "@repo/design_system/lib/period";
 import { Tabs, TabsContent } from "@repo/design_system/components/ui/tabs";
 import { SegmentedTabsList, SegmentedTabsTrigger } from "@repo/design_system/components/ui/segmented-tabs";
 import { useAuth, useUser } from "@clerk/nextjs";
 import { Donut } from "@repo/design_system/app/atoms/charts/apex/Donut";
 import Docs from "./docs";
+import { useI18n, getLocale } from "@repo/design_system/i18n/store";
+import { periodSubtitle } from "../i18n";
 import {
     DEFAULTS,
     CHART_CONFIG,
@@ -62,19 +63,20 @@ export function MTBXpertPieChartReport() {
 
     const { isLoaded, isSignedIn, user } = useUser();
     const { getToken } = useAuth();
+    const { locale, t } = useI18n();
 
     // ============================================================================
     // MEMOIZED VALUES
     // ============================================================================
 
     const chartData = useMemo(() => 
-        prepareChartDataForChartJs(reportState.data, reportState.activeTab), 
-        [reportState.data, reportState.activeTab]
+        prepareChartDataForChartJs(reportState.data, reportState.activeTab, locale), 
+        [reportState.data, reportState.activeTab, locale]
     );
 
     const rawChartData = useMemo(() => 
-        prepareChartData(reportState.data, reportState.activeTab), 
-        [reportState.data, reportState.activeTab]
+        prepareChartData(reportState.data, reportState.activeTab, locale), 
+        [reportState.data, reportState.activeTab, locale]
     );
 
     const chartConfig = useMemo(() => 
@@ -83,13 +85,13 @@ export function MTBXpertPieChartReport() {
     );
 
     const reportName = useMemo(() => 
-        getReportName(reportState.activeTab), 
-        [reportState.activeTab]
+        getReportName(reportState.activeTab, locale), 
+        [reportState.activeTab, locale]
     );
 
     const dynamicSubtitle = useMemo(() => 
-        periodLabel(reportState.timeInterval.startDate, reportState.timeInterval.endDate, () => formatDateRange(reportState.timeInterval)),
-        [reportState.timeInterval]
+        periodSubtitle(reportState.timeInterval.startDate, reportState.timeInterval.endDate, () => formatDateRange(reportState.timeInterval, locale), locale),
+        [reportState.timeInterval, locale]
     );
 
     // ============================================================================
@@ -123,7 +125,7 @@ export function MTBXpertPieChartReport() {
     const handleExportToExcel = useCallback(async () => {
         try {
             // Use prepareChartData() for Excel export (returns ChartData[] format)
-            const excelChartData = prepareChartData(reportState.data, reportState.activeTab);
+            const excelChartData = prepareChartData(reportState.data, reportState.activeTab, getLocale());
             
             exportChartToExcel(
                 excelChartData,
@@ -148,22 +150,22 @@ export function MTBXpertPieChartReport() {
         {
             action: handleExportToExcel,
             icon: <PiMicrosoftExcelLogoFill size={20} />,
-            label: UI_CONFIG.EXPORT_OPTIONS.EXCEL_LABEL,
+            label: t(UI_CONFIG.EXPORT_OPTIONS.EXCEL_LABEL),
             type: "primary" as const
         },
         {
             action: handleExportToImage,
             icon: <IoImageOutline size={20} />,
-            label: UI_CONFIG.EXPORT_OPTIONS.IMAGE_LABEL,
+            label: t(UI_CONFIG.EXPORT_OPTIONS.IMAGE_LABEL),
             type: "primary" as const
         },
         {
             action: handleRestart,
             icon: <VscDebugRestart size={20} />,
-            label: UI_CONFIG.EXPORT_OPTIONS.RESTART_LABEL,
+            label: t(UI_CONFIG.EXPORT_OPTIONS.RESTART_LABEL),
             type: "primary" as const
         },
-    ], [handleExportToExcel, handleExportToImage, handleRestart]);
+    ], [handleExportToExcel, handleExportToImage, handleRestart, t]);
 
     // Add total to chart data for percentage calculations
     const chartDataWithTotal = useMemo(() => {
@@ -268,7 +270,7 @@ export function MTBXpertPieChartReport() {
                             labels={chartData.labels}
                             series={chartData.datasets[0]?.data ?? []}
                             colors={chartData.datasets[0]?.backgroundColor ?? []}
-                            totalLabel="Total de amostras"
+                            totalLabel={t("Total de amostras", "Total samples")}
                             height={CHART_CONFIG.HEIGHT}
                         />
                     </TabsContent>

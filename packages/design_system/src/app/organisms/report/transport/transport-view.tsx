@@ -2,11 +2,12 @@
 
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { PeriodButton, WeekPicker, type WeekBars } from "../../popups/WeekPicker";
-import { recentWeeks, weekRangeLabel, type WeekRange } from "../../../../lib/weeks";
+import { localizeWeeks, recentWeeks, weekRangeLabel, type WeekRange } from "../../../../lib/weeks";
+import { useLocale } from "../../../../i18n/store";
 import { useReport } from "../../../../hooks/report/use-report";
 import { useReportServices } from "../../../../hooks/report/report-context";
 import type { Params } from "../../../../lib/report/params";
-import { dataFor, fetchTransport, NATIONAL, paramsKey, type TransportEndpoints } from "../../../../lib/report/transport/data";
+import { dataFor, fetchTransport, nationalLabel, paramsKey, type TransportEndpoints } from "../../../../lib/report/transport/data";
 import { TAT_CLASSES } from "../../../../lib/report/tat";
 import { PROVINCE_LABELS } from "../../../../lib/report/districts";
 import { TransportSummary } from "./transport-summary";
@@ -37,7 +38,10 @@ export type TransportViewProps = {
 /** The Transporte page: summary strip, map and detail of the weekly collection-to-lab-reception TAT. */
 export function TransportView({ labels, ids, docs, endpoints, trendColor, extraParams, headerExtra }: TransportViewProps) {
   const { getList } = useReportServices();
+  const locale = useLocale();
   const weeks = useMemo(() => recentWeeks(TRANSPORT_WEEK_COUNT), []);
+  // Labels in the user's language; `weeks` (Portuguese) keys the requests, so a language switch never refetches.
+  const shownWeeks = useMemo(() => localizeWeeks(weeks, locale), [weeks, locale]);
   // The last complete week, as the mockup opens.
   const [range, setRange] = useState<WeekRange>({ from: TRANSPORT_WEEK_COUNT - 1, to: TRANSPORT_WEEK_COUNT - 1 });
   const [province, setProvince] = useState<string | null>(null);
@@ -55,8 +59,8 @@ export function TransportView({ labels, ids, docs, endpoints, trendColor, extraP
   // summary and detail show them dimmed (the cards' loading state) rather than blank. Data
   // fetched for other extra params (another tab) is never shown.
   const view = dataFor(report.data, extraParams);
-  const period = weekRangeLabel(weeks, range);
-  const place = district ?? (province ? PROVINCE_LABELS[province] ?? province : NATIONAL);
+  const period = weekRangeLabel(shownWeeks, range, locale);
+  const place = district ?? (province ? PROVINCE_LABELS[province] ?? province : nationalLabel(locale));
 
   const bars = useMemo<(WeekBars | undefined)[]>(
     () => (view?.nationalWeekly ?? []).map((values) => ({ values, colors: COLORS })),
@@ -115,7 +119,7 @@ export function TransportView({ labels, ids, docs, endpoints, trendColor, extraP
               onRetry={report.retry}
               province={province}
               district={district}
-              weeks={weeks}
+              weeks={shownWeeks}
               range={range}
               period={period}
             />
@@ -123,7 +127,7 @@ export function TransportView({ labels, ids, docs, endpoints, trendColor, extraP
         </div>
       </div>
 
-      <WeekPicker open={picking} onOpenChange={setPicking} weeks={weeks} value={range} onApply={setRange} bars={bars} />
+      <WeekPicker open={picking} onOpenChange={setPicking} weeks={shownWeeks} value={range} onApply={setRange} bars={bars} />
     </div>
   );
 }

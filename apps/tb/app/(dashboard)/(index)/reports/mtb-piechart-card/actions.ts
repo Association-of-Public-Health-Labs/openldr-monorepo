@@ -1,6 +1,8 @@
 import axios, { AxiosError } from "axios";
 import { API_CONFIG, CHART_CONFIG } from "./constants";
 import { api } from "../../../../../config/api";
+import { tr, INTL_LOCALE, type Locale } from "@repo/design_system/i18n/locale";
+import { MONTHS } from "@repo/design_system/i18n/format";
 
 // ============================================================================
 // TYPES
@@ -79,21 +81,24 @@ export const getGenexpertResultType = (activeTab: ActiveTab): string => {
 /**
  * Get report name based on active tab
  */
-export const getReportName = (activeTab: ActiveTab): string => {
+export const getReportName = (activeTab: ActiveTab, locale: Locale = "pt"): string => {
     const reportNames = {
-        ultra: "Relatório de Resultados - Ultra",
-        xdr: "Relatório de Resultados - XDR"
+        ultra: { pt: "Relatório de Resultados - Ultra", en: "Results Report - Ultra" },
+        xdr: { pt: "Relatório de Resultados - XDR", en: "Results Report - XDR" }
     } as const;
 
-    return reportNames[activeTab];
+    return tr(locale, reportNames[activeTab]);
 };
 
 /**
  * Format date range for subtitle
  */
-export const formatDateRange = (timeInterval: TimeInterval): string => {
+export const formatDateRange = (timeInterval: TimeInterval, locale: Locale = "pt"): string => {
     const formatDate = (dateStr: string): string => {
         const date = new Date(dateStr);
+        if (locale === "en") {
+            return `${date.getDate()} ${MONTHS.en[date.getMonth()]} ${date.getFullYear()}`;
+        }
         const months = [
             "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
             "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
@@ -101,7 +106,7 @@ export const formatDateRange = (timeInterval: TimeInterval): string => {
         return `${date.getDate()} de ${months[date.getMonth()]} de ${date.getFullYear()}`;
     };
 
-    return `${formatDate(timeInterval.startDate)} à ${formatDate(timeInterval.endDate)}`;
+    return `${formatDate(timeInterval.startDate)} ${tr(locale, "à", "to")} ${formatDate(timeInterval.endDate)}`;
 };
 
 // ============================================================================
@@ -189,28 +194,28 @@ export const fetchDataFromApi = async (
 /**
  * Get chart configuration based on active tab
  */
-export const getChartConfig = (activeTab: ActiveTab): PieChartConfig => {
+export const getChartConfig = (activeTab: ActiveTab, locale: Locale = "pt"): PieChartConfig => {
     const colors = activeTab === "ultra" ? CHART_CONFIG.COLORS.ULTRA : CHART_CONFIG.COLORS.XDR;
     
     return {
         detected: {
-            label: CHART_CONFIG.LABELS.DETECTED,
+            label: tr(locale, CHART_CONFIG.LABELS.DETECTED),
             color: colors.DETECTED,
         },
         not_detected: {
-            label: CHART_CONFIG.LABELS.NOT_DETECTED,
+            label: tr(locale, CHART_CONFIG.LABELS.NOT_DETECTED),
             color: colors.NOT_DETECTED,
         },
         invalid: {
-            label: CHART_CONFIG.LABELS.INVALID,
+            label: tr(locale, CHART_CONFIG.LABELS.INVALID),
             color: colors.INVALID,
         },
         errors: {
-            label: CHART_CONFIG.LABELS.ERRORS,
+            label: tr(locale, CHART_CONFIG.LABELS.ERRORS),
             color: colors.ERRORS,
         },
         not_analysed: {
-            label: CHART_CONFIG.LABELS.NOT_ANALYSED,
+            label: tr(locale, CHART_CONFIG.LABELS.NOT_ANALYSED),
             color: colors.NOT_ANALYSED,
         },
     };
@@ -219,7 +224,7 @@ export const getChartConfig = (activeTab: ActiveTab): PieChartConfig => {
 /**
  * Prepare chart data from API response
  */
-export const prepareChartData = (data: Data[], activeTab: ActiveTab): ChartData[] => {
+export const prepareChartData = (data: Data[], activeTab: ActiveTab, locale: Locale = "pt"): ChartData[] => {
     if (!data?.length) {
         return [];
     }
@@ -235,27 +240,27 @@ export const prepareChartData = (data: Data[], activeTab: ActiveTab): ChartData[
 
     return [
         { 
-            label: "Resultados Positivos", 
+            label: tr(locale, "Resultados Positivos", "Positive results"), 
             data: detected, 
             fill: colors.DETECTED 
         },
         { 
-            label: "Resultados Negativos", 
+            label: tr(locale, "Resultados Negativos", "Negative results"), 
             data: not_detected, 
             fill: colors.NOT_DETECTED 
         },
         { 
-            label: "Resultados Inválidos", 
+            label: tr(locale, "Resultados Inválidos", "Invalid results"), 
             data: invalid, 
             fill: colors.INVALID 
         },
         { 
-            label: "Resultados com Erros", 
+            label: tr(locale, "Resultados com Erros", "Results with errors"), 
             data: errors, 
             fill: colors.ERRORS 
         },
         { 
-            label: "Resultados Não Analisados", 
+            label: tr(locale, "Resultados Não Analisados", "Results not analysed"), 
             data: not_analysed, 
             fill: colors.NOT_ANALYSED 
         },
@@ -265,7 +270,7 @@ export const prepareChartData = (data: Data[], activeTab: ActiveTab): ChartData[
 /**
  * Prepare chart data for Chart.js pie chart
  */
-export const prepareChartDataForChartJs = (data: Data[], activeTab: ActiveTab) => {
+export const prepareChartDataForChartJs = (data: Data[], activeTab: ActiveTab, locale: Locale = "pt") => {
     if (!data?.length) {
         return {
             labels: [],
@@ -288,11 +293,11 @@ export const prepareChartDataForChartJs = (data: Data[], activeTab: ActiveTab) =
     const not_analysed = data.reduce((sum, item) => sum + ((item?.Registered_Samples || 0) - (item?.Analysed_Samples || 0)), 0);
 
     const chartData = [
-        { label: CHART_CONFIG.LABELS.DETECTED, value: detected, color: colors.DETECTED },
-        { label: CHART_CONFIG.LABELS.NOT_DETECTED, value: not_detected, color: colors.NOT_DETECTED },
-        { label: CHART_CONFIG.LABELS.INVALID, value: invalid, color: colors.INVALID },
-        { label: CHART_CONFIG.LABELS.ERRORS, value: errors, color: colors.ERRORS },
-        { label: CHART_CONFIG.LABELS.NOT_ANALYSED, value: not_analysed, color: colors.NOT_ANALYSED },
+        { label: tr(locale, CHART_CONFIG.LABELS.DETECTED), value: detected, color: colors.DETECTED },
+        { label: tr(locale, CHART_CONFIG.LABELS.NOT_DETECTED), value: not_detected, color: colors.NOT_DETECTED },
+        { label: tr(locale, CHART_CONFIG.LABELS.INVALID), value: invalid, color: colors.INVALID },
+        { label: tr(locale, CHART_CONFIG.LABELS.ERRORS), value: errors, color: colors.ERRORS },
+        { label: tr(locale, CHART_CONFIG.LABELS.NOT_ANALYSED), value: not_analysed, color: colors.NOT_ANALYSED },
     ].filter(item => item.value > 0); // Only include categories with data
 
     return {
@@ -318,6 +323,6 @@ export const calculateTotalSamples = (data: Data[]): number => {
 /**
  * Format number with thousands separator
  */
-export const formatNumber = (num: number): string => {
-    return new Intl.NumberFormat('pt-PT').format(num);
+export const formatNumber = (num: number, locale: Locale = "pt"): string => {
+    return new Intl.NumberFormat(INTL_LOCALE[locale]).format(num);
 };

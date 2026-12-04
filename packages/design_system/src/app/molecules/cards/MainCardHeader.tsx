@@ -12,6 +12,7 @@ import {
 } from "../../../components/ui/dropdown-menu";
 import { MENU_DASHED_SEPARATOR, MENU_ITEM, MENU_POPOVER } from "../../../lib/menu-styles";
 import { cn } from "../../../lib/utils";
+import { useT } from "../../../i18n/store";
 
 export type MainCardHeaderOptions = {
   label: string;
@@ -77,6 +78,7 @@ export function CardMenuItems({
 // Measured on minimals.cc "Website visits" (2026-10-19): 24px 24px 0 header, 18px/28px semibold
 // title, 14px/22px grey subtitle 4px below it. 12px below, as the old header, before the content.
 export function MainCardHeader({ title, subtitle, options, additionalOptions, containerProps, width = "100%", handleSetContextOptions }: MainCardHeaderProps) {
+  const t = useT();
   useEffect(() => {
     if (typeof additionalOptions !== "undefined" && typeof handleSetContextOptions !== "undefined") {
       handleSetContextOptions(additionalOptions);
@@ -98,7 +100,7 @@ export function MainCardHeader({ title, subtitle, options, additionalOptions, co
       {hasMenu && (
         <DropdownMenu>
           <DropdownMenuTrigger
-            aria-label="Opções"
+            aria-label={t("Opções", "Options")}
             className="-mt-1 -mr-2 flex size-9 shrink-0 items-center justify-center rounded-full text-[#637381] transition-colors outline-none hover:bg-[rgba(145,158,171,0.08)] focus-visible:bg-[rgba(145,158,171,0.16)] data-[state=open]:bg-[rgba(145,158,171,0.08)] dark:text-[#919EAB]"
           >
             <EllipsisVertical className="size-5" />

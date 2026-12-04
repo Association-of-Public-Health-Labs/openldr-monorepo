@@ -1,5 +1,8 @@
+import { tr } from "@repo/design_system/i18n/locale";
+import { getLocale } from "@repo/design_system/i18n/store";
+
 /** Client-side reads of this app's own route handlers (same origin; the Clerk session cookie authenticates). */
-const FALLBACK = "Não foi possível carregar os dados.";
+const fallback = () => tr(getLocale(), "Não foi possível carregar os dados.", "Could not load the data.");
 
 // Requests in flight, by URL: cards on one page asking for the same route share one request.
 const inFlight = new Map<string, Promise<unknown>>();
@@ -19,11 +22,11 @@ async function load<T>(url: string): Promise<T> {
   try {
     res = await fetch(url, { cache: "no-store" });
   } catch {
-    throw new Error(FALLBACK);
+    throw new Error(fallback());
   }
   if (!res.ok) {
     const body = await res.json().catch(() => null);
-    throw new Error(typeof body?.error === "string" && body.error ? body.error : FALLBACK);
+    throw new Error(typeof body?.error === "string" && body.error ? body.error : fallback());
   }
   return (await res.json()) as T;
 }

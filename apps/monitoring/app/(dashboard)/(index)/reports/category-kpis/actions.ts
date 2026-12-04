@@ -1,5 +1,7 @@
 import { monitoringGet } from "@/lib/monitoring/api";
-import { CATEGORY_COLORS, CATEGORY_LABELS } from "@/lib/monitoring/colors";
+import { MONTHS_SHORT } from "@repo/design_system/i18n/format";
+import type { Locale } from "@repo/design_system/i18n/locale";
+import { CATEGORY_COLORS, categoryLabel } from "@/lib/monitoring/colors";
 import type { ConnectivityTrend, HostType, NationalSummary } from "@/lib/monitoring/types";
 import { PERIOD } from "./constants";
 
@@ -18,26 +20,28 @@ export type Tile = {
 };
 
 const ORDER: TileId[] = ["all", "Disalab", "Disapoc", "Disalink"];
-const MONTHS = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 
-/** "2026-03" → "Mar 2026"; anything else unchanged. */
-export function monthLabel(yyyyMm: string): string {
+/** "2026-03" → "Mar 2026" ("Abr 2026" / "Apr 2026"); anything else unchanged. */
+export function monthLabel(yyyyMm: string, locale: Locale = "pt"): string {
   const m = /^(\d{4})-(\d{2})$/.exec(yyyyMm);
-  const month = m ? MONTHS[Number(m[2]) - 1] : undefined;
+  const month = m ? MONTHS_SHORT[locale][Number(m[2]) - 1] : undefined;
   return m && month ? `${month} ${m[1]}` : yyyyMm;
 }
 
-export function toTiles(summary: NationalSummary, trend: ConnectivityTrend | null): Tile[] {
+export function toTiles(summary: NationalSummary, trend: ConnectivityTrend | null, locale: Locale = "pt"): Tile[] {
   return ORDER.flatMap((id) => {
     const c = summary.categories.find((x) => x.type === id);
     if (!c) return [];
     return [{
       id,
-      title: CATEGORY_LABELS[id],
+      title: categoryLabel(id, locale),
       value: `${c.downtimePct}%`,
-      subtitle: `Tempo offline nos ${PERIOD.toLowerCase()} · ${c.offline}/${c.total} offline agora`,
+      subtitle:
+        locale === "en"
+          ? `Time offline in the ${PERIOD.en.toLowerCase()} · ${c.offline}/${c.total} offline now`
+          : `Tempo offline nos ${PERIOD.pt.toLowerCase()} · ${c.offline}/${c.total} offline agora`,
       color: CATEGORY_COLORS[id],
-      labels: trend ? trend.labels.map(monthLabel) : [],
+      labels: trend ? trend.labels.map((l) => monthLabel(l, locale)) : [],
       data: trend ? trend.series[id] ?? [] : [],
     }];
   });

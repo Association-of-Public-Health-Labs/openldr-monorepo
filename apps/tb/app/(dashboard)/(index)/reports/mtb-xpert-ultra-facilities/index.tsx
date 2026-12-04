@@ -8,11 +8,12 @@ import { VscDebugRestart } from "react-icons/vsc";
 import { HiOutlineDocumentText } from "react-icons/hi";
 import { TbMessage2Question } from "react-icons/tb";
 import { MainCard } from "@repo/design_system/app/organisms/cards/MainCard";
-import { periodLabel } from "@repo/design_system/lib/period";
 import { prepareDataForExport, downloadCSV, formatDateForFilename } from "./excel-report";
 import { CardProvider } from "@repo/design_system/contexts";
 import { Tabs, TabsContent } from "@repo/design_system/components/ui/tabs";
 import { SegmentedTabsList, SegmentedTabsTrigger } from "@repo/design_system/components/ui/segmented-tabs";
+import { useI18n } from "@repo/design_system/i18n/store";
+import { periodSubtitle, rangeJoiner } from "../i18n";
 
 
 const endpoint = `${process.env.NEXT_PUBLIC_OPENLDR_API}/tb/gx/summary/positivity_by_month/`;
@@ -25,6 +26,7 @@ export function MTBXpertUltraFacilities() {
   const [timeInterval, setTimeInterval] = useState<{ startDate: string; endDate: string }>({ startDate: "2024-01-01", endDate: "2024-12-31" });
   // const [csvFile, setCsvFile] = useState<CsvFileProps | undefined>();
   const [activeTab, setActiveTab] = useState<("ultra" | "xdr")>("ultra");
+  const { locale, t, intl } = useI18n();
 
   const params = {
     reportName: reportName,
@@ -97,27 +99,27 @@ export function MTBXpertUltraFacilities() {
     const labels = data.data.map((item: any) => item.district);
     const series = [
       {
-        name: 'MTB Detectado',
+        name: t('MTB Detectado', 'MTB Detected'),
         data: data.data.map((item: any) => item.mtb_detected),
         group: 'apexcharts-axis-0'
       },
       {
-        name: 'MTB Não Detectado',
+        name: t('MTB Não Detectado', 'MTB Not Detected'),
         data: data.data.map((item: any) => item.mtb_not_detected),
         group: 'apexcharts-axis-0'
       },
       {
-        name: 'Inválido',
+        name: t('Inválido', 'Invalid'),
         data: data.data.map((item: any) => item.invalid),
         group: 'apexcharts-axis-0'
       },
       {
-        name: 'Sem Resultado',
+        name: t('Sem Resultado', 'No result'),
         data: data.data.map((item: any) => item.no_result),
         group: 'apexcharts-axis-0'
       },
       {
-        name: 'Erros',
+        name: t('Erros', 'Errors'),
         data: data.data.map((item: any) => item.errors),
         group: 'apexcharts-axis-0'
       }
@@ -150,31 +152,31 @@ export function MTBXpertUltraFacilities() {
         {
           action: handleExportToExcel,
           icon: <PiMicrosoftExcelLogoFill size={20} />,
-          label: "Exportar para Excel",
+          label: t("Exportar para Excel", "Export to Excel"),
           type: "primary"
         },
         {
           action: () => {},
           icon: <IoImageOutline size={20} />,
-          label: "Exportar imagem",
+          label: t("Exportar imagem", "Export image"),
           type: "primary"
         },
         {
           action: () => fetchDataFromApi(timeInterval.startDate, timeInterval.endDate, activeTab),
           icon: <VscDebugRestart size={20} />,
-          label: "Reiniciar o relatorio",
+          label: t("Reiniciar o relatório", "Reset report"),
           type: "primary"
         },
         {
           action: () => {},
           icon: <HiOutlineDocumentText size={20} />,
-          label: "Ver a Documentação",
+          label: t("Ver a Documentação", "View documentation"),
           type: "secondary"
         },
         {
           action: () => {openChat(params)},
           icon: <TbMessage2Question size={20} />,
-          label: "Duvidas e Sugestões",
+          label: t("Duvidas e Sugestões", "Questions and suggestions"),
           type: "secondary"
         }
       ]}
@@ -190,8 +192,8 @@ export function MTBXpertUltraFacilities() {
       labType="poc"
       loading={loading}
       reportType="national"
-      subtitle={periodLabel(timeInterval.startDate, timeInterval.endDate, (s, e) => [s, e].map((d) => new Date(d).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })).join(" à "))}
-      title={reportName}
+      subtitle={periodSubtitle(timeInterval.startDate, timeInterval.endDate, (s, e) => [s, e].map((d) => new Date(d).toLocaleDateString(locale === "en" ? intl : "pt-BR", { day: "2-digit", month: "long", year: "numeric" })).join(` ${rangeJoiner(locale)} `), locale)}
+      title={t(reportName, "MTB Xpert Ultra by Month")}
       user={{
         email: "john.doe@example.com",
         name: "John Doe"
@@ -221,7 +223,7 @@ export function MTBXpertUltraFacilities() {
             labels={labels}
             onClick={() => {}}
             series={series}
-            yLabel="Número de Casos"
+            yLabel={t("Número de Casos", "Number of cases")}
           />
         </TabsContent>
         <TabsContent value="xdr" className="px-4 pb-4">
@@ -238,7 +240,7 @@ export function MTBXpertUltraFacilities() {
             labels={labels}
             onClick={() => {}}
             series={series}
-            yLabel="Número de Casos"
+            yLabel={t("Número de Casos", "Number of cases")}
           />
         )}
       </div> */}

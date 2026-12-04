@@ -1,4 +1,6 @@
 import { FacilityType } from "./actions";
+import type { Locale, Localized } from "@repo/design_system/i18n/locale";
+import { formatLongDate } from "@repo/design_system/i18n/format";
 import { getLastTwelveMonths } from "./actions";
 
 // ============================================================================
@@ -8,18 +10,8 @@ import { getLastTwelveMonths } from "./actions";
 /**
  * Format date in Portuguese
  */
-export const formatDateInPortuguese = (dateString: string): string => {
-  const months = [
-    'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
-    'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'
-  ];
-  
-  const date = new Date(dateString);
-  const day = date.getDate();
-  const month = months[date.getMonth()];
-  const year = date.getFullYear();
-  
-  return `${day} de ${month} de ${year}`;
+export const formatDateInPortuguese = (dateString: string, locale: Locale = "pt"): string => {
+  return formatLongDate(new Date(dateString), locale);
 };
 
 // ============================================================================
@@ -43,6 +35,7 @@ export const DEFAULTS = {
   ACTIVE_TAB: "ultra" as const,
   DISAGGREGATION: false,
   REPORT_NAME: "Relatório de Amostras Registadas por laboratório",
+  REPORT_NAME_EN: "Registered Samples Report by Laboratory",
 } as const;
 
 // ============================================================================
@@ -53,6 +46,7 @@ export const CHART_CONFIG = {
   HEIGHT: 350,
   CHART_ID: "tb-stacked-chart",
   SERIES_NAME: "Amostras Registadas",
+  SERIES_NAME_EN: "Registered Samples",
   COLORS: {
     ULTRA: ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd"],
     XDR: ["#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf"]
@@ -72,6 +66,6 @@ export const UI_CONFIG = {
     HEIGHT: "auto",
     LAB_TYPE: "poc",
     REPORT_TYPE: "facility",
-    SUBTITLE: "Últimos 12 meses", // Will be replaced by dynamic subtitle
+    SUBTITLE: { pt: "Últimos 12 meses", en: "Last 12 months" } as Localized, // Will be replaced by dynamic subtitle
   } as const,
 } as const;

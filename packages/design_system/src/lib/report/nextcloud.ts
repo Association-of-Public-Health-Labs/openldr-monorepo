@@ -3,6 +3,8 @@
 // each file with its own public link. Pure functions only; the requests live in ./nextcloud-server.ts.
 
 import { weekLabel } from "../weeks";
+import { INTL_LOCALE, type Locale } from "../../i18n/locale";
+import { MONTHS } from "../../i18n/format";
 
 /** Month folder names, as the report generator writes them (MESES_PT). */
 export const PT_MONTH_NAMES = [
@@ -120,6 +122,20 @@ export function buildReports(files: DavFile[], tokens: Map<string, string>, base
     .sort((a, b) => (b.weekStart ?? b.modified).localeCompare(a.weekStart ?? a.modified));
 }
 
+/** The list labelled in another language: week labels and month groups (built in Portuguese by the server). */
+export function localizeReports(reports: WeeklyReport[], locale: Locale): WeeklyReport[] {
+  if (locale === "pt") return reports;
+  return reports.map((r) => {
+    const start = r.weekStart ? new Date(Number(r.weekStart.slice(0, 4)), Number(r.weekStart.slice(5, 7)) - 1, Number(r.weekStart.slice(8, 10))) : null;
+    const groupDate = start ?? new Date(r.modified);
+    return {
+      ...r,
+      label: start ? weekLabel(start, locale) : r.label,
+      group: `${MONTHS[locale][groupDate.getMonth()]} ${groupDate.getFullYear()}`,
+    };
+  });
+}
+
 /** Consecutive reports under their group heading, keeping the newest-first order. */
 export function groupReports(reports: WeeklyReport[]): { group: string; reports: WeeklyReport[] }[] {
   const groups: { group: string; reports: WeeklyReport[] }[] = [];
@@ -140,8 +156,8 @@ export function matchesQuery(report: WeeklyReport, query: string): boolean {
 }
 
 /** "316 KB", "1,2 MB". */
-export function formatSize(bytes: number): string {
+export function formatSize(bytes: number, locale: Locale = "pt"): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / (1024 * 1024)).toLocaleString("pt-PT", { maximumFractionDigits: 1 })} MB`;
+  return `${(bytes / (1024 * 1024)).toLocaleString(INTL_LOCALE[locale], { maximumFractionDigits: 1 })} MB`;
 }

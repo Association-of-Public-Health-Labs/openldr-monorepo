@@ -7,12 +7,14 @@ import { VscDebugRestart } from "react-icons/vsc";
 import { HiOutlineDocumentText } from "react-icons/hi";
 import { TbMessage2Question } from "react-icons/tb";
 import { MainCard } from "@repo/design_system/app/organisms/cards/MainCard";
-import { periodLabel } from "@repo/design_system/lib/period";
 import { useEffect, useState, useMemo, useCallback } from "react";
 import axios from "axios";
 import { Tabs, TabsContent } from "@repo/design_system/components/ui/tabs";
 import { SegmentedTabsList, SegmentedTabsTrigger } from "@repo/design_system/components/ui/segmented-tabs";
 import Docs from "./docs";
+import { useI18n, getLocale } from "@repo/design_system/i18n/store";
+import { tr } from "@repo/design_system/i18n/locale";
+import { periodSubtitle, rangeJoiner } from "../i18n";
 import { useAuth, useUser } from "@clerk/nextjs";
 import { api } from "../../../../../config/api";
 
@@ -50,11 +52,12 @@ export function MTBXpertUltra() {
     loading: true,
     error: null,
     data: [],
-    reportName: DEFAULTS.REPORT_NAME.ULTRA
+    reportName: getReportName(DEFAULTS.ACTIVE_TAB)
   });
 
   const { user } = useUser();
   const { getToken } = useAuth();
+  const { locale, t } = useI18n();
 
   // ============================================================================
   // MEMOIZED VALUES
@@ -63,8 +66,8 @@ export function MTBXpertUltra() {
   const subtitle = useMemo(() => {
     const startDate = new Date(reportState.timeInterval.startDate);
     const endDate = new Date(reportState.timeInterval.endDate);
-    return periodLabel(reportState.timeInterval.startDate, reportState.timeInterval.endDate, () => `${formatDateInPortuguese(startDate)} à ${formatDateInPortuguese(endDate)}`);
-  }, [reportState.timeInterval]);
+    return periodSubtitle(reportState.timeInterval.startDate, reportState.timeInterval.endDate, () => `${formatDateInPortuguese(startDate, locale)} ${rangeJoiner(locale)} ${formatDateInPortuguese(endDate, locale)}`, locale);
+  }, [reportState.timeInterval, locale]);
 
   const chartData = useMemo(() => {
     if (reportState.data.length === 0) return {
@@ -73,32 +76,32 @@ export function MTBXpertUltra() {
     };
 
     // Use prepareChartData to get formatted labels with year when needed
-    const { labels } = prepareChartData(reportState.data);
+    const { labels } = prepareChartData(reportState.data, locale);
     const series = [
       {
-        name: 'Resultado Positivo',
+        name: tr(locale, 'Resultado Positivo', 'Positive result'),
         data: reportState.data?.map((item) => item?.Detected_Samples),
         group: 'apexcharts-axis-0'
       },
       {
-        name: 'Resultado Negativo',
+        name: tr(locale, 'Resultado Negativo', 'Negative result'),
         data: reportState.data?.map((item) => item?.Not_Detected_Samples),
         group: 'apexcharts-axis-0'
       },
       {
-        name: 'Inválido',
+        name: tr(locale, 'Inválido', 'Invalid'),
         data: reportState.data?.map((item) => item?.Invalid_Samples),
         group: 'apexcharts-axis-0'
       },
       {
-        name: 'Erros',
+        name: tr(locale, 'Erros', 'Errors'),
         data: reportState.data?.map((item: any) => item?.Errors),
         group: 'apexcharts-axis-0'
       }
     ];
 
     return { labels, series };
-  }, [reportState.data]);
+  }, [reportState.data, locale]);
 
   const aiChatParams = useMemo(() => ({
     reportName: reportState.reportName,
@@ -176,19 +179,20 @@ export function MTBXpertUltra() {
         error: null
       }));
     } catch (error: any) {
-      let errorMessage = UI_CONFIG.ERROR_MESSAGES.GENERIC;
+      let errorMessageText = UI_CONFIG.ERROR_MESSAGES.GENERIC;
       
       if (axios.isAxiosError(error)) {
         if (error.code === 'ECONNABORTED') {
-          errorMessage = UI_CONFIG.ERROR_MESSAGES.TIMEOUT;
+          errorMessageText = UI_CONFIG.ERROR_MESSAGES.TIMEOUT;
         } else if (error.response?.status === 404) {
-          errorMessage = UI_CONFIG.ERROR_MESSAGES.NOT_FOUND;
+          errorMessageText = UI_CONFIG.ERROR_MESSAGES.NOT_FOUND;
         } else if (error.response?.status >= 500) {
-          errorMessage = UI_CONFIG.ERROR_MESSAGES.SERVER;
+          errorMessageText = UI_CONFIG.ERROR_MESSAGES.SERVER;
         } else if (!error.response) {
-          errorMessage = UI_CONFIG.ERROR_MESSAGES.NETWORK;
+          errorMessageText = UI_CONFIG.ERROR_MESSAGES.NETWORK;
         }
       }
+      const errorMessage = tr(getLocale(), errorMessageText);
 
       console.error("Error fetching data:", error.response?.data || error.message);
       setReportState(prev => ({ 
@@ -205,15 +209,15 @@ export function MTBXpertUltra() {
 
   const handleExportToExcel = useCallback(() => {
     try {
-      exportChartToExcel(reportState.data, reportState.reportName, reportState.activeTab);
+      exportChartToExcel(reportState.data, getReportName(reportState.activeTab, getLocale()), reportState.activeTab);
     } catch (error) {
       console.error('Erro ao exportar para Excel:', error);
       setReportState(prev => ({ 
         ...prev, 
-        error: 'Falha na exportação para Excel' 
+        error: tr(getLocale(), 'Falha na exportação para Excel', 'Failed to export to Excel') 
       }));
     }
-  }, [reportState.data, reportState.reportName, reportState.activeTab]);
+  }, [reportState.data, reportState.activeTab]);
 
   const handleExportToImage = useCallback(async () => {
     try {
@@ -222,7 +226,7 @@ export function MTBXpertUltra() {
       console.error('Erro ao exportar imagem:', error);
       setReportState(prev => ({ 
         ...prev, 
-        error: 'Falha na exportação da imagem' 
+        error: tr(getLocale(), 'Falha na exportação da imagem', 'Failed to export image') 
       }));
     }
   }, [reportState.reportName, reportState.activeTab]);
@@ -233,7 +237,7 @@ export function MTBXpertUltra() {
       ...prev, 
       timeInterval: newTimeInterval,
       activeTab: DEFAULTS.ACTIVE_TAB,
-      reportName: DEFAULTS.REPORT_NAME.ULTRA
+      reportName: getReportName(DEFAULTS.ACTIVE_TAB)
     }));
   }, []);
 
@@ -277,19 +281,19 @@ export function MTBXpertUltra() {
         {
           action: handleExportToExcel,
           icon: <PiMicrosoftExcelLogoFill size={20} />,
-          label: "Exportar para Excel",
+          label: t(UI_CONFIG.MENU.EXPORT_EXCEL),
           type: "primary"
         },
         {
           action: handleExportToImage,
           icon: <IoImageOutline size={20} />,
-          label: "Exportar imagem",
+          label: t(UI_CONFIG.MENU.EXPORT_IMAGE),
           type: "primary"
         },
         {
           action: handleRestart,
           icon: <VscDebugRestart size={20} />,
-          label: "Reiniciar o relatorio",
+          label: t(UI_CONFIG.RESTART_LABEL),
           type: "primary"
         },
       ]}
@@ -306,7 +310,7 @@ export function MTBXpertUltra() {
       loading={reportState.loading}
       reportType="national"
       subtitle={subtitle}
-      title={reportState.reportName}
+      title={getReportName(reportState.activeTab, locale)}
       user={{
         email: user?.emailAddresses[0]?.emailAddress,
         name: user?.fullName
@@ -335,7 +339,7 @@ export function MTBXpertUltra() {
             labels={chartData.labels}
             onClick={() => {}}
             series={chartData.series}
-            yLabel={CHART_CONFIG.Y_LABEL}
+            yLabel={t(CHART_CONFIG.Y_LABEL)}
           />
         </TabsContent>
         <TabsContent value="xdr" className="px-4 pb-4">
@@ -346,7 +350,7 @@ export function MTBXpertUltra() {
             labels={chartData.labels}
             onClick={() => {}}
             series={chartData.series}
-            yLabel={CHART_CONFIG.Y_LABEL}
+            yLabel={t(CHART_CONFIG.Y_LABEL)}
           />
         </TabsContent>
       </Tabs>

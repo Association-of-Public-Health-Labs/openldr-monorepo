@@ -1,6 +1,7 @@
 import axios, { AxiosError } from "axios";
 import { API_CONFIG, CHART_CONFIG } from "./constants";
 import { api } from "../../../../../config/api";
+import { tr, type Locale } from "@repo/design_system/i18n/locale";
 
 // ============================================================================
 // TYPES
@@ -86,13 +87,13 @@ export const getGenexpertResultType = (activeTab: ActiveTab): string => {
 /**
  * Get report name based on active tab
  */
-export const getReportName = (activeTab: ActiveTab): string => {
+export const getReportName = (activeTab: ActiveTab, locale: Locale = "pt"): string => {
     const reportNames = {
-        ultra: "Amostras Registadas Ultra",
-        xdr: "Amostras Registadas XDR"
+        ultra: { pt: "Amostras Registadas Ultra", en: "Registered Samples Ultra" },
+        xdr: { pt: "Amostras Registadas XDR", en: "Registered Samples XDR" }
     } as const;
 
-    return reportNames[activeTab];
+    return tr(locale, reportNames[activeTab]);
 };
 
 /**
@@ -234,14 +235,14 @@ export const fetchPatientData = async (params: PatientDataParams, token: string)
 /**
  * Prepare chart data from API response
  */
-export const prepareChartData = (data: Data[]): ChartData => {
+export const prepareChartData = (data: Data[], locale: Locale = "pt"): ChartData => {
     if (!data?.length) {
         return { labels: [], series: [] };
     }
 
     const labels = data.map(item => item.Facility);
     const series = [{
-        name: CHART_CONFIG.SERIES_NAME,
+        name: tr(locale, CHART_CONFIG.SERIES_NAME),
         data: data.map(item => item.Registered_Samples),
         group: 'apexcharts-axis-0'
     }];
@@ -267,12 +268,12 @@ export const createFacilityOptions = (
     };
 };
 
-export const getFacilityProperty = (facilityType: FacilityType, label: string) => {
+export const getFacilityProperty = (facilityType: FacilityType, label: string, locale: Locale = "pt") => {
     const facilityMap = {
-      province: 'Provincia',
-      district: 'Distrito',
-      clinic: 'Unidade de Sanitária',
+      province: { pt: 'Provincia', en: 'Province' },
+      district: { pt: 'Distrito', en: 'District' },
+      clinic: { pt: 'Unidade de Sanitária', en: 'Health facility' },
     };
   
-    return { [facilityMap[facilityType]]: label };
+    return { [tr(locale, facilityMap[facilityType])]: label };
 };

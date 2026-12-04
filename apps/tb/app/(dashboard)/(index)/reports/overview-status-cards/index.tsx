@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback, useMemo } from "react";
 import { getLastTwelveMonths } from "./actions";
 import { useAuth } from "@clerk/nextjs";
 import { api } from "../../../../../config/api";
+import { useT } from "@repo/design_system/i18n/store";
 
 export type Data = {
   Registered_Samples_Ultra_6_Cores: number;
@@ -40,6 +41,7 @@ export default function OverviewStatusCards() {
   const [data, setData] = useState<Data>();
   const [timeInterval, setTimeInterval] = useState(getLastTwelveMonths());
   const { getToken } = useAuth();
+  const t = useT();
   
   const fetchDataFromApi = useCallback(async (startDate: string, endDate: string) => {
     try {
@@ -87,7 +89,7 @@ export default function OverviewStatusCards() {
     <div className="flex flex-col sm:flex-row sm:flex-wrap lg:flex-nowrap gap-6">
       {/* Amostras Testadas */}
       <section className="flex-1 flex flex-col gap-2 justify-between rounded-2xl bg-[#00B000]/10 p-4 sm:p-6 relative min-w-0 sm:min-w-[180px] lg:min-w-[200px] @container">
-        <h2 className="font-bold text-xs sm:text-sm">Amostras Testadas</h2>
+        <h2 className="font-bold text-xs sm:text-sm">{t("Amostras Testadas", "Tested samples")}</h2>
         <div className="flex flex-col @[180px]:flex-row @[180px]:justify-between gap-1 @[180px]:gap-2">
           <div className="flex flex-row justify-start items-center gap-1 sm:gap-2">
             <div className="font-bold text-xs sm:text-sm">ULTRA</div>
@@ -98,12 +100,12 @@ export default function OverviewStatusCards() {
             <div className="font-bold tabular-nums text-xs sm:text-base text-[#00B000]">{formatNumber(data?.Analyzed_Samples_XDR_10_Cores)}</div>
           </div>
         </div>
-        <div className="text-[10px] sm:text-xs text-gray-500">Últimos 12 meses</div>
+        <div className="text-[10px] sm:text-xs text-gray-500">{t("Últimos 12 meses", "Last 12 months")}</div>
       </section>
 
       {/* Positividade */}
       <section className="flex-1 flex flex-col gap-2 justify-between rounded-2xl bg-[#C87102]/10 p-4 sm:p-6 relative min-w-0 sm:min-w-[180px] lg:min-w-[200px] @container">
-        <h2 className="font-bold text-xs sm:text-sm">Positividade</h2>
+        <h2 className="font-bold text-xs sm:text-sm">{t("Positividade", "Positivity")}</h2>
         <div className="flex flex-col @[180px]:flex-row @[180px]:justify-between gap-1 @[180px]:gap-2">
           <div className="flex flex-row justify-start items-center gap-1 sm:gap-2">
             <div className="font-bold text-xs sm:text-sm">ULTRA</div>
@@ -114,33 +116,33 @@ export default function OverviewStatusCards() {
             <div className="font-bold tabular-nums text-xs sm:text-base text-[#C87102]">{formatNumber(data?.Detected_Samples_XDR_10_Cores)}</div>
           </div>
         </div>
-        <div className="text-[10px] sm:text-xs text-gray-500">Últimos 12 meses</div>
+        <div className="text-[10px] sm:text-xs text-gray-500">{t("Últimos 12 meses", "Last 12 months")}</div>
       </section>
 
       {/* Tempo de Resposta */}
       <section className="flex-1 flex flex-col gap-2 justify-between rounded-2xl bg-[#39298B]/6 p-4 sm:p-6 relative min-w-0 sm:min-w-[180px] lg:min-w-[200px] @container">
-        <h2 className="font-bold text-xs sm:text-sm">Tempo de Resposta</h2>
+        <h2 className="font-bold text-xs sm:text-sm">{t("Tempo de Resposta", "Turnaround time")}</h2>
         <div className="flex flex-col @[180px]:flex-row @[180px]:justify-between gap-1 @[180px]:gap-2">
           <div className="flex flex-row justify-start items-center gap-1 sm:gap-2">
             <div className="font-bold text-xs sm:text-sm">ULTRA</div>
-            <div className="font-bold tabular-nums text-xs sm:text-base text-[#39298B]">{data?.AVG_TRL_Days_Ultra_6_Cores} dias</div>
+            <div className="font-bold tabular-nums text-xs sm:text-base text-[#39298B]">{data?.AVG_TRL_Days_Ultra_6_Cores} {t("dias", "days")}</div>
           </div>
           <div className="flex flex-row justify-start @[180px]:justify-end items-center gap-1 sm:gap-2">
             <div className="font-bold text-xs sm:text-sm">XDR</div>
-            <div className="font-bold tabular-nums text-xs sm:text-base text-[#39298B]">{data?.AVG_TRL_Days_XDR_10_Cores} dias</div>
+            <div className="font-bold tabular-nums text-xs sm:text-base text-[#39298B]">{data?.AVG_TRL_Days_XDR_10_Cores} {t("dias", "days")}</div>
           </div>
         </div>
         <div className="flex flex-col @[180px]:flex-row @[180px]:justify-between gap-1 @[180px]:gap-2">
-          <div className="text-[10px] sm:text-xs text-gray-500">Últimos 12 meses</div>
-          <div className="text-[10px] sm:text-xs text-gray-500">Intervalo esperado (24-48h)</div>
+          <div className="text-[10px] sm:text-xs text-gray-500">{t("Últimos 12 meses", "Last 12 months")}</div>
+          <div className="text-[10px] sm:text-xs text-gray-500">{t("Intervalo esperado (24-48h)", "Expected range (24-48h)")}</div>
         </div>
       </section>
 
       {/* Erros / Inválidos */}
       <section className="flex-1 flex flex-col gap-2 justify-between rounded-2xl bg-[#E10D09]/10 p-4 sm:p-6 relative min-w-0 sm:min-w-[180px] lg:min-w-[200px] @container">
         <div className="flex justify-between items-start">
-          <h2 className="font-bold text-xs sm:text-sm">Erros</h2>
-          <h2 className="font-bold text-xs sm:text-sm">Inválidos</h2>
+          <h2 className="font-bold text-xs sm:text-sm">{t("Erros", "Errors")}</h2>
+          <h2 className="font-bold text-xs sm:text-sm">{t("Inválidos", "Invalid")}</h2>
         </div>
         <div className="flex flex-col @[200px]:flex-row @[200px]:justify-between gap-2">
           <div className="flex flex-col items-start gap-0.5">
@@ -176,7 +178,7 @@ export default function OverviewStatusCards() {
             </div>
           </div>
         </div>
-        <div className="text-[10px] sm:text-xs text-gray-500">Últimos 12 meses</div>
+        <div className="text-[10px] sm:text-xs text-gray-500">{t("Últimos 12 meses", "Last 12 months")}</div>
       </section>
     </div>
   );

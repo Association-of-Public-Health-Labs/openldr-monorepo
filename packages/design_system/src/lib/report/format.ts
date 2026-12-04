@@ -1,3 +1,5 @@
+import type { Locale } from "../../i18n/locale";
+
 export const num = (value: number | null | undefined): number =>
   typeof value === "number" && Number.isFinite(value) ? value : 0;
 
@@ -38,14 +40,15 @@ const signed = (n: number, digits: number) => `${n < 0 ? MINUS : "+"}${Math.abs(
 export function trendOf(
   pair: Pick<MonthPair, "previous" | "last"> | null,
   kind: TrendKind,
-  /** `lowerIsBetter`: a fall is the good news whatever the kind (rejections). */
-  opts?: { lowerIsBetter?: boolean },
+  /** `lowerIsBetter`: a fall is the good news whatever the kind (rejections). `locale`: wording (default pt). */
+  opts?: { lowerIsBetter?: boolean; locale?: Locale },
 ) {
   if (!pair) return null;
   const diff = pair.last - pair.previous;
+  const en = opts?.locale === "en";
   if (kind === "percent" && pair.previous === 0) return null;
   const value =
-    kind === "percent" ? `${signed((100 * diff) / pair.previous, 1)}%` : kind === "points" ? `${signed(diff, 1)} p.p.` : `${signed(diff, 1)} dias`;
+    kind === "percent" ? `${signed((100 * diff) / pair.previous, 1)}%` : kind === "points" ? `${signed(diff, 1)} ${en ? "pp" : "p.p."}` : `${signed(diff, 1)} ${en ? "days" : "dias"}`;
   const direction: "up" | "down" = diff < 0 ? "down" : "up";
-  return { value, direction, good: opts?.lowerIsBetter || kind === "days" ? diff <= 0 : diff >= 0, caption: "vs mês anterior" };
+  return { value, direction, good: opts?.lowerIsBetter || kind === "days" ? diff <= 0 : diff >= 0, caption: en ? "vs previous month" : "vs mês anterior" };
 }

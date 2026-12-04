@@ -1,3 +1,7 @@
+import { tr, type Locale } from "@repo/design_system/i18n/locale";
+import { MONTHS } from "@repo/design_system/i18n/format";
+import { LAST_12_MONTHS, MENU_LABELS } from "../i18n";
+
 export interface TimeInterval {
   startDate: string;
   endDate: string;
@@ -112,27 +116,27 @@ export const UI_CONFIG = {
     { value: "xdr", label: "XDR" }
   ],
   LABELS: {
-    TITLE: "Relatório de Positividade a Nível Nacional",
-    SUBTITLE_DEFAULT: "Últimos 12 meses",
-    BREADCRUMB_HOME: "Moçambique",
-    CLICK_INSTRUCTION: "Clique numa província para ver os distritos",
-    CLICK_HINT: "Clique para ver os distritos",
-    DISTRICT_HINT: "Clique num distrito para ver as unidades sanitárias",
-    FACILITY_TABLE: "Unidades sanitárias do distrito",
-    FACILITY_SEARCH: "Procurar unidade sanitária",
-    FACILITY_EMPTY: "Sem dados para este distrito no período.",
-    FACILITY_TOTAL: "Total do distrito",
-    LEGEND: "Positividade",
-    EXPORT_EXCEL: "Exportar para Excel",
-    EXPORT_IMAGE: "Exportar imagem",
-    RESTART_REPORT: "Reiniciar o relatorio",
+    TITLE: { pt: "Relatório de Positividade a Nível Nacional", en: "National Positivity Report" },
+    SUBTITLE_DEFAULT: LAST_12_MONTHS,
+    BREADCRUMB_HOME: { pt: "Moçambique", en: "Mozambique" },
+    CLICK_INSTRUCTION: { pt: "Clique numa província para ver os distritos", en: "Click a province to see its districts" },
+    CLICK_HINT: { pt: "Clique para ver os distritos", en: "Click to see the districts" },
+    DISTRICT_HINT: { pt: "Clique num distrito para ver as unidades sanitárias", en: "Click a district to see its health facilities" },
+    FACILITY_TABLE: { pt: "Unidades sanitárias do distrito", en: "Health facilities of the district" },
+    FACILITY_SEARCH: { pt: "Procurar unidade sanitária", en: "Search health facility" },
+    FACILITY_EMPTY: { pt: "Sem dados para este distrito no período.", en: "No data for this district in the period." },
+    FACILITY_TOTAL: { pt: "Total do distrito", en: "District total" },
+    LEGEND: { pt: "Positividade", en: "Positivity" },
+    EXPORT_EXCEL: MENU_LABELS.EXPORT_EXCEL,
+    EXPORT_IMAGE: MENU_LABELS.EXPORT_IMAGE,
+    RESTART_REPORT: { pt: "Reiniciar o relatório", en: "Reset report" },
   },
   ERROR_MESSAGES: {
-    NETWORK_ERROR: "Erro de rede. Verifique sua conexão.",
-    TIMEOUT: "Tempo limite excedido. Tente novamente.",
-    SERVER_ERROR: "Erro do servidor. Tente novamente mais tarde.",
-    NOT_FOUND: "Dados não encontrados.",
-    GENERIC: "Ocorreu um erro inesperado.",
+    NETWORK_ERROR: { pt: "Erro de rede. Verifique sua conexão.", en: "Network error. Check your connection." },
+    TIMEOUT: { pt: "Tempo limite excedido. Tente novamente.", en: "Request timed out. Please try again." },
+    SERVER_ERROR: { pt: "Erro do servidor. Tente novamente mais tarde.", en: "Server error. Please try again later." },
+    NOT_FOUND: { pt: "Dados não encontrados.", en: "No data found." },
+    GENERIC: { pt: "Ocorreu um erro inesperado.", en: "An unexpected error occurred." },
   },
 } as const;
 
@@ -149,9 +153,12 @@ export const getTabColor = (activeTab: ActiveTab): string => {
   return activeTab === "ultra" ? CHART_CONFIG.COLORS.ULTRA : CHART_CONFIG.COLORS.XDR;
 };
 
-export const formatDateRange = (timeInterval: TimeInterval): string => {
+export const formatDateRange = (timeInterval: TimeInterval, locale: Locale = "pt"): string => {
     const formatDate = (dateStr: string): string => {
         const date = new Date(dateStr);
+        if (locale === "en") {
+            return `${date.getDate()} ${MONTHS.en[date.getMonth()]} ${date.getFullYear()}`;
+        }
         const months = [
             "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
             "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
@@ -159,7 +166,7 @@ export const formatDateRange = (timeInterval: TimeInterval): string => {
         return `${date.getDate()} de ${months[date.getMonth()]} de ${date.getFullYear()}`;
     };
 
-    return `${formatDate(timeInterval.startDate)} à ${formatDate(timeInterval.endDate)}`;
+    return `${formatDate(timeInterval.startDate)} ${tr(locale, "à", "to")} ${formatDate(timeInterval.endDate)}`;
 };
 
 

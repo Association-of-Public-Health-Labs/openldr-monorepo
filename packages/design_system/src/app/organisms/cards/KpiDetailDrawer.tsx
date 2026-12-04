@@ -11,6 +11,7 @@ import { KpiBars } from "../../atoms/charts/apex/KpiBars";
 import { OVERLINE } from "../../molecules/metrics/SummaryStrip";
 import { KpiFigureGrid } from "./KpiFigureGrid";
 import { KpiTrendLine, type KpiTrend } from "./KpiCard";
+import { useT } from "../../../i18n/store";
 
 const TEXT = "text-[#1C252E] dark:text-white";
 const MUTED = "text-[#637381] dark:text-[#919EAB]";
@@ -46,14 +47,16 @@ export type KpiDetailDrawerProps = {
  */
 export function KpiDetailDrawer(props: KpiDetailDrawerProps) {
   const { open, onOpenChange, title, icon, color, period, exportSubtitle, value, trend, figures, bars, docs, sheet, id } = props;
+  const t = useT();
   const [exportError, setExportError] = useState<string | null>(null);
+  const exportFailed = t("Não foi possível exportar para Excel.", "Could not export to Excel.");
 
   const onExport = () => {
     try {
       setExportError(null);
-      exportSheet(title, exportSubtitle, sheet()).catch(() => setExportError("Não foi possível exportar para Excel."));
+      exportSheet(title, exportSubtitle, sheet()).catch(() => setExportError(exportFailed));
     } catch {
-      setExportError("Não foi possível exportar para Excel.");
+      setExportError(exportFailed);
     }
   };
 
@@ -92,7 +95,7 @@ export function KpiDetailDrawer(props: KpiDetailDrawerProps) {
                 <Dialog.Description className={cn("truncate text-sm", MUTED)}>{period}</Dialog.Description>
               </div>
             </div>
-            <Dialog.Close aria-label="Fechar" className="rounded-full p-2 text-[#637381] hover:bg-[rgba(145,158,171,0.08)] dark:text-[#919EAB]">
+            <Dialog.Close aria-label={t("Fechar", "Close")} className="rounded-full p-2 text-[#637381] hover:bg-[rgba(145,158,171,0.08)] dark:text-[#919EAB]">
               <X className="size-5" />
             </Dialog.Close>
           </div>
@@ -107,7 +110,7 @@ export function KpiDetailDrawer(props: KpiDetailDrawerProps) {
             <KpiFigureGrid figures={figures} />
 
             {/* Full drawer width, no negative margin; the scroll area clips any pixel ApexCharts draws over (tooltips stay visible). */}
-            <section aria-label={`${title} por mês`} className="w-full min-w-0">
+            <section aria-label={`${title} ${t("por mês", "by month")}`} className="w-full min-w-0">
               <KpiBars
                 id={id ? `${id}-chart` : undefined}
                 labels={bars.labels}
@@ -122,7 +125,7 @@ export function KpiDetailDrawer(props: KpiDetailDrawerProps) {
             </section>
 
             <section className={cn("flex flex-col gap-2 border-t border-dashed pt-5", HAIRLINE)}>
-              <h3 className={OVERLINE}>Sobre o indicador</h3>
+              <h3 className={OVERLINE}>{t("Sobre o indicador", "About the indicator")}</h3>
               {docs.map((sentence) => (
                 <p key={sentence} className={cn("text-sm leading-[22px]", MUTED)}>
                   {sentence}
@@ -143,7 +146,7 @@ export function KpiDetailDrawer(props: KpiDetailDrawerProps) {
               className="flex h-10 items-center justify-center gap-2 rounded-lg bg-[#1C252E] px-4 text-sm font-bold text-white transition-colors hover:bg-[#454F5B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] dark:bg-white dark:text-[#1C252E] dark:hover:bg-[#C4CDD5]"
             >
               <PiMicrosoftExcelLogoFill aria-hidden className="size-5" />
-              Exportar para Excel
+              {t("Exportar para Excel", "Export to Excel")}
             </button>
           </div>
         </Dialog.Content>

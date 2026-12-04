@@ -1,5 +1,10 @@
+import type { Locale } from "../i18n/locale";
+
 /** Card subtitle for the default period of every report. */
 export const LAST_12_MONTHS_LABEL = "Últimos 12 meses";
+export const LAST_12_MONTHS_LABEL_EN = "Last 12 months";
+
+export const last12MonthsLabel = (locale: Locale = "pt"): string => (locale === "en" ? LAST_12_MONTHS_LABEL_EN : LAST_12_MONTHS_LABEL);
 
 const DAY = 86_400_000;
 
@@ -41,6 +46,12 @@ export function isLastTwelveMonths(start: string, end: string, today: Date = new
 }
 
 /** "Últimos 12 meses" for the default period, otherwise the report's own formatting of the dates. */
-export function periodLabel(start: string, end: string, formatRange: (start: string, end: string) => string, today?: Date): string {
-  return isLastTwelveMonths(start, end, today) ? LAST_12_MONTHS_LABEL : formatRange(start, end);
+export function periodLabel(
+  start: string,
+  end: string,
+  formatRange: (start: string, end: string) => string,
+  today?: Date,
+  locale: Locale = "pt",
+): string {
+  return isLastTwelveMonths(start, end, today) ? last12MonthsLabel(locale) : formatRange(start, end);
 }

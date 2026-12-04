@@ -1,26 +1,28 @@
+import { useI18n } from "@repo/design_system/i18n/store";
 import { CardDocs } from "@/components/card-docs";
-import { TAT_BRACKET_LEGEND } from "@/lib/eid/legends";
-import { TAT_SEGMENTS } from "@/lib/eid/series";
+import { tatBracketLegend } from "@/lib/eid/legends";
+import { labelIn, TAT_SEGMENTS } from "@/lib/eid/series";
 import { ENDPOINT } from "./constants";
 
 export default function Docs() {
+  const { locale, t } = useI18n();
   return (
     <CardDocs
-      overview="Número de amostras convencionais de diagnóstico precoce infantil (EID) por intervalo de dias de uma etapa do circuito, por mês."
-      legend={TAT_BRACKET_LEGEND}
+      overview={t("Número de amostras convencionais de diagnóstico precoce infantil (EID) por intervalo de dias de uma etapa do circuito, por mês.", "Number of conventional early infant diagnosis (EID) samples by day range of one stage of the circuit, by month.")}
+      legend={tatBracketLegend(locale)}
       reading={[
-        "Data de referência: data de análise. Cada barra empilha o número de amostras por intervalo de dias da etapa escolhida: <7, 7-15, 16-21, >21 e Sem datas (limites inclusivos).",
-        "Sem datas: amostras em que falta a data de início ou de fim da etapa escolhida.",
-        "Este cartão não tem descida de nível.",
-        `As seis etapas: ${TAT_SEGMENTS.map((s) => s.label).join("; ")}.`,
+        t("Data de referência: data de análise. Cada barra empilha o número de amostras por intervalo de dias da etapa escolhida: <7, 7-15, 16-21, >21 e Sem datas (limites inclusivos).", "Reference date: analysis date. Each bar stacks the number of samples by day range of the chosen stage: <7, 7-15, 16-21, >21 and No dates (inclusive limits)."),
+        t("Sem datas: amostras em que falta a data de início ou de fim da etapa escolhida.", "No dates: samples missing the start or end date of the chosen stage."),
+        t("Este cartão não tem descida de nível.", "This card has no drill-down."),
+        `${t("As seis etapas", "The six stages")}: ${TAT_SEGMENTS.map((s) => labelIn(s, locale)).join("; ")}.`,
       ]}
       filters={[
-        "Editar período: intervalo de datas (por omissão, últimos 12 meses).",
-        "Segmento: escolhe a etapa (por omissão, a primeira: Colheita na US a Recepção no Hub). O título indica a etapa. Reiniciar o relatório volta a esta etapa."
+        t("Editar período: intervalo de datas (por omissão, últimos 12 meses).", "Edit period: date range (default: last 12 months)."),
+        t("Segmento: escolhe a etapa (por omissão, a primeira: Colheita na US a Recepção no Hub). O título indica a etapa. Reiniciar o relatório volta a esta etapa.", "Segment: chooses the stage (default: the first, HF Collection to Hub Reception). The title shows the stage. Reset the report returns to this stage.")
       ]}
       notes={[
-        "Só entram amostras convencionais (IsPoc = No), sem filtro de tipo de laboratório. Datas: as do Hub têm de ser anteriores às do laboratório; o laboratório não pode ser PBC; o registo à análise demora no máximo 30 dias.",
-        "Ao contrário do cartão de tempo médio, não se exige que o registo no Hub à recepção no laboratório e a colheita ao registo no Hub sejam não negativos.",
+        t("Só entram amostras convencionais (IsPoc = No), sem filtro de tipo de laboratório. Datas: as do Hub têm de ser anteriores às do laboratório; o laboratório não pode ser PBC; o registo à análise demora no máximo 30 dias.", "Only conventional samples (IsPoc = No) are included, with no laboratory type filter. Dates: the Hub dates must be earlier than the laboratory dates; the laboratory cannot be PBC; registration to analysis takes at most 30 days."),
+        t("Ao contrário do cartão de tempo médio, não se exige que o registo no Hub à recepção no laboratório e a colheita ao registo no Hub sejam não negativos.", "Unlike the average time card, Hub registration to laboratory reception and collection to Hub registration are not required to be non-negative."),
       ]}
       endpoint={ENDPOINT}
     />

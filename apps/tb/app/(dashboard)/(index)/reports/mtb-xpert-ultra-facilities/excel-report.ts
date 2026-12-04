@@ -1,3 +1,4 @@
+import { getLocale } from '@repo/design_system/i18n/store';
 import {  } from "@repo/design_system/contexts";
 
 export interface ExportData {
@@ -22,15 +23,16 @@ export function prepareDataForExport(
   data: any[],
   options: ExportOptions = {}
 ) {
+  const en = getLocale() === 'en';
   const headers = [
-    { label: 'Distrito', key: 'district' },
-    { label: 'Mês', key: 'month' },
-    { label: 'Ano', key: 'year' },
-    { label: 'MTB Detectado', key: 'mtb_detected' },
-    { label: 'MTB Não Detectado', key: 'mtb_not_detected' },
-    { label: 'Inválido', key: 'invalid' },
-    { label: 'Sem Resultado', key: 'no_result' },
-    { label: 'Erros', key: 'errors' },
+    { label: en ? 'District' : 'Distrito', key: 'district' },
+    { label: en ? 'Month' : 'Mês', key: 'month' },
+    { label: en ? 'Year' : 'Ano', key: 'year' },
+    { label: en ? 'MTB Detected' : 'MTB Detectado', key: 'mtb_detected' },
+    { label: en ? 'MTB Not Detected' : 'MTB Não Detectado', key: 'mtb_not_detected' },
+    { label: en ? 'Invalid' : 'Inválido', key: 'invalid' },
+    { label: en ? 'No result' : 'Sem Resultado', key: 'no_result' },
+    { label: en ? 'Errors' : 'Erros', key: 'errors' },
     { label: 'Total', key: 'total' }
   ];
 
@@ -49,7 +51,7 @@ export function prepareDataForExport(
 
   // Add summary row
   const summaryRow = {
-    district: 'TOTAL GERAL',
+    district: en ? 'GRAND TOTAL' : 'TOTAL GERAL',
     month: '',
     year: '',
     mtb_detected: exportData.reduce((sum, item) => sum + item.mtb_detected, 0),

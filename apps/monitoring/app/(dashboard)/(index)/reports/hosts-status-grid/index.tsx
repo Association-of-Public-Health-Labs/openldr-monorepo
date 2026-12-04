@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { HostStatusChip } from "@repo/design_system/app/molecules/cards/HostStatusChip";
 import { SegmentedSwitch } from "@repo/design_system/app/molecules/tabs/SegmentedSwitch";
 import { Button } from "@repo/design_system/components/ui/button";
 import { ReportCard } from "@repo/design_system/app/organisms/report/report-card";
 import { useReport } from "@repo/design_system/hooks/report/use-report";
+import { useI18n } from "@repo/design_system/i18n/store";
 import { CARD_ID, DEFAULT_TAB, PAGE_SIZE, REFRESH_MS, TABS, TITLE } from "./constants";
 import { checkedLabel, fetchData, hostsForTab, locationLabel, toExcel, type Tab } from "./actions";
 import type { Host } from "@/lib/monitoring/types";
@@ -14,6 +15,8 @@ import Docs from "./docs";
 
 export default function HostsStatusGrid() {
   const router = useRouter();
+  const { locale, t } = useI18n();
+  const tabs = useMemo(() => TABS.map((x) => ({ value: x.value, label: t(x.label) })), [t]);
   const [tab, setTab] = useState<Tab>(DEFAULT_TAB);
   const [showAll, setShowAll] = useState(false);
   const { data, loading, error, retry } = useReport(() => fetchData(), []);
@@ -46,16 +49,16 @@ export default function HostsStatusGrid() {
   const offline = all.filter((h) => h.status === "Offline").length;
   const now = new Date();
   const groups = [
-    { label: "Offline agora", count: offline, hosts: shown.filter((h) => h.status !== "Online") },
+    { label: t("Offline agora", "Offline now"), count: offline, hosts: shown.filter((h) => h.status !== "Online") },
     { label: "Online", count: all.length - offline, hosts: shown.filter((h) => h.status === "Online") },
   ].filter((g) => g.hosts.length > 0);
-  const tabLabel = TABS.find((t) => t.value === tab)?.label ?? "";
+  const tabLabel = tabs.find((x) => x.value === tab)?.label ?? "";
 
   return (
     <ReportCard
-      title={TITLE}
-      subtitle={`${tabLabel}: ${offline} de ${all.length} sites offline agora`}
-      exportSubtitle={`Categoria: ${tabLabel}`}
+      title={t(TITLE)}
+      subtitle={t(`${tabLabel}: ${offline} de ${all.length} sites offline agora`, `${tabLabel}: ${offline} of ${all.length} sites offline now`)}
+      exportSubtitle={`${t("Categoria", "Category")}: ${tabLabel}`}
       cardId={CARD_ID}
       loading={loading}
       error={error}
@@ -65,11 +68,11 @@ export default function HostsStatusGrid() {
         setTab(DEFAULT_TAB);
         setShowAll(false);
       }}
-      excel={() => toExcel(all)}
+      excel={() => toExcel(all, locale)}
       documentation={<Docs />}
       controls={
         <SegmentedSwitch<Tab>
-          items={TABS}
+          items={tabs}
           value={tab}
           onChange={(v) => {
             setTab(v);
@@ -85,7 +88,7 @@ export default function HostsStatusGrid() {
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
           <div
             role="img"
-            aria-label={`${offline} de ${all.length} sites offline`}
+            aria-label={t(`${offline} de ${all.length} sites offline`, `${offline} of ${all.length} sites offline`)}
             className="h-2 min-w-[180px] flex-1 overflow-hidden rounded-full bg-success/10"
           >
             <div className="h-full rounded-full bg-destructive" style={{ width: `${all.length ? (offline / all.length) * 100 : 0}%` }} />
@@ -105,9 +108,9 @@ export default function HostsStatusGrid() {
                   key={h.id}
                   name={h.name || "—"}
                   code={h.code || "—"}
-                  location={locationLabel(h)}
+                  location={locationLabel(h, locale)}
                   online={h.status === "Online"}
-                  checked={checkedLabel(h.updated_at, now)}
+                  checked={checkedLabel(h.updated_at, now, locale)}
                   onClick={h.code ? () => router.push(`/estado?code=${encodeURIComponent(h.code as string)}`) : undefined}
                 />
               ))}
@@ -116,7 +119,7 @@ export default function HostsStatusGrid() {
         ))}
         {all.length > PAGE_SIZE && (
           <Button variant="outline" className="self-center" onClick={() => setShowAll((v) => !v)}>
-            {showAll ? "Mostrar menos" : `Ver todos (${all.length})`}
+            {showAll ? t("Mostrar menos", "Show less") : t(`Ver todos (${all.length})`, `Show all (${all.length})`)}
           </Button>
         )}
       </div>

@@ -1,4 +1,6 @@
 import * as XLSX from 'xlsx';
+import { tr, type Locale } from "@repo/design_system/i18n/locale";
+import { formatReportDateRange } from "../shared/i18n";
 import { ChartData, REJECTION_REASONS } from './constants';
 
 interface ReportState {
@@ -25,7 +27,8 @@ export const prepareChartDataForExcel = (
     chartData: ChartData,
     getFacilityProperty: GetFacilityPropertyFunction,
     facilityType: string,
-    activeTab: string
+    activeTab: string,
+    locale: Locale = "pt"
 ): any[] => {
     if (!validateExportData(chartData)) {
         return [];
@@ -44,7 +47,7 @@ export const prepareChartDataForExcel = (
         const totalRejected = chartData.series.reduce((sum, series) => {
             return sum + (series.data[index] || 0);
         }, 0);
-        row['Total Rejeitadas'] = totalRejected;
+        row[tr(locale, 'Total Rejeitadas', 'Total Rejected')] = totalRejected;
 
         return row;
     });
@@ -58,20 +61,10 @@ export const createFormattedWorksheet = (
     data: any[],
     reportName: string,
     timeInterval: { startDate: string; endDate: string },
-    activeTab: string
+    activeTab: string,
+    locale: Locale = "pt"
 ): XLSX.WorkSheet => {
-    // Format dates for the title
-    const formatDate = (dateString: string) => {
-        const date = new Date(dateString);
-        const day = date.getDate().toString().padStart(2, '0');
-        const month = date.toLocaleDateString('pt-BR', { month: 'long' });
-        const year = date.getFullYear();
-        return `${day} de ${month} de ${year}`;
-    };
-
-    const formattedStartDate = formatDate(timeInterval.startDate);
-    const formattedEndDate = formatDate(timeInterval.endDate);
-    const dateRange = `${formattedStartDate} à ${formattedEndDate}`;
+    const dateRange = formatReportDateRange(timeInterval.startDate, timeInterval.endDate, locale);
     
     // Create title row with active tab
     const titleRow = [`${reportName} - ${activeTab.toUpperCase()} - ${dateRange}`];
@@ -111,23 +104,13 @@ export const createAndSaveWorkbook = (
     worksheet: XLSX.WorkSheet,
     reportName: string,
     timeInterval: { startDate: string; endDate: string },
-    activeTab: string
+    activeTab: string,
+    locale: Locale = "pt"
 ): void => {
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Dados');
+    XLSX.utils.book_append_sheet(workbook, worksheet, tr(locale, 'Dados', 'Data'));
 
-    // Format dates for filename
-    const formatDateForFilename = (dateString: string) => {
-        const date = new Date(dateString);
-        const day = date.getDate().toString().padStart(2, '0');
-        const month = date.toLocaleDateString('pt-BR', { month: 'long' });
-        const year = date.getFullYear();
-        return `${day} de ${month} de ${year}`;
-    };
-
-    const formattedStartDate = formatDateForFilename(timeInterval.startDate);
-    const formattedEndDate = formatDateForFilename(timeInterval.endDate);
-    const dateRange = `${formattedStartDate} à ${formattedEndDate}`;
+    const dateRange = formatReportDateRange(timeInterval.startDate, timeInterval.endDate, locale);
     const fileName = `${reportName}_${activeTab.toUpperCase()}_${dateRange}.xlsx`;
 
     XLSX.writeFile(workbook, fileName);
@@ -141,7 +124,8 @@ export const exportChartToExcel = async (
     chartData: ChartData,
     reportState: ReportState,
     reportName: string,
-    getFacilityProperty: GetFacilityPropertyFunction
+    getFacilityProperty: GetFacilityPropertyFunction,
+    locale: Locale = "pt"
 ): Promise<void> => {
     try {
         // Validate data
@@ -154,7 +138,8 @@ export const exportChartToExcel = async (
             chartData,
             getFacilityProperty,
             reportState.facilityType,
-            reportState.activeTab
+            reportState.activeTab,
+            locale
         );
 
         // Create worksheet
@@ -162,14 +147,15 @@ export const exportChartToExcel = async (
             excelData,
             reportName,
             reportState.timeInterval,
-            reportState.activeTab
+            reportState.activeTab,
+            locale
         );
 
         // Apply formatting
         applyWorksheetFormatting(worksheet);
 
         // Create and save workbook
-        createAndSaveWorkbook(worksheet, reportName, reportState.timeInterval, reportState.activeTab);
+        createAndSaveWorkbook(worksheet, reportName, reportState.timeInterval, reportState.activeTab, locale);
 
     } catch (error) {
         console.error('Erro ao exportar para Excel:', error);

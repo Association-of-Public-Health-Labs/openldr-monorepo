@@ -6,7 +6,8 @@ import { TransportView } from "@repo/design_system/app/organisms/report/transpor
 import { ReportsButton, ReportsDrawer } from "@repo/design_system/app/organisms/report/transport/reports-drawer";
 import { UNRELEASED_PAGES } from "@/lib/eid/nav";
 import { EID_PRIMARY } from "@/lib/eid/series";
-import { ENDPOINTS, EXTRA_PARAMS, IDS, LABELS, REPORTS, REPORTS_ENDPOINT } from "./constants";
+import { useLocale } from "@repo/design_system/i18n/store";
+import { ENDPOINTS, EXTRA_PARAMS, IDS, labelsFor, reportsFor, REPORTS_ENDPOINT } from "./constants";
 import Docs from "./docs";
 
 export default function TransportPage() {
@@ -14,10 +15,12 @@ export default function TransportPage() {
   if (process.env.NODE_ENV === "production" && UNRELEASED_PAGES.includes("/transport")) notFound();
 
   const [reportsOpen, setReportsOpen] = useState(false);
+  const locale = useLocale();
+  const REPORTS = reportsFor(locale);
 
   return (
     <TransportView
-      labels={LABELS}
+      labels={labelsFor(locale)}
       ids={IDS}
       docs={<Docs />}
       endpoints={ENDPOINTS}

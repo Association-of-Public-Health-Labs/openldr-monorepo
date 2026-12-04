@@ -26,6 +26,8 @@ import {
 } from "../../../components/ui/context-menu";
 import { MENU_POPOVER } from "../../../lib/menu-styles";
 import { cn } from "../../../lib/utils";
+import { useT } from "../../../i18n/store";
+import type { Localized } from "../../../i18n/locale";
 
 export type MainCardProps = {
   id?: string;
@@ -67,15 +69,16 @@ export const CARD_FRAME =
   "relative flex flex-1 flex-col overflow-hidden rounded-2xl bg-white text-[#1C252E] shadow-[0_0_2px_0_rgba(145,158,171,0.2),0_12px_24px_-4px_rgba(145,158,171,0.12)] dark:bg-[#1d232a] dark:text-white dark:shadow-[0_0_2px_0_rgba(0,0,0,0.2),0_12px_24px_-4px_rgba(0,0,0,0.12)]";
 
 // Outline icons, as the other menu items (Ionicons outline, like "Exportar imagem").
-const EDIT_ITEMS: Record<NonNullable<MainCardProps["reportType"]>, { label: string; icon: React.ReactNode }> = {
-  national: { label: "Editar período", icon: <IoCalendarOutline size={20} /> },
-  facility: { label: "Editar filtros", icon: <IoFilterOutline size={20} /> },
-  lab: { label: "Editar filtros", icon: <IoFilterOutline size={20} /> },
+const EDIT_ITEMS: Record<NonNullable<MainCardProps["reportType"]>, { label: Localized; icon: React.ReactNode }> = {
+  national: { label: { pt: "Editar período", en: "Edit period" }, icon: <IoCalendarOutline size={20} /> },
+  facility: { label: { pt: "Editar filtros", en: "Edit filters" }, icon: <IoFilterOutline size={20} /> },
+  lab: { label: { pt: "Editar filtros", en: "Edit filters" }, icon: <IoFilterOutline size={20} /> },
 };
 
 export function MainCard(props: MainCardProps) {
   const { title, width, height, reportType, additionalOptions = [], handleSubmit, documentation, user } = props;
   const suggestionServices = useSuggestionServices();
+  const t = useT();
 
   const [openEditDialog, setOpenEditDialog] = useState(false);
   const [openDocumentationDialog, setOpenDocumentationDialog] = useState(false);
@@ -109,12 +112,12 @@ export function MainCard(props: MainCardProps) {
 
   // The edit item replaces the old pencil button; it opens the card's filter dialog.
   const editOptions: MainCardHeaderOptions[] = reportType
-    ? [{ ...EDIT_ITEMS[reportType], action: () => setOpenEditDialog(true), type: "primary" }]
+    ? [{ ...EDIT_ITEMS[reportType], label: t(EDIT_ITEMS[reportType].label), action: () => setOpenEditDialog(true), type: "primary" }]
     : [];
   const menuOptions: MainCardHeaderOptions[] = [
     ...additionalOptions,
     {
-      label: "Ver a Documentação",
+      label: t("Ver a Documentação", "View documentation"),
       icon: <HiOutlineDocumentText size={18} />,
       action: () => setOpenDocumentationDialog(true),
       disabled: false,
@@ -122,7 +125,7 @@ export function MainCard(props: MainCardProps) {
       type: "secondary",
     },
     {
-      label: "Dúvidas e Sugestões",
+      label: t("Dúvidas e Sugestões", "Questions and suggestions"),
       icon: <TbMessage2Question size={18} />,
       action: () => setOpenSuggestionsDialog(true),
       type: "secondary",

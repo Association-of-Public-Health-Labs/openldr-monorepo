@@ -6,7 +6,8 @@ import { Download, FileSpreadsheet, LinkIcon, Search, X } from "lucide-react";
 import { OVERLINE } from "../../../molecules/metrics/SummaryStrip";
 import { cn } from "../../../../lib/utils";
 import { CardMessage } from "../card-message";
-import { formatSize, groupReports, matchesQuery, type WeeklyReport } from "../../../../lib/report/nextcloud";
+import { formatSize, groupReports, localizeReports, matchesQuery, type WeeklyReport } from "../../../../lib/report/nextcloud";
+import { useI18n } from "../../../../i18n/store";
 
 /** The drawer's text, per dashboard (VL: the CV reports; EID: the DPI reports). */
 export type ReportsLabels = {
@@ -80,7 +81,8 @@ export function ReportsButton({ onClick, labels: REPORTS }: { onClick: () => voi
 }
 
 function ReportRow({ report, latest, labels: REPORTS }: { report: WeeklyReport; latest: boolean; labels: ReportsLabels }) {
-  const meta = `${formatSize(report.size)} · ${REPORTS.UPDATED} ${new Date(report.modified).toLocaleDateString("pt-PT", {
+  const { locale, intl } = useI18n();
+  const meta = `${formatSize(report.size, locale)} · ${REPORTS.UPDATED} ${new Date(report.modified).toLocaleDateString(intl, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -164,19 +166,21 @@ export function ReportsDrawer({
   endpoint: string;
   labels: ReportsLabels;
 }) {
+  const { locale, t } = useI18n();
   const list = useReportList(open, endpoint, REPORTS.ERROR);
   const [query, setQuery] = useState("");
-  const latest = list.reports?.find((r) => r.url);
+  const reports = useMemo(() => (list.reports ? localizeReports(list.reports, locale) : null), [list.reports, locale]);
+  const latest = reports?.find((r) => r.url);
   const groups = useMemo(
-    () => groupReports((list.reports ?? []).filter((r) => matchesQuery(r, query))),
-    [list.reports, query],
+    () => groupReports((reports ?? []).filter((r) => matchesQuery(r, query))),
+    [reports, query],
   );
-  const available = list.reports?.filter((r) => r.url).length ?? 0;
+  const available = reports?.filter((r) => r.url).length ?? 0;
 
   let content;
   if (list.error) content = <div className="px-5"><CardMessage tone="error" message={list.error} onRetry={list.retry} /></div>;
-  else if (!list.reports) content = <Skeleton />;
-  else if (!list.reports.length) content = <div className="px-5"><CardMessage tone="empty" message={REPORTS.EMPTY} /></div>;
+  else if (!reports) content = <Skeleton />;
+  else if (!reports.length) content = <div className="px-5"><CardMessage tone="empty" message={REPORTS.EMPTY} /></div>;
   else if (!groups.length) content = <div className="px-5"><CardMessage tone="empty" message={REPORTS.NO_MATCH} /></div>;
   else
     content = (
@@ -211,7 +215,7 @@ export function ReportsDrawer({
               <Dialog.Title className={cn("text-lg leading-7 font-semibold", TEXT)}>{REPORTS.TITLE}</Dialog.Title>
               <Dialog.Description className={cn("text-sm", MUTED)}>{REPORTS.SUBTITLE}</Dialog.Description>
             </div>
-            <Dialog.Close aria-label="Fechar" className="rounded-full p-2 text-[#637381] hover:bg-[rgba(145,158,171,0.08)]">
+            <Dialog.Close aria-label={t("Fechar", "Close")} className="rounded-full p-2 text-[#637381] hover:bg-[rgba(145,158,171,0.08)]">
               <X className="size-5" />
             </Dialog.Close>
           </div>

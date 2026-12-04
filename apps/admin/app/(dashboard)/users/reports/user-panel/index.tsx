@@ -7,6 +7,8 @@ import { Input } from "@repo/design_system/components/ui/input";
 import { Label } from "@repo/design_system/components/ui/label";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@repo/design_system/components/ui/sheet";
 import { Switch } from "@repo/design_system/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@repo/design_system/components/ui/select";
+import { DEFAULT_LOCALE, LOCALES, LOCALE_NAMES, type Locale } from "@repo/design_system/i18n/locale";
 import type { DashboardId } from "@repo/design_system/dashboards";
 import { inviteUser, resendInvitation, revokeInvitation, setBlocked, updateUser } from "../../actions";
 import type { ActionResult, UserRow } from "@/lib/admin/users";
@@ -58,6 +60,7 @@ function PanelBody({ row, currentUserId, onClose, onChanged }: Omit<PanelProps, 
   const [dashboards, setDashboards] = useState<DashboardId[]>(row?.access.dashboards ?? []);
   const [patientData, setPatientData] = useState(row?.access.patientData ?? false);
   const [admin, setAdmin] = useState(row?.access.admin ?? false);
+  const [language, setLanguage] = useState<Locale>(row?.language ?? DEFAULT_LOCALE);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
@@ -93,7 +96,7 @@ function PanelBody({ row, currentUserId, onClose, onChanged }: Omit<PanelProps, 
     const found = validateUserForm({ firstName, lastName, email });
     setErrors(found);
     if (Object.keys(found).length > 0) return;
-    const input = { firstName, lastName, email, access: { dashboards, patientData, admin } };
+    const input = { firstName, lastName, email, access: { dashboards, patientData, admin }, language };
     void run(() => (isNew ? inviteUser(input) : updateUser(row.id, input)));
   }
 
@@ -126,6 +129,22 @@ function PanelBody({ row, currentUserId, onClose, onChanged }: Omit<PanelProps, 
         </Field>
         <Field id="user-email" label="E-mail" error={errors.email}>
           <Input id="user-email" type="email" value={email} disabled={readOnly} aria-invalid={!!errors.email} aria-describedby={errors.email ? "user-email-error" : undefined} onChange={(e) => setEmail(e.target.value)} />
+        </Field>
+
+        <Field id="user-language" label="Idioma">
+          <Select value={language} disabled={readOnly} onValueChange={(value) => setLanguage(value as Locale)}>
+            <SelectTrigger id="user-language" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {LOCALES.map((l) => (
+                <SelectItem key={l} value={l}>
+                  {LOCALE_NAMES[l]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="text-muted-foreground text-xs">Idioma inicial dos dashboards. O utilizador pode alterá-lo nas configurações.</p>
         </Field>
 
         <Section title="Acesso aos dashboards">

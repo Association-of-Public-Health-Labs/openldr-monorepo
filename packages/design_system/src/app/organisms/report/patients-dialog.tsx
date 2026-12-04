@@ -10,6 +10,7 @@ import { CardMessage } from "./card-message";
 import { PatientsTable, PatientsTableSkeleton } from "./patients-table";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../../../components/ui/dialog";
 import { DIALOG_BUTTON_OUTLINE, DIALOG_BUTTON_PRIMARY } from "../../../lib/dialog-styles";
+import { useT } from "../../../i18n/store";
 
 export function PatientsDialog({
   state,
@@ -22,8 +23,9 @@ export function PatientsDialog({
   subtitle: string;
   onClose: () => void;
 }) {
+  const t = useT();
   const [exportError, setExportError] = useState<string | null>(null);
-  const title = `Pacientes — ${state.title}`;
+  const title = `${t("Pacientes", "Patients")} — ${state.title}`;
   const ready = !state.loading && !state.error && state.rows.length > 0;
   return (
     <Dialog open={state.open} onOpenChange={(open) => !open && onClose()}>
@@ -34,7 +36,7 @@ export function PatientsDialog({
             {subtitle}
             {ready && (
               <span className="ml-2 inline-flex h-6 items-center rounded-md bg-[rgba(145,158,171,0.16)] px-1.5 text-xs font-bold text-[#637381] tabular-nums dark:text-[#919EAB]">
-                {formatNumber(state.total)} pacientes
+                {formatNumber(state.total)} {t("pacientes", "patients")}
               </span>
             )}
           </DialogDescription>
@@ -45,12 +47,15 @@ export function PatientsDialog({
         ) : state.error ? (
           <CardMessage tone="error" message={state.error} />
         ) : state.rows.length === 0 ? (
-          <CardMessage tone="empty" message="Nenhum paciente encontrado." />
+          <CardMessage tone="empty" message={t("Nenhum paciente encontrado.", "No patients found.")} />
         ) : (
           <>
             {state.total > state.rows.length && (
               <p className="rounded-lg bg-[rgba(0,184,217,0.08)] px-3 py-2 text-sm text-[#006C9C] dark:text-[#61F3F3]">
-                A mostrar {formatNumber(state.rows.length)} de {formatNumber(state.total)}. Use a página Pacientes para a lista completa.
+                {t(
+                  `A mostrar ${formatNumber(state.rows.length)} de ${formatNumber(state.total)}. Use a página Pacientes para a lista completa.`,
+                  `Showing ${formatNumber(state.rows.length)} of ${formatNumber(state.total)}. Use the Patients page for the full list.`,
+                )}
               </p>
             )}
             <PatientsTable rows={state.rows} columns={columns} />
@@ -66,16 +71,18 @@ export function PatientsDialog({
             onClick={() => {
               try {
                 setExportError(null);
-                exportSheet(title, subtitle, patientsSheet(columns, state.rows)).catch(() => setExportError("Não foi possível exportar para Excel."));
+                exportSheet(title, subtitle, patientsSheet(columns, state.rows)).catch(() =>
+                  setExportError(t("Não foi possível exportar para Excel.", "Could not export to Excel.")),
+                );
               } catch {
-                setExportError("Não foi possível exportar para Excel.");
+                setExportError(t("Não foi possível exportar para Excel.", "Could not export to Excel."));
               }
             }}
           >
             <PiMicrosoftExcelLogoFill aria-hidden className="size-5 text-[#22C55E]" />
-            Exportar para Excel
+            {t("Exportar para Excel", "Export to Excel")}
           </button>
-          <button type="button" className={DIALOG_BUTTON_PRIMARY} onClick={onClose}>Fechar</button>
+          <button type="button" className={DIALOG_BUTTON_PRIMARY} onClick={onClose}>{t("Fechar", "Close")}</button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

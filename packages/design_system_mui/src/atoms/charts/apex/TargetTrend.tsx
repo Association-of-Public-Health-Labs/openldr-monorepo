@@ -20,10 +20,18 @@ export type TargetTrendProps = {
   onHover?: (index: number | null) => void;
   /** Where the points lie, in px from the chart's left edge: first point and the span to the last. */
   onPlotArea?: (area: { left: number; width: number }) => void;
+  /** Built-in texts, Portuguese by default (the design system passes them in the user's language). */
+  texts?: { empty?: string; noData?: string; target?: string; tooltipTitle?: string };
 };
 
 /** A share over time against its target, as a Minimals area chart ("Yearly sales"). */
-export function TargetTrend({ id, labels, values, target, selected, detail, color = "#00B000", height = 160, onHover, onPlotArea }: TargetTrendProps) {
+export function TargetTrend({ id, labels, values, target, selected, detail, color = "#00B000", height = 160, onHover, onPlotArea, texts }: TargetTrendProps) {
+  const text = {
+    empty: texts?.empty ?? "Sem dados nas semanas apresentadas",
+    noData: texts?.noData ?? "Sem dados",
+    target: texts?.target ?? "alvo",
+    tooltipTitle: texts?.tooltipTitle ?? "<15 dias:",
+  };
   // Read at event time: a new callback must not count as new options (Apex would redraw).
   const hover = useRef(onHover);
   hover.current = onHover;
@@ -37,7 +45,7 @@ export function TargetTrend({ id, labels, values, target, selected, detail, colo
   if (!values.some((v) => typeof v === "number" && Number.isFinite(v))) {
     return (
       <div id={id} className="flex items-center justify-center text-xs text-[#919EAB]" style={{ height }}>
-        Sem dados nas semanas apresentadas
+        {text.empty}
       </div>
     );
   }
@@ -74,7 +82,7 @@ export function TargetTrend({ id, labels, values, target, selected, detail, colo
           y: target,
           borderColor: "#919EAB",
           strokeDashArray: 4,
-          label: { text: `alvo ${target}%`, position: "right", textAnchor: "end", offsetY: -2, borderWidth: 0, style: { background: "transparent", color: "#919EAB", fontSize: "10px" } },
+          label: { text: `${text.target} ${target}%`, position: "right", textAnchor: "end", offsetY: -2, borderWidth: 0, style: { background: "transparent", color: "#919EAB", fontSize: "10px" } },
         },
       ],
       xaxis: selected
@@ -86,8 +94,8 @@ export function TargetTrend({ id, labels, values, target, selected, detail, colo
       x: { show: true },
       y: {
         formatter: (v: number | null, opts: { dataPointIndex: number }) =>
-          v === null || v === undefined ? "Sem dados" : `${Math.round(v)}%${detail ? ` · ${detail(opts.dataPointIndex)}` : ""}`,
-        title: { formatter: () => "<15 dias:" },
+          v === null || v === undefined ? text.noData : `${Math.round(v)}%${detail ? ` · ${detail(opts.dataPointIndex)}` : ""}`,
+        title: { formatter: () => text.tooltipTitle },
       },
     },
   };

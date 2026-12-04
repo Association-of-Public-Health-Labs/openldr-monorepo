@@ -29,6 +29,7 @@ import {
   type SearchMode,
   type SubmittedSearch,
 } from "../../../lib/report/patients-search";
+import { useI18n } from "../../../i18n/store";
 
 const SELECT_CLASS = "h-9 w-full rounded-md border bg-transparent px-3 text-sm";
 
@@ -71,6 +72,7 @@ export function PatientsSearchCard<Row extends PatientRecord = PatientRecord>({
   perPageOptions = DEFAULT_PER_PAGE_OPTIONS,
 }: PatientsSearchCardProps<Row>) {
   const { getToken, user, adminStatus } = useReportServices();
+  const { locale, t } = useI18n();
   const gate = useRef(createRequestGate());
   const session = useRef(createSearchSession());
   const [range, setRange] = useState<DateRange>(lastYear);
@@ -98,14 +100,14 @@ export function PatientsSearchCard<Row extends PatientRecord = PatientRecord>({
         if (gate.current.isCurrent(id)) setResult(data);
       } catch (e) {
         if (gate.current.isCurrent(id)) {
-          setError(e instanceof Error ? e.message : "Ocorreu um erro.");
+          setError(e instanceof Error ? e.message : t("Ocorreu um erro.", "An error occurred."));
           setResult(null);
         }
       } finally {
         if (gate.current.isCurrent(id)) setLoading(false);
       }
     },
-    [getToken, fetchPatientsPage],
+    [getToken, fetchPatientsPage, t],
   );
 
   // Pesquisar: always builds a fresh search from the current inputs.
@@ -136,26 +138,28 @@ export function PatientsSearchCard<Row extends PatientRecord = PatientRecord>({
     setError(null);
   }, [invalidate]);
 
-  const subtitle = formatRangePt(range);
+  const subtitle = formatRangePt(range, locale);
 
   const options = useMemo(
     () => [
       {
-        label: "Exportar página para Excel",
+        label: t("Exportar página para Excel", "Export page to Excel"),
         icon: <PiMicrosoftExcelLogoFill size={20} />,
         type: "primary" as const,
         action: () => {
           if (!result?.data.length) return;
           try {
             setExportError(null);
-            exportSheet(title, `${subtitle} | ${pageSummary(result)}`, { header: sheetHeaders, rows: result.data.map(toSheetRow) }).catch(() => setExportError("Não foi possível exportar para Excel."));
+            exportSheet(title, `${subtitle} | ${pageSummary(result, locale)}`, { header: sheetHeaders, rows: result.data.map(toSheetRow) }).catch(() =>
+              setExportError(t("Não foi possível exportar para Excel.", "Could not export to Excel.")),
+            );
           } catch {
-            setExportError("Não foi possível exportar para Excel.");
+            setExportError(t("Não foi possível exportar para Excel.", "Could not export to Excel."));
           }
         },
       },
       {
-        label: "Reiniciar o relatório",
+        label: t("Reiniciar o relatório", "Reset report"),
         icon: <VscDebugRestart size={20} />,
         type: "primary" as const,
         action: () => {
@@ -165,20 +169,20 @@ export function PatientsSearchCard<Row extends PatientRecord = PatientRecord>({
         },
       },
     ],
-    [result, subtitle, clearResults, title, sheetHeaders, toSheetRow, modes],
+    [result, subtitle, clearResults, title, sheetHeaders, toSheetRow, modes, locale, t],
   );
 
   const access = searchGate(adminStatus);
   if (access === "loading") return <MainCardSkeleton sx={{ width: "100%" }} />;
   if (access === "denied") {
-    return <CardMessage tone="error" message="Acesso restrito a utilizadores com permissão de Administrador." />;
+    return <CardMessage tone="error" message={t("Acesso restrito a utilizadores com permissão de Administrador.", "Access restricted to users with Administrator permission.")} />;
   }
 
   return (
     <MainCard
       chartId={cardId}
       title={title}
-      subtitle={formatPeriodPt(range)}
+      subtitle={formatPeriodPt(range, undefined, locale)}
       reportType="national"
       handleSubmit={(dates: [string, string]) => {
         setRange({ start: dates[0], end: dates[1] });
@@ -240,9 +244,9 @@ export function PatientsSearchCard<Row extends PatientRecord = PatientRecord>({
         </Tabs>
 
         <div className="flex flex-wrap items-end gap-3">
-          <Button type="submit" disabled={loading}>Pesquisar</Button>
+          <Button type="submit" disabled={loading}>{t("Pesquisar", "Search")}</Button>
           <div className="space-y-1">
-            <Label htmlFor="p-per-page">Por página</Label>
+            <Label htmlFor="p-per-page">{t("Por página", "Per page")}</Label>
             <select
               id="p-per-page"
               className={SELECT_CLASS}
@@ -265,15 +269,15 @@ export function PatientsSearchCard<Row extends PatientRecord = PatientRecord>({
 
         {result &&
           (result.data.length === 0 ? (
-            <CardMessage tone="empty" message="Nenhum paciente encontrado." />
+            <CardMessage tone="empty" message={t("Nenhum paciente encontrado.", "No patients found.")} />
           ) : (
             <div className="space-y-2">
               <PatientsTable rows={result.data} columns={columns} />
               <div className="flex items-center justify-between text-sm">
-                <span>{pageSummary(result)}</span>
+                <span>{pageSummary(result, locale)}</span>
                 <div className="flex gap-2">
                   <Button type="button" variant="outline" disabled={loading || result.page <= 1} onClick={() => goTo(result.page - 1)}>
-                    Anterior
+                    {t("Anterior", "Previous")}
                   </Button>
                   <Button
                     type="button"
@@ -281,7 +285,7 @@ export function PatientsSearchCard<Row extends PatientRecord = PatientRecord>({
                     disabled={loading || result.page >= result.total_pages}
                     onClick={() => goTo(result.page + 1)}
                   >
-                    Próxima
+                    {t("Próxima", "Next")}
                   </Button>
                 </div>
               </div>

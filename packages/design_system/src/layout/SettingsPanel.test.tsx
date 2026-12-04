@@ -80,3 +80,12 @@ describe("SettingsPanel", () => {
     expect(html).toContain("h-14"); // colour tile 56px
   });
 });
+
+describe("SettingsPanel language switch", () => {
+  it("offers Português and English, with Portuguese selected by default", () => {
+    const html = renderToStaticMarkup(<SettingsPanel settings={base} onChange={() => {}} onClose={() => {}} />);
+    expect(html).toContain(">Idioma<");
+    expect(html).toMatch(/role="radio" aria-checked="true" lang="pt"[^>]*>.*?Português/);
+    expect(html).toMatch(/role="radio" aria-checked="false" lang="en"[^>]*>.*?English/);
+  });
+});

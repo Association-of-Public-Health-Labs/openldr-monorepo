@@ -1,6 +1,7 @@
 import axios, { AxiosError } from "axios";
 import { API_CONFIG, CHART_CONFIG } from "./constants";
 import { api } from "../../../../../config/api";
+import { tr, type Locale } from "@repo/design_system/i18n/locale";
 
 // ============================================================================
 // TYPES
@@ -91,13 +92,13 @@ export const getGenexpertResultType = (activeTab: ActiveTab): string => {
 /**
  * Get report name based on active tab
  */
-export const getReportName = (activeTab: ActiveTab): string => {
+export const getReportName = (activeTab: ActiveTab, locale: Locale = "pt"): string => {
   const reportNames = {
-    ultra: "Relatório de Resistência a Rifampicina - Ultra",
-    xdr: "Relatório de Resistência a Rifampicina - XDR"
+    ultra: { pt: "Relatório de Resistência a Rifampicina - Ultra", en: "Rifampicin Resistance Report - Ultra" },
+    xdr: { pt: "Relatório de Resistência a Rifampicina - XDR", en: "Rifampicin Resistance Report - XDR" }
   } as const;
   
-  return reportNames[activeTab];
+  return tr(locale, reportNames[activeTab]);
 };
 
 /**
@@ -229,34 +230,34 @@ export const fetchPatientData = async (params: PatientDataParams, token: string)
 // DATA TRANSFORMATION FUNCTIONS
 // ============================================================================
 
-export const prepareChartData = (data: Data[]) => {
+export const prepareChartData = (data: Data[], locale: Locale = "pt") => {
   if (data.length === 0) {
     return { labels: [], series: [] };
   }
 
   const labels = data.map(item => item.Facility);
   const series = [{
-      name: 'Resultados Positivos',
+      name: tr(locale, 'Resultados Positivos', 'Positive Results'),
       data: data.map(item => item.Detected),
       group: 'apexcharts-axis-0'
     },
     {
-      name: 'Resultados Negativos',
+      name: tr(locale, 'Resultados Negativos', 'Negative Results'),
       data: data.map(item => item.Not_Detected),
       group: 'apexcharts-axis-0'
     },
     {
-      name: 'Resultados Inválidos',
+      name: tr(locale, 'Resultados Inválidos', 'Invalid Results'),
       data: data.map(item => item.Invalid),
       group: 'apexcharts-axis-0'
     },
     {
-      name: 'Resistentes a Rifampicina',
+      name: tr(locale, 'Resistentes a Rifampicina', 'Rifampicin Resistant'),
       data: data.map(item => item.Rifampicin_Detected),
       group: 'apexcharts-axis-0'
     },
     {
-      name: 'Sensíveis a Rifampicina',
+      name: tr(locale, 'Sensíveis a Rifampicina', 'Rifampicin Susceptible'),
       data: data.map(item => item.Rifampicin_Not_Detected),
       group: 'apexcharts-axis-0'
     },

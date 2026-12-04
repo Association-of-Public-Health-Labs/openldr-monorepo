@@ -1,4 +1,7 @@
+"use client";
+
 import React from "react";
+import { useT } from "../../../i18n/store";
 
 export type DocsLegendItem = {
   label: string;
@@ -48,14 +51,15 @@ function Bullets({ items }: { items: string[] }) {
 
 /** A report card's documentation, the same layout for every card and dashboard. */
 export function CardDocs({ overview, legend = [], reading = [], options = [], endpoint, notes = [] }: CardDocsProps) {
+  const t = useT();
   return (
     <div data-slot="card-docs" className="space-y-6 text-sm leading-[22px] text-[#637381] dark:text-[#919EAB]">
-      <Section title="Visão geral">
+      <Section title={t("Visão geral", "Overview")}>
         <p className="text-[#1C252E] dark:text-white">{overview}</p>
       </Section>
 
       {legend.length > 0 && (
-        <Section title="Séries do gráfico">
+        <Section title={t("Séries do gráfico", "Chart series")}>
           <ul className="space-y-2.5">
             {legend.map((item) => (
               <li key={item.label} className="flex gap-2.5">
@@ -75,23 +79,23 @@ export function CardDocs({ overview, legend = [], reading = [], options = [], en
       )}
 
       {reading.length > 0 && (
-        <Section title="Como ler">
+        <Section title={t("Como ler", "How to read")}>
           <Bullets items={reading} />
         </Section>
       )}
 
       {options.length > 0 && (
-        <Section title="Filtros e opções">
+        <Section title={t("Filtros e opções", "Filters and options")}>
           <Bullets items={options} />
         </Section>
       )}
 
       {(endpoint || notes.length > 0) && (
-        <Section title="Notas técnicas">
+        <Section title={t("Notas técnicas", "Technical notes")}>
           <div className="space-y-2">
             {endpoint && (
               <p>
-                Fonte dos dados:{" "}
+                {t("Fonte dos dados:", "Data source:")}{" "}
                 <code className="rounded-md bg-[rgba(145,158,171,0.12)] px-1.5 py-0.5 font-mono text-[12.5px] break-all text-[#1C252E] dark:text-white">
                   GET {endpoint}
                 </code>

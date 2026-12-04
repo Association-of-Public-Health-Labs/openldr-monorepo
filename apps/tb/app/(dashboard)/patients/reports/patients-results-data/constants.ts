@@ -1,4 +1,5 @@
 import { getLastTwelveMonths } from "./actions";
+import type { Localized } from "@repo/design_system/i18n/locale";
 
 export const API_CONFIG = {
   PATIENTS_BY_FACILITY: `${process.env.NEXT_PUBLIC_OPENLDR_API}/tb/gx/patients/by_facility/`,
@@ -14,34 +15,35 @@ export const DEFAULTS = {
   GENEXPERT_RESULT_TYPE: "All" as const,
   PER_PAGE: 50,
   REPORT_NAME: "Resultados de Pacientes",
+  REPORT_NAME_EN: "Patient Results",
 } as const;
 
 export const SEARCH_TABS = [
-  { value: "facility", label: "Por US", subtitlePrefix: "US" },
-  { value: "name", label: "Por Nome", subtitlePrefix: "Nome" },
-  { value: "sample_type", label: "Por Amostra", subtitlePrefix: "Amostra" },
-  { value: "result_type", label: "Por Resultado", subtitlePrefix: "Resultado" },
-] as const;
+  { value: "facility", label: { pt: "Por US", en: "By Facility" }, subtitlePrefix: { pt: "US", en: "Facility" } },
+  { value: "name", label: { pt: "Por Nome", en: "By Name" }, subtitlePrefix: { pt: "Nome", en: "Name" } },
+  { value: "sample_type", label: { pt: "Por Amostra", en: "By Sample" }, subtitlePrefix: { pt: "Amostra", en: "Sample" } },
+  { value: "result_type", label: { pt: "Por Resultado", en: "By Result" }, subtitlePrefix: { pt: "Resultado", en: "Result" } },
+] as const satisfies readonly { value: string; label: Localized; subtitlePrefix: Localized }[];
 
 export const GENEXPERT_OPTIONS = [
-  { value: "All", label: "Todos" },
-  { value: "Ultra 6 Cores", label: "Ultra 6 Cores" },
-  { value: "XDR 10 Cores", label: "XDR 10 Cores" },
+  { value: "All", label: { pt: "Todos", en: "All" } },
+  { value: "Ultra 6 Cores", label: { pt: "Ultra 6 Cores", en: "Ultra 6 Colors" } },
+  { value: "XDR 10 Cores", label: { pt: "XDR 10 Cores", en: "XDR 10 Colors" } },
 ] as const;
 
 export const SAMPLE_TYPE_OPTIONS = [
-  { value: "sputum", label: "Escarro" },
-  { value: "feces", label: "Fezes" },
-  { value: "urine", label: "Urina" },
-  { value: "blood", label: "Sangue" },
+  { value: "sputum", label: { pt: "Escarro", en: "Sputum" } },
+  { value: "feces", label: { pt: "Fezes", en: "Stool" } },
+  { value: "urine", label: { pt: "Urina", en: "Urine" } },
+  { value: "blood", label: { pt: "Sangue", en: "Blood" } },
 ] as const;
 
 export const RESULT_TYPE_OPTIONS = [
-  { value: "detected", label: "Detectado" },
-  { value: "not_detected", label: "Não Detectado" },
-  { value: "indeterminate", label: "Indeterminado" },
-  { value: "error", label: "Erro" },
-  { value: "invalid", label: "Inválido" },
+  { value: "detected", label: { pt: "Detectado", en: "Detected" } },
+  { value: "not_detected", label: { pt: "Não Detectado", en: "Not Detected" } },
+  { value: "indeterminate", label: { pt: "Indeterminado", en: "Indeterminate" } },
+  { value: "error", label: { pt: "Erro", en: "Error" } },
+  { value: "invalid", label: { pt: "Inválido", en: "Invalid" } },
 ] as const;
 
 export const PAGE_SIZE_OPTIONS = [10, 25, 50] as const;

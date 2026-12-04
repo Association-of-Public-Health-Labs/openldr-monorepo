@@ -30,4 +30,11 @@ describe("connectivity-history actions", () => {
       rows: [["a1", "Pendente", "16/11/2026 00:30", "—", "1 hora", "16/11/2026 00:31", "16/11/2026 00:31"]],
     });
   });
+
+  it("exports in English, translating the state and duration but not the route's values", () => {
+    expect(toExcel([row], "en")).toEqual({
+      header: ["ID", "Status", "Went offline", "Came online", "Time offline", "Created", "Updated"],
+      rows: [["a1", "Pending", "16/11/2026 00:30", "—", "1 hour", "16/11/2026 00:31", "16/11/2026 00:31"]],
+    });
+  });
 });

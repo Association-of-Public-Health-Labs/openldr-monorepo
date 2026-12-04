@@ -26,6 +26,7 @@ import {
 } from "@repo/design_system/components/ui/dropdown-menu";
 import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@repo/design_system/components/ui/select";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Settings2 } from "lucide-react";
+import { useI18n, type TFunction } from "@repo/design_system/i18n/store";
 
 // Define the shape of our data (TB patient records)
 type Patient = {
@@ -45,60 +46,62 @@ type Patient = {
 };
 
 // Column definitions for the data table (using TanStack Table ColumnDef)
-const columns: ColumnDef<Patient>[] = [
+const buildColumns = (t: TFunction, intl: string): ColumnDef<Patient>[] => [
   {
     accessorKey: "first_name",
-    header: "Nome",
+    header: t("Nome", "Name"),
     cell: ({ row }) => `${row.original.first_name} ${row.original.last_name}`,
   },
   {
     accessorKey: "age_in_years",
-    header: "Idade",
+    header: t("Idade", "Age"),
   },
   {
     accessorKey: "sex_code",
-    header: "Sexo",
+    header: t("Sexo", "Sex"),
   },
   {
     accessorKey: "province",
-    header: "Provincia",
+    header: t("Provincia", "Province"),
   },
   {
     accessorKey: "district",
-    header: "Distrito",
+    header: t("Distrito", "District"),
   },
   {
     accessorKey: "health_facility",
-    header: "US",
+    header: t("US", "Health facility"),
   },
   {
     accessorKey: "final_result",
-    header: "Resultado de Xpert",
+    header: t("Resultado de Xpert", "Xpert result"),
   },
   {
     accessorKey: "specimen_source_desc",
-    header: "Tipo de Amostra",
+    header: t("Tipo de Amostra", "Sample type"),
   },
   {
     accessorKey: "specimen_datetime",
-    header: "Data de Colheita",
+    header: t("Data de Colheita", "Collection date"),
     cell: ({ row }) => {
       const date = new Date(row.original.specimen_datetime);
-      return date.toLocaleDateString('pt-BR');
+      return date.toLocaleDateString(intl);
     },
   },
   {
     accessorKey: "analysis_datetime",
-    header: "Data de Análise",
+    header: t("Data de Análise", "Analysis date"),
     cell: ({ row }) => {
       const date = new Date(row.original.analysis_datetime);
-      return date.toLocaleDateString('pt-BR');
+      return date.toLocaleDateString(intl);
     },
   },
 ];
 
 // DataTable component definition
 export function PatientsDataTable({ data }: { data: Patient[] }) {
+  const { t, intl } = useI18n();
+  const columns = React.useMemo(() => buildColumns(t, intl), [t, intl]);
   // Table state for sorting, filtering, and column visibility
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
@@ -134,7 +137,7 @@ export function PatientsDataTable({ data }: { data: Patient[] }) {
       <div className="flex items-center py-2">
         {/* Search filter: filters by patient name */}
         <Input
-          placeholder="Buscar paciente..."
+          placeholder={t("Buscar paciente...", "Search patient...")}
           value={(table.getColumn("first_name")?.getFilterValue() as string) ?? ""}
           onChange={(event) => table.getColumn("first_name")?.setFilterValue(event.target.value)}
           className="max-w-xs mr-2"
@@ -143,11 +146,11 @@ export function PatientsDataTable({ data }: { data: Patient[] }) {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm" className="ml-auto flex items-center gap-2">
-              <Settings2 className="w-4 h-4" /> Colunas
+              <Settings2 className="w-4 h-4" /> {t("Colunas", "Columns")}
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-40">
-            <DropdownMenuLabel>Colunas</DropdownMenuLabel>
+            <DropdownMenuLabel>{t("Colunas", "Columns")}</DropdownMenuLabel>
             <DropdownMenuSeparator />
             {table.getAllColumns()
               .filter((column) => column.getCanHide())
@@ -195,7 +198,7 @@ export function PatientsDataTable({ data }: { data: Patient[] }) {
             ) : (
               <TableRow>
                 <TableCell colSpan={columns.length} className="h-24 text-center">
-                  Nenhum resultado.
+                  {t("Nenhum resultado.", "No results.")}
                 </TableCell>
               </TableRow>
             )}

@@ -19,6 +19,8 @@ import {
   type FacilityOption,
   type FacilityType,
 } from "./facilities";
+import { useT } from "../../../i18n/store";
+import type { Localized } from "../../../i18n/locale";
 
 export interface FacilitiesPopupProps {
   open: boolean;
@@ -31,16 +33,17 @@ export interface FacilitiesPopupProps {
   isMulti?: boolean;
 }
 
-const LEVELS: { value: FacilityType; label: string }[] = [
-  { value: "province", label: "Província" },
-  { value: "district", label: "Distrito" },
-  { value: "clinic", label: "Unidade Sanitária" },
+const LEVELS: { value: FacilityType; label: Localized }[] = [
+  { value: "province", label: { pt: "Província", en: "Province" } },
+  { value: "district", label: { pt: "Distrito", en: "District" } },
+  { value: "clinic", label: { pt: "Unidade Sanitária", en: "Health Facility" } },
 ];
 
 /** Minimals segmented control: grey track, the chosen level on a white pill. */
 function LevelPicker({ value, onChange }: { value: FacilityType; onChange: (level: FacilityType) => void }) {
+  const t = useT();
   return (
-    <div role="radiogroup" aria-label="Nível" className={cn(SEGMENTED_TRACK, "justify-self-start")}>
+    <div role="radiogroup" aria-label={t("Nível", "Level")} className={cn(SEGMENTED_TRACK, "justify-self-start")}>
       {LEVELS.map((level) => (
         <button
           key={level.value}
@@ -50,7 +53,7 @@ function LevelPicker({ value, onChange }: { value: FacilityType; onChange: (leve
           onClick={() => onChange(level.value)}
           className={cn(SEGMENTED_ITEM, "h-8 text-sm", value === level.value && SEGMENTED_ITEM_ACTIVE)}
         >
-          {level.label}
+          {t(level.label)}
         </button>
       ))}
     </div>
@@ -65,6 +68,7 @@ type Loaded = { districts: FacilityOption[]; clinics: FacilityOption[] };
  * is the last list the user changed, with the chosen level and dates.
  */
 export function FacilitiesPopup({ open, handleSubmit, initialDates, onClose, defaultFacilityType, isMulti }: FacilitiesPopupProps) {
+  const t = useT();
   const [level, setLevel] = useState<FacilityType>(defaultFacilityType || "province");
   const [provinces, setProvinces] = useState<FacilityOption[]>([]);
   const [districts, setDistricts] = useState<FacilityOption[]>([]);
@@ -89,7 +93,7 @@ export function FacilitiesPopup({ open, handleSubmit, initialDates, onClose, def
         if (cancelled) return;
         setLoaded((prev) => ({ ...prev, ...Object.fromEntries(results) }));
       })
-      .catch(() => !cancelled && setError("Não foi possível carregar a lista de unidades sanitárias."))
+      .catch(() => !cancelled && setError("load"))
       .finally(() => !cancelled && setLoading(false));
     return () => {
       cancelled = true;
@@ -101,7 +105,7 @@ export function FacilitiesPopup({ open, handleSubmit, initialDates, onClose, def
 
   const pick = (options: Option[]) => options as FacilityOption[];
   const limit = isMulti ? undefined : 1;
-  const placeholder = (text: string) => (loading ? "A carregar..." : text);
+  const placeholder = (text: string) => (loading ? t("A carregar...", "Loading...") : text);
 
   const close = () => onClose?.();
 
@@ -109,8 +113,8 @@ export function FacilitiesPopup({ open, handleSubmit, initialDates, onClose, def
     <Dialog open={open} onOpenChange={(next) => !next && close()}>
       <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Filtrar por Unidade Sanitária</DialogTitle>
-          <DialogDescription>Escolha o nível, as unidades e o período do relatório.</DialogDescription>
+          <DialogTitle>{t("Filtrar por Unidade Sanitária", "Filter by Health Facility")}</DialogTitle>
+          <DialogDescription>{t("Escolha o nível, as unidades e o período do relatório.", "Choose the level, the facilities and the period of the report.")}</DialogDescription>
         </DialogHeader>
 
         <LevelPicker value={level} onChange={setLevel} />
@@ -118,14 +122,14 @@ export function FacilitiesPopup({ open, handleSubmit, initialDates, onClose, def
         <div className="grid gap-4 md:grid-cols-[7fr_5fr]">
           <div className="flex flex-col gap-4">
             <div className="*:not-first:mt-2">
-              <Label className={DIALOG_LABEL}>Província</Label>
+              <Label className={DIALOG_LABEL}>{t("Província", "Province")}</Label>
               <MultipleSelector
                 value={provinces}
                 defaultOptions={PROVINCES}
                 maxSelected={limit}
-                placeholder="Todas as Províncias"
+                placeholder={t("Todas as Províncias", "All Provinces")}
                 hidePlaceholderWhenSelected
-                emptyIndicator={<p className="text-center text-sm">Nenhuma Província encontrada</p>}
+                emptyIndicator={<p className="text-center text-sm">{t("Nenhuma Província encontrada", "No Province found")}</p>}
                 onChange={(options) => {
                   const next = pick(options);
                   setProvinces(next);
@@ -137,15 +141,15 @@ export function FacilitiesPopup({ open, handleSubmit, initialDates, onClose, def
             </div>
             {level !== "province" && (
               <div className="*:not-first:mt-2">
-                <Label className={DIALOG_LABEL}>Distrito</Label>
+                <Label className={DIALOG_LABEL}>{t("Distrito", "District")}</Label>
                 <MultipleSelector
                   value={districts}
                   options={districtOptions}
                   maxSelected={limit}
                   disabled={loading}
-                  placeholder={placeholder("Todos os Distritos")}
+                  placeholder={placeholder(t("Todos os Distritos", "All Districts"))}
                   hidePlaceholderWhenSelected
-                  emptyIndicator={<p className="text-center text-sm">Nenhum Distrito encontrado</p>}
+                  emptyIndicator={<p className="text-center text-sm">{t("Nenhum Distrito encontrado", "No District found")}</p>}
                   onChange={(options) => {
                     const next = pick(options);
                     setDistricts(next);
@@ -157,15 +161,15 @@ export function FacilitiesPopup({ open, handleSubmit, initialDates, onClose, def
             )}
             {level === "clinic" && (
               <div className="*:not-first:mt-2">
-                <Label className={DIALOG_LABEL}>Unidade Sanitária</Label>
+                <Label className={DIALOG_LABEL}>{t("Unidade Sanitária", "Health Facility")}</Label>
                 <MultipleSelector
                   value={clinics}
                   options={clinicOptions}
                   maxSelected={limit}
                   disabled={loading}
-                  placeholder={placeholder("Todas as Unidades Sanitárias")}
+                  placeholder={placeholder(t("Todas as Unidades Sanitárias", "All Health Facilities"))}
                   hidePlaceholderWhenSelected
-                  emptyIndicator={<p className="text-center text-sm">Nenhuma Unidade Sanitária encontrada</p>}
+                  emptyIndicator={<p className="text-center text-sm">{t("Nenhuma Unidade Sanitária encontrada", "No Health Facility found")}</p>}
                   onChange={(options) => {
                     const next = pick(options);
                     setClinics(next);
@@ -174,14 +178,18 @@ export function FacilitiesPopup({ open, handleSubmit, initialDates, onClose, def
                 />
               </div>
             )}
-            {error && <p className="text-sm text-[#B71D18] dark:text-[#FFAC82]">{error}</p>}
+            {error && (
+              <p className="text-sm text-[#B71D18] dark:text-[#FFAC82]">
+                {t("Não foi possível carregar a lista de unidades sanitárias.", "Could not load the list of health facilities.")}
+              </p>
+            )}
           </div>
           <DateRangeField value={dates} onChange={setDates} />
         </div>
 
         <DialogFooter className="pt-2">
           <button type="button" className={DIALOG_BUTTON_OUTLINE} onClick={close}>
-            Cancelar
+            {t("Cancelar", "Cancel")}
           </button>
           <button
             type="button"
@@ -191,7 +199,7 @@ export function FacilitiesPopup({ open, handleSubmit, initialDates, onClose, def
               close();
             }}
           >
-            Aplicar
+            {t("Aplicar", "Apply")}
           </button>
         </DialogFooter>
       </DialogContent>

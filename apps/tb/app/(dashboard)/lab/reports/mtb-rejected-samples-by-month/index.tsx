@@ -36,6 +36,9 @@ import { exportChartToExcel } from "./excel-export-utils";
 import { exportChart } from "./chart-export-utils";
 import Docs from "./docs";
 import { useAuth, useUser } from "@clerk/nextjs";
+import { useI18n, getLocale } from "@repo/design_system/i18n/store";
+import { tr } from "@repo/design_system/i18n/locale";
+import { MONTHS } from "@repo/design_system/i18n/format";
 
 // ============================================================================
 // TYPES
@@ -63,6 +66,7 @@ export default function MTBRejectedSamplesByMonth() {
   // State
   const { user } = useUser();
   const { getToken } = useAuth();
+  const { locale, t } = useI18n();
   // ============================================================================
   // STATE
   // ============================================================================
@@ -99,14 +103,14 @@ export default function MTBRejectedSamplesByMonth() {
         const formatDate = (dateString: string) => {
             const date = new Date(dateString);
             const day = date.getDate().toString().padStart(2, '0');
-            const month = date.toLocaleDateString('pt-BR', { month: 'long' });
+            const month = MONTHS[locale][date.getMonth()];
             const year = date.getFullYear();
-            return `${day} de ${month} de ${year}`;
+            return locale === "en" ? `${day} ${month} ${year}` : `${day} de ${month} de ${year}`;
         };
 
         const formattedStartDate = formatDate(startDate);
         const formattedEndDate = formatDate(endDate);
-        const dateRange = periodLabel(startDate, endDate, () => `${formattedStartDate} à ${formattedEndDate}`);
+        const dateRange = periodLabel(startDate, endDate, () => `${formattedStartDate} ${t("à", "to")} ${formattedEndDate}`, undefined, locale);
 
         if (clickedLabels.length === 0) {
             return dateRange;
@@ -114,16 +118,16 @@ export default function MTBRejectedSamplesByMonth() {
 
         const labelsText = clickedLabels.join(' → ');
         return `${dateRange} | ${labelsText}`;
-    }, [reportState, clickedLabels]);
+    }, [reportState, clickedLabels, locale, t]);
 
     const chartData = useMemo(() => 
-        prepareChartData(reportState.data), 
-        [reportState.data]
+        prepareChartData(reportState.data, locale), 
+        [reportState.data, locale]
       );
 
     const reportName = useMemo(() => 
-        getReportName(reportState.activeTab), 
-        [reportState.activeTab]
+        getReportName(reportState.activeTab, locale), 
+        [reportState.activeTab, locale]
     );
 
   // ============================================================================
@@ -156,7 +160,7 @@ export default function MTBRejectedSamplesByMonth() {
         error: null 
       }));
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Ocorreu um erro";
+      const errorMessage = error instanceof Error ? error.message : tr(getLocale(), "Ocorreu um erro", "An error occurred");
       setReportState(prev => ({ 
         ...prev, 
         loading: false,
@@ -319,13 +323,14 @@ export default function MTBRejectedSamplesByMonth() {
       await exportChartToExcel(
           chartData,
           reportState,
-          DEFAULTS.REPORT_NAME,
-          getLabProperty
+          t(DEFAULTS.REPORT_NAME, DEFAULTS.REPORT_NAME_EN),
+          getLabProperty,
+          locale
       );
     } catch (error) {
         console.error("Failed to export to Excel:", error);
     }
-  }, [chartData, reportState]);
+  }, [chartData, reportState, t, locale]);
 
   // ============================================================================
   // MEMOIZED VALUES (moved after function definitions)
@@ -335,22 +340,22 @@ export default function MTBRejectedSamplesByMonth() {
     {
       action: handleExportToExcel,
       icon: <PiMicrosoftExcelLogoFill size={20} />,
-      label: "Exportar para Excel",
+      label: t("Exportar para Excel", "Export to Excel"),
       type: "primary" as const
     },
     {
       action: handleExportToImage,
       icon: <IoImageOutline size={20} />,
-      label: "Exportar imagem",
+      label: t("Exportar imagem", "Export image"),
       type: "primary" as const
     },
     {
       action: handleRestart,
       icon: <VscDebugRestart size={20} />,
-      label: "Reiniciar o relatorio",
+      label: t("Reiniciar o relatório", "Reset report"),
       type: "primary" as const
     },
-  ], [handleExportToExcel, handleExportToImage, handleRestart]);
+  ], [handleExportToExcel, handleExportToImage, handleRestart, t]);
 
   // ============================================================================
   // EFFECTS

@@ -1,3 +1,7 @@
+import { tr, type Locale } from '@repo/design_system/i18n/locale';
+import { formatLongDate } from '@repo/design_system/i18n/format';
+import { MENU_LABELS } from '../i18n';
+
 // API Configuration
 export const API_CONFIG = {
   ENDPOINT: `${process.env.NEXT_PUBLIC_OPENLDR_API}/tb/gx/summary/positivity_by_month/`,
@@ -11,8 +15,8 @@ export const DEFAULTS = {
   TIME_INTERVAL: getLastTwelveMonths(),
   ACTIVE_TAB: 'ultra' as ActiveTab,
   REPORT_NAME: {
-    ULTRA: 'Relatório de Amostras Testadas por Mês - Ultra',
-    XDR: 'Relatório de Amostras Testadas por Mês - XDR'
+    ULTRA: { pt: 'Relatório de Amostras Testadas por Mês - Ultra', en: 'Tested Samples by Month - Ultra' },
+    XDR: { pt: 'Relatório de Amostras Testadas por Mês - XDR', en: 'Tested Samples by Month - XDR' }
   }
 };
 
@@ -20,7 +24,7 @@ export const DEFAULTS = {
 export const CHART_CONFIG = {
   CHART_ID: 'mtb-xpert-ultra-chart',
   HEIGHT: 350,
-  Y_LABEL: 'Número de Casos',
+  Y_LABEL: { pt: 'Número de Casos', en: 'Number of cases' },
   COLORS: {
     ULTRA: ['#10b981', '#ef4444', '#f59e0b', '#6b7280'],
     XDR: ['#059669', '#dc2626', '#d97706', '#4b5563']
@@ -29,17 +33,19 @@ export const CHART_CONFIG = {
 
 // UI Configuration
 export const UI_CONFIG = {
-  LOADING_MESSAGE: 'Carregando dados...',
+  MENU: MENU_LABELS,
+  RESTART_LABEL: { pt: 'Reiniciar o relatório', en: 'Reset report' },
+  LOADING_MESSAGE: { pt: 'Carregando dados...', en: 'Loading data...' },
   ERROR_MESSAGES: {
-    NETWORK: 'Erro de rede. Verifique sua conexão.',
-    TIMEOUT: 'Tempo limite excedido. Tente novamente.',
-    SERVER: 'Erro do servidor. Tente novamente mais tarde.',
-    NOT_FOUND: 'Dados não encontrados.',
-    GENERIC: 'Ocorreu um erro inesperado.'
+    NETWORK: { pt: 'Erro de rede. Verifique sua conexão.', en: 'Network error. Check your connection.' },
+    TIMEOUT: { pt: 'Tempo limite excedido. Tente novamente.', en: 'Request timed out. Please try again.' },
+    SERVER: { pt: 'Erro do servidor. Tente novamente mais tarde.', en: 'Server error. Please try again later.' },
+    NOT_FOUND: { pt: 'Dados não encontrados.', en: 'No data found.' },
+    GENERIC: { pt: 'Ocorreu um erro inesperado.', en: 'An unexpected error occurred.' }
   },
   SUCCESS_MESSAGES: {
-    EXCEL_EXPORT: 'Dados exportados para Excel com sucesso!',
-    IMAGE_EXPORT: 'Gráfico exportado como imagem com sucesso!'
+    EXCEL_EXPORT: { pt: 'Dados exportados para Excel com sucesso!', en: 'Data exported to Excel successfully!' },
+    IMAGE_EXPORT: { pt: 'Gráfico exportado como imagem com sucesso!', en: 'Chart exported as image successfully!' }
   }
 };
 
@@ -101,19 +107,10 @@ export function getGenexpertResultType(activeTab: ActiveTab): string {
   return activeTab === 'ultra' ? 'Ultra 6 Cores' : 'XDR 10 Cores';
 }
 
-export function formatDateInPortuguese(date: Date): string {
-  const months = [
-    'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
-    'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'
-  ];
-  
-  const day = date.getDate();
-  const month = months[date.getMonth()];
-  const year = date.getFullYear();
-  
-  return `${day} de ${month} de ${year}`;
+export function formatDateInPortuguese(date: Date, locale: Locale = 'pt'): string {
+  return formatLongDate(date, locale);
 }
 
-export function getReportName(activeTab: ActiveTab): string {
-  return activeTab === 'ultra' ? DEFAULTS.REPORT_NAME.ULTRA : DEFAULTS.REPORT_NAME.XDR;
+export function getReportName(activeTab: ActiveTab, locale: Locale = 'pt'): string {
+  return tr(locale, activeTab === 'ultra' ? DEFAULTS.REPORT_NAME.ULTRA : DEFAULTS.REPORT_NAME.XDR);
 }

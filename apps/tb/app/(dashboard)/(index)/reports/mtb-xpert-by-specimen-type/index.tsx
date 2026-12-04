@@ -1,5 +1,4 @@
 import { MainCard } from "@repo/design_system/app/organisms/cards/MainCard";
-import { periodLabel } from "@repo/design_system/lib/period";
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { HiOutlineDocumentText } from "react-icons/hi";
 import { IoImageOutline } from "react-icons/io5";
@@ -11,6 +10,9 @@ import { Tabs, TabsContent } from "@repo/design_system/components/ui/tabs";
 import { SegmentedTabsList, SegmentedTabsTrigger } from "@repo/design_system/components/ui/segmented-tabs";
 import { useAuth, useUser } from "@clerk/nextjs";
 import Docs from "./docs";
+import { useI18n, getLocale } from "@repo/design_system/i18n/store";
+import { tr } from "@repo/design_system/i18n/locale";
+import { periodSubtitle, rangeJoiner } from "../i18n";
 
 // Import utilities and constants
 import {
@@ -43,6 +45,7 @@ import { exportChart } from './chart-export-utils';
 export function MTBXpertBySpecimenType() {
   const { user } = useUser();
   const { getToken } = useAuth();
+  const { locale, t } = useI18n();
 
   // ============================================================================
   // STATE
@@ -59,18 +62,18 @@ export function MTBXpertBySpecimenType() {
   // MEMOIZED VALUES
   // ============================================================================
   const subtitle = useMemo(() => {
-    const startDate = formatDateInPortuguese(reportState.timeInterval.startDate);
-    const endDate = formatDateInPortuguese(reportState.timeInterval.endDate);
-    return `${startDate} à ${endDate}`;
-  }, [reportState.timeInterval]);
+    const startDate = formatDateInPortuguese(reportState.timeInterval.startDate, locale);
+    const endDate = formatDateInPortuguese(reportState.timeInterval.endDate, locale);
+    return `${startDate} ${rangeJoiner(locale)} ${endDate}`;
+  }, [reportState.timeInterval, locale]);
 
   const reportName = useMemo(() => {
-    return getReportName(reportState.activeTab);
-  }, [reportState]);
+    return getReportName(reportState.activeTab, locale);
+  }, [reportState, locale]);
 
   const chartData = useMemo(() => {
-    return prepareChartData(reportState.data);
-  }, [reportState.data]);
+    return prepareChartData(reportState.data, locale);
+  }, [reportState.data, locale]);
 
 
   // ============================================================================
@@ -93,7 +96,7 @@ export function MTBXpertBySpecimenType() {
         error: null,
       }));
     } catch (error: any) {
-      const errorMessage = formatErrorMessage(error);
+      const errorMessage = formatErrorMessage(error, getLocale());
       setReportState(prev => ({
         ...prev,
         loading: false,
@@ -109,7 +112,7 @@ export function MTBXpertBySpecimenType() {
   const handleExportToExcel = useCallback(() => {
     try {
       if (!reportState.data || reportState.data.length === 0) {
-        throw new Error('Nenhum dado disponível para exportação');
+        throw new Error(tr(getLocale(), 'Nenhum dado disponível para exportação', 'No data available for export'));
       }
 
       exportSpecimenTypeToExcel(reportState.data, reportName, subtitle);
@@ -117,7 +120,7 @@ export function MTBXpertBySpecimenType() {
       console.error('Erro ao exportar para Excel:', error);
       setReportState(prev => ({
         ...prev,
-        error: error.message || 'Erro ao exportar dados para Excel'
+        error: error.message || tr(getLocale(), 'Erro ao exportar dados para Excel', 'Error exporting data to Excel')
       }));
     }
   }, [reportState.data, reportName, subtitle]);
@@ -125,7 +128,7 @@ export function MTBXpertBySpecimenType() {
   const handleExportToImage = useCallback(async () => {
     try {
       if (!reportState.data || reportState.data.length === 0) {
-        throw new Error('Nenhum dado disponível para exportação');
+        throw new Error(tr(getLocale(), 'Nenhum dado disponível para exportação', 'No data available for export'));
       }
 
       const timestamp = new Date().toISOString().split('T')[0];
@@ -136,7 +139,7 @@ export function MTBXpertBySpecimenType() {
       console.error('Erro ao exportar imagem:', error);
       setReportState(prev => ({
         ...prev,
-        error: error.message || 'Erro ao exportar gráfico como imagem'
+        error: error.message || tr(getLocale(), 'Erro ao exportar gráfico como imagem', 'Error exporting chart as image')
       }));
     }
   }, [reportState.data, reportName]);
@@ -178,22 +181,22 @@ export function MTBXpertBySpecimenType() {
     {
       action: handleExportToExcel,
       icon: <PiMicrosoftExcelLogoFill size={20} />,
-      label: 'Exportar para Excel',
+      label: t(UI_CONFIG.MENU.EXPORT_EXCEL),
       type: 'primary' as const
     },
     {
       action: handleExportToImage,
       icon: <IoImageOutline size={20} />,
-      label: 'Exportar imagem',
+      label: t(UI_CONFIG.MENU.EXPORT_IMAGE),
       type: 'primary' as const
     },
     {
       action: handleRestart,
       icon: <VscDebugRestart size={20} />,
-      label: 'Reiniciar o relatório',
+      label: t(UI_CONFIG.MENU.RESTART),
       type: 'primary' as const
     },
-  ], [handleExportToExcel, handleExportToImage, handleRestart]);
+  ], [handleExportToExcel, handleExportToImage, handleRestart, t]);
 
   // ============================================================================
   // EFFECTS
@@ -220,7 +223,7 @@ export function MTBXpertBySpecimenType() {
         id={UI_CONFIG.MAIN_CARD.ID}
         loading={reportState.loading}
         reportType={UI_CONFIG.MAIN_CARD.REPORT_TYPE}
-        subtitle={periodLabel(reportState.timeInterval.startDate, reportState.timeInterval.endDate, () => subtitle)}
+        subtitle={periodSubtitle(reportState.timeInterval.startDate, reportState.timeInterval.endDate, () => subtitle, locale)}
         title={reportName}
         user={{
           email: user?.emailAddresses[0]?.emailAddress,
@@ -254,7 +257,7 @@ export function MTBXpertBySpecimenType() {
                 labels={chartData.labels}
                 onClick={() => {}} // No drill-down functionality for this report
                 series={chartData.series}
-                yLabel={CHART_CONFIG.Y_LABEL}
+                yLabel={t(CHART_CONFIG.Y_LABEL)}
                 colors={[...CHART_CONFIG.COLORS]}
               />
             </TabsContent>

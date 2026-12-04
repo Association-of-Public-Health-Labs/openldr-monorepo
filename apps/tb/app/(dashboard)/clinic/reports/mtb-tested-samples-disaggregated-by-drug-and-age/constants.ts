@@ -1,3 +1,4 @@
+import type { Localized } from "@repo/design_system/i18n/locale";
 import { getLastTwelveMonths, FacilityType } from "./actions";
 
 // Import design system chart colors for consistency
@@ -28,14 +29,14 @@ export const DEFAULTS = {
   FACILITY_TYPE: "province" as FacilityType,
   DRUG: "Rifampicin",
   DISAGGREGATION: false,
-  REPORT_NAME: "Relatório de Sensibilidade aos Medicamentos por Idade",
+  REPORT_NAME: { pt: "Relatório de Sensibilidade aos Medicamentos por Idade", en: "Drug Susceptibility by Age Report" } as Localized,
 } as const;
 
 // Chart Configuration
 export const CHART_CONFIG = {
   HEIGHT: 350,
   CHART_ID: "clinic_tested_samples_disaggregated_by_drug_and_age_chart",
-  SERIES_NAME: "Sensibilidade aos Medicamentos por Idade",
+  SERIES_NAME: { pt: "Sensibilidade aos Medicamentos por Idade", en: "Drug Susceptibility by Age" } as Localized,
   COLORS: chartTheme.theme1,
   SERIES_COLORS: {
     MTB_DETECTADO: chartTheme.theme1[0], // #f54a00 (orange-red)
@@ -50,3 +51,14 @@ export const ENDPOINT = API_CONFIG.BASE_URL;
 export const DEFAULT_TIME_INTERVAL = DEFAULTS.TIME_INTERVAL;
 export const DEFAULT_FACILITY_TYPE = DEFAULTS.FACILITY_TYPE;
 export const DEFAULT_DRUG = DEFAULTS.DRUG;
+
+// Drug selector: API value and display name
+export const DRUG_OPTIONS: ReadonlyArray<{ value: string; label: Localized }> = [
+  { value: "Rifampicin", label: { pt: "Rifampicina", en: "Rifampicin" } },
+  { value: "Amikacina", label: { pt: "Amikacina", en: "Amikacin" } },
+  { value: "Capreomicin", label: { pt: "Capreomicina", en: "Capreomycin" } },
+  { value: "Ethionamida", label: { pt: "Ethionamida", en: "Ethionamide" } },
+  { value: "Kanamicin", label: { pt: "Kanamicina", en: "Kanamycin" } },
+  { value: "Isoniazid", label: { pt: "Isoniazida", en: "Isoniazid" } },
+  { value: "Fluoroquinolona", label: { pt: "Fluoroquinolona", en: "Fluoroquinolone" } },
+];

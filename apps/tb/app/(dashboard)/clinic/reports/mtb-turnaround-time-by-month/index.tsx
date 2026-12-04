@@ -6,7 +6,9 @@ import { PiMicrosoftExcelLogoFill } from "react-icons/pi";
 import { IoImageOutline } from "react-icons/io5";
 import { VscDebugRestart } from "react-icons/vsc";
 import { MainCard } from "@repo/design_system/app/organisms/cards/MainCard";
-import { periodLabel } from "@repo/design_system/lib/period";
+import { useI18n, getLocale } from "@repo/design_system/i18n/store";
+import { tr } from "@repo/design_system/i18n/locale";
+import { reportPeriodLabel, formatReportDateRange } from "../shared/i18n";
 import { Tabs, TabsContent } from "@repo/design_system/components/ui/tabs";
 import { SegmentedTabsList, SegmentedTabsTrigger } from "@repo/design_system/components/ui/segmented-tabs";
 import { DEFAULTS, CHART_CONFIG, UI_CONFIG } from "./constants";
@@ -42,6 +44,7 @@ interface ReportState {
 export default function MTBTurnaroundTimeByMonth() {
     const { user } = useUser();
     const { getToken } = useAuth();
+    const { locale, t } = useI18n();
 
     const [reportState, setReportState] = useState<ReportState>({
         data: [],
@@ -58,28 +61,20 @@ export default function MTBTurnaroundTimeByMonth() {
 
     const dynamicSubtitle = useMemo(() => {
         const { startDate, endDate } = reportState.timeInterval;
-        const formatDate = (dateString: string) => {
-            const date = new Date(dateString);
-            const day = date.getDate().toString().padStart(2, '0');
-            const month = date.toLocaleDateString('pt-BR', { month: 'long' });
-            const year = date.getFullYear();
-            return `${day} de ${month} de ${year}`;
-        };
-
-        const dateRange = periodLabel(startDate, endDate, (s, e) => `${formatDate(s)} à ${formatDate(e)}`);
+        const dateRange = reportPeriodLabel(startDate, endDate, locale);
 
         if (clickedLabels.length === 0) return dateRange;
 
         const labelsText = clickedLabels.join(' → ');
         return `${dateRange} | ${labelsText}`;
-    }, [reportState.timeInterval, clickedLabels]);
+    }, [reportState.timeInterval, clickedLabels, locale]);
 
     const chartData = useMemo(() =>
-        prepareChartData(reportState.data),
-        [reportState.data]
+        prepareChartData(reportState.data, locale),
+        [reportState.data, locale]
     );
 
-    const reportName = useMemo(() => getReportName(reportState.activeTab), [reportState.activeTab]);
+    const reportName = useMemo(() => getReportName(reportState.activeTab, locale), [reportState.activeTab, locale]);
 
     const fetchDataFromApi = useCallback(async (
         startDate: string,
@@ -108,7 +103,7 @@ export default function MTBTurnaroundTimeByMonth() {
                 error: null
             }));
         } catch (error) {
-            const errorMessage = error instanceof Error ? error.message : "Ocorreu um erro";
+            const errorMessage = error instanceof Error ? error.message : tr(getLocale(), "Ocorreu um erro", "An error occurred");
             setReportState(prev => ({
                 ...prev,
                 loading: false,
@@ -186,25 +181,17 @@ export default function MTBTurnaroundTimeByMonth() {
 
     const handleExportToExcel = useCallback(async () => {
         try {
-            await exportChartToExcel(reportState.data, reportName, dynamicSubtitle);
+            await exportChartToExcel(reportState.data, reportName, dynamicSubtitle, locale);
         } catch (error) {
             console.error("Failed to export to Excel:", error);
         }
-    }, [reportState.data, reportName, dynamicSubtitle]);
+    }, [reportState.data, reportName, dynamicSubtitle, locale]);
 
     const handleExportToImage = useCallback(async () => {
         try {
             const { startDate, endDate } = reportState.timeInterval;
-            const formatDate = (dateString: string) => {
-                const date = new Date(dateString);
-                const day = date.getDate().toString().padStart(2, '0');
-                const month = date.toLocaleDateString('pt-BR', { month: 'long' });
-                const year = date.getFullYear();
-                return `${day} de ${month} de ${year}`;
-            };
-
-            const dateRange = `${formatDate(startDate)} à ${formatDate(endDate)}`;
-            const fileName = `${DEFAULTS.REPORT_NAME}_${dateRange}`;
+            const dateRange = formatReportDateRange(startDate, endDate, locale);
+            const fileName = `${t(DEFAULTS.REPORT_NAME)}_${dateRange}`;
 
             await exportChart({
                 chartId: CHART_CONFIG.CHART_ID,
@@ -213,28 +200,28 @@ export default function MTBTurnaroundTimeByMonth() {
         } catch (error) {
             console.error("Failed to export chart:", error);
         }
-    }, [reportState.timeInterval]);
+    }, [reportState.timeInterval, locale, t]);
 
     const mainCardOptions = useMemo(() => [
         {
             action: handleExportToExcel,
             icon: <PiMicrosoftExcelLogoFill size={20} />,
-            label: UI_CONFIG.EXPORT_OPTIONS.EXCEL_LABEL,
+            label: t(UI_CONFIG.EXPORT_OPTIONS.EXCEL_LABEL),
             type: "primary" as const
         },
         {
             action: handleExportToImage,
             icon: <IoImageOutline size={20} />,
-            label: UI_CONFIG.EXPORT_OPTIONS.IMAGE_LABEL,
+            label: t(UI_CONFIG.EXPORT_OPTIONS.IMAGE_LABEL),
             type: "primary" as const
         },
         {
             action: handleRestart,
             icon: <VscDebugRestart size={20} />,
-            label: UI_CONFIG.EXPORT_OPTIONS.RESTART_LABEL,
+            label: t(UI_CONFIG.EXPORT_OPTIONS.RESTART_LABEL),
             type: "primary" as const
         },
-    ], [handleRestart, handleExportToExcel, handleExportToImage]);
+    ], [handleRestart, handleExportToExcel, handleExportToImage, t]);
 
     useEffect(() => {
         fetchDataFromApi(
@@ -263,7 +250,7 @@ export default function MTBTurnaroundTimeByMonth() {
             labType={UI_CONFIG.MAIN_CARD_OPTIONS.LAB_TYPE}
             loading={reportState.loading}
             reportType={UI_CONFIG.MAIN_CARD_OPTIONS.REPORT_TYPE}
-            subtitle={dynamicSubtitle || UI_CONFIG.MAIN_CARD_OPTIONS.SUBTITLE}
+            subtitle={dynamicSubtitle || t(UI_CONFIG.MAIN_CARD_OPTIONS.SUBTITLE)}
             title={reportName}
             user={{
                 email: user?.emailAddresses[0]?.emailAddress,
@@ -295,7 +282,7 @@ export default function MTBTurnaroundTimeByMonth() {
                             height={CHART_CONFIG.HEIGHT}
                             labels={chartData.labels}
                             series={chartData.series}
-                            yLabel={CHART_CONFIG.Y_LABEL}
+                            yLabel={t(CHART_CONFIG.Y_LABEL)}
                             colors={[...CHART_CONFIG.COLORS]}
                             onClick={handleChartClick}
                         />

@@ -2,6 +2,7 @@ import { transportEndpoints } from "@repo/design_system/lib/report/transport/dat
 import type { Params } from "@repo/design_system/lib/report/params";
 import type { TransportIds, TransportLabels } from "@repo/design_system/app/organisms/report/transport/labels";
 import type { ReportsLabels } from "@repo/design_system/app/organisms/report/transport/reports-drawer";
+import type { Locale } from "@repo/design_system/i18n/locale";
 import { EID_BASE } from "@/lib/eid/api";
 
 export const IDS: TransportIds = {
@@ -25,6 +26,21 @@ export const LABELS = {
   SELECT_TITLE: "Seleccione uma área",
   SELECT_TEXT: "Clique numa província para ver os distritos, e num distrito para ver as unidades sanitárias.",
 } as const satisfies TransportLabels;
+
+export const LABELS_EN: TransportLabels = {
+  PAGE_TITLE: "Sample Transport Monitoring",
+  LEG: "Collection to laboratory reception",
+  MAP_TITLE: "Sample transport time",
+  PROVINCE_HINT: "Click a province to see its districts",
+  DISTRICT_HINT: "Click a district to see its health facilities",
+  OTHER_DISTRICT_HINT: "Click another district to see it",
+  CLICK_HINT: "Click to see the districts",
+  SELECT_TITLE: "Select an area",
+  SELECT_TEXT: "Click a province to see its districts, and a district to see its health facilities.",
+};
+
+/** LABELS in `locale` (one stable object per locale). */
+export const labelsFor = (locale: Locale): TransportLabels => (locale === "en" ? LABELS_EN : LABELS);
 
 /**
  * Conventional laboratories only (user decision, 2026-10-28): every transport request sends the API value
@@ -53,3 +69,24 @@ export const REPORTS = {
   FILE: "ficheiro disponível",
   FILES: "ficheiros disponíveis",
 } as const satisfies ReportsLabels;
+
+export const REPORTS_EN: ReportsLabels = {
+  BUTTON_OVERLINE: "Reports",
+  BUTTON: "Weekly (Excel)",
+  TITLE: "Weekly reports",
+  SUBTITLE: "Early infant diagnosis turnaround time reports in Excel, generated every week.",
+  SEARCH: "Search week or month",
+  WEEK: "Week",
+  LATEST: "Latest",
+  UPDATED: "updated on",
+  DOWNLOAD: "Download",
+  NO_LINK: "Report not available",
+  EMPTY: "There are no weekly reports yet.",
+  NO_MATCH: "No report matches the search.",
+  ERROR: "Could not load the reports.",
+  FILE: "file available",
+  FILES: "files available",
+};
+
+/** REPORTS in `locale` (one stable object per locale). */
+export const reportsFor = (locale: Locale): ReportsLabels => (locale === "en" ? REPORTS_EN : REPORTS);

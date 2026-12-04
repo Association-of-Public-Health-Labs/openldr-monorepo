@@ -1,4 +1,5 @@
 import { monthLabel } from "./dates";
+import type { Locale } from "../../i18n/locale";
 import { mean, pct, sum, trendOf, type MonthPair } from "./format";
 import type { Cell, ExcelSheet } from "./export/excel";
 
@@ -45,13 +46,13 @@ export function completeIndices(months: Month[], today = new Date(), start?: str
 /** Highest (or lowest) complete month; ties go to the earliest. */
 type MonthValue = { value: number; label: string } | null;
 
-function extreme(input: KpiDetailInput, indices: number[], pick: "max" | "min"): MonthValue {
+function extreme(input: KpiDetailInput, indices: number[], pick: "max" | "min", locale: Locale): MonthValue {
   let best: number | null = null;
   for (const i of indices) {
     const v = input.data[i];
     if (best === null || (pick === "max" ? v > input.data[best] : v < input.data[best])) best = i;
   }
-  return best === null ? null : { value: input.data[best], label: monthLabel(input.months[best].year, input.months[best].month) };
+  return best === null ? null : { value: input.data[best], label: monthLabel(input.months[best].year, input.months[best].month, locale) };
 }
 
 function monthFigure(label: string, m: MonthValue, format: (v: number) => string): KpiFigure {
@@ -59,46 +60,53 @@ function monthFigure(label: string, m: MonthValue, format: (v: number) => string
 }
 
 /** The strip's figures for a tile; only complete months reach the mean, the highs and the lows. */
-export function kpiFigures(input: KpiDetailInput, today = new Date()): KpiFigure[] {
+export function kpiFigures(input: KpiDetailInput, today = new Date(), locale: Locale = "pt"): KpiFigure[] {
   const done = completeIndices(input.months, today, input.start);
-  const high = extreme(input, done, "max");
-  const low = extreme(input, done, "min");
+  const high = extreme(input, done, "max", locale);
+  const low = extreme(input, done, "min", locale);
   const { format } = input;
+  const t = (pt: string, en: string) => (locale === "en" ? en : pt);
 
   if (input.kind === "rate") {
     return [
-      { label: "Taxa do período", value: format(input.value), note: "média das taxas mensais" },
-      monthFigure("Melhor mês", high, format),
-      monthFigure("Pior mês", low, format),
-      { label: "Variação", value: trendOf(input.trend, "points")?.value ?? DASH, note: "vs mês anterior" },
+      { label: t("Taxa do período", "Period rate"), value: format(input.value), note: t("média das taxas mensais", "mean of the monthly rates") },
+      monthFigure(t("Melhor mês", "Best month"), high, format),
+      monthFigure(t("Pior mês", "Worst month"), low, format),
+      { label: t("Variação", "Change"), value: trendOf(input.trend, "points", { locale })?.value ?? DASH, note: t("vs mês anterior", "vs previous month") },
     ];
   }
   if (input.kind === "days") {
     return [
-      { label: "Média do período", value: format(input.value), note: "média dos meses" },
-      monthFigure("Mês mais rápido", low, format),
-      monthFigure("Mês mais lento", high, format),
+      { label: t("Média do período", "Period mean"), value: format(input.value), note: t("média dos meses", "mean of the months") },
+      monthFigure(t("Mês mais rápido", "Fastest month"), low, format),
+      monthFigure(t("Mês mais lento", "Slowest month"), high, format),
     ];
   }
 
   const figures: KpiFigure[] = [
-    { label: "Total do período", value: format(input.value) },
+    { label: t("Total do período", "Period total"), value: format(input.value) },
     {
-      label: "Média mensal",
+      label: t("Média mensal", "Monthly mean"),
       value: done.length ? format(Math.round(mean(done.map((i) => input.data[i])))) : DASH,
-      note: `${done.length} ${done.length === 1 ? "mês completo" : "meses completos"}`,
+      note: `${done.length} ${done.length === 1 ? t("mês completo", "complete month") : t("meses completos", "complete months")}`,
     },
-    monthFigure("Mês mais alto", high, format),
-    monthFigure("Mês mais baixo", low, format),
+    monthFigure(t("Mês mais alto", "Highest month"), high, format),
+    monthFigure(t("Mês mais baixo", "Lowest month"), low, format),
   ];
   if (input.share) figures.push({ label: input.share.label, value: `${pct(sum(input.data), sum(input.share.base))}%` });
   return figures;
 }
 
 /** Excel sheet: Mês, the value, then any extra columns, one row per month. */
-export function kpiSheet(valueHeader: string, labels: string[], data: number[], extra: { header: string; values: Cell[] }[] = []): ExcelSheet {
+export function kpiSheet(
+  valueHeader: string,
+  labels: string[],
+  data: number[],
+  extra: { header: string; values: Cell[] }[] = [],
+  locale: Locale = "pt",
+): ExcelSheet {
   return {
-    header: ["Mês", valueHeader, ...extra.map((c) => c.header)],
+    header: [locale === "en" ? "Month" : "Mês", valueHeader, ...extra.map((c) => c.header)],
     rows: labels.map((label, i) => [label, data[i] ?? null, ...extra.map((c) => c.values[i] ?? null)]),
   };
 }
@@ -109,8 +117,20 @@ const MONTH_NOTE: Record<KpiKind, string> = {
   days: "do mês mais rápido e mais lento",
 };
 
+const MONTH_NOTE_EN: Record<KpiKind, string> = {
+  count: "the monthly mean and the highest and lowest months",
+  rate: "the best and worst months",
+  days: "the fastest and slowest months",
+};
+
 /** The tile's own sentences, then the note on incomplete months in the kind's wording. */
-export function kpiDocs(kind: KpiKind, tile: string[]): string[] {
+export function kpiDocs(kind: KpiKind, tile: string[], locale: Locale = "pt"): string[] {
+  if (locale === "en") {
+    return [
+      ...tile,
+      `The current month and the first month, when the period does not start on the 1st, are incomplete: they appear in the chart but are left out of ${MONTH_NOTE_EN[kind]}; the trend compares the last two complete months.`,
+    ];
+  }
   return [
     ...tile,
     `O mês em curso e o primeiro mês, quando o período não começa no dia 1, estão incompletos: aparecem no gráfico, mas ficam fora ${MONTH_NOTE[kind]}; a tendência compara os dois últimos meses completos.`,

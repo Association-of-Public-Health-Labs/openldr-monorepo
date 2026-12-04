@@ -1,3 +1,6 @@
+import { tr, type Locale } from '@repo/design_system/i18n/locale';
+import { formatDateLong, MENU_LABELS } from '../i18n';
+
 // ============================================================================
 // API CONFIGURATION
 // ============================================================================
@@ -96,22 +99,12 @@ export const getGenexpertResultType = (activeTab: ActiveTab): string => {
   return activeTab === 'ultra' ? 'Ultra 6 Cores' : 'XDR 10 Cores';
 };
 
-export const formatDateInPortuguese = (dateString: string): string => {
-  const date = new Date(dateString);
-  const months = [
-    'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
-    'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'
-  ];
-  
-  const day = date.getDate();
-  const month = months[date.getMonth()];
-  const year = date.getFullYear();
-  
-  return `${day} de ${month} de ${year}`;
+export const formatDateInPortuguese = (dateString: string, locale: Locale = 'pt'): string => {
+  return formatDateLong(dateString, locale);
 };
 
-export const getReportName = (activeTab: ActiveTab): string => {
-  return activeTab === 'ultra' ? DEFAULTS.REPORT_NAME.ULTRA : DEFAULTS.REPORT_NAME.XDR;
+export const getReportName = (activeTab: ActiveTab, locale: Locale = 'pt'): string => {
+  return tr(locale, activeTab === 'ultra' ? DEFAULTS.REPORT_NAME.ULTRA : DEFAULTS.REPORT_NAME.XDR);
 };
 
 // ============================================================================
@@ -121,8 +114,8 @@ export const DEFAULTS = {
   ACTIVE_TAB: 'ultra' as ActiveTab,
   TIME_INTERVAL: getLastTwelveMonths(),
   REPORT_NAME: {
-    ULTRA: 'Relatório de Tipo de Amostras por Mês - Ultra',
-    XDR: 'Relatório de Tipo de Amostras por Mês - XDR',
+    ULTRA: { pt: 'Relatório de Tipo de Amostras por Mês - Ultra', en: 'Specimen Types by Month - Ultra' },
+    XDR: { pt: 'Relatório de Tipo de Amostras por Mês - XDR', en: 'Specimen Types by Month - XDR' },
   },
 } as const;
 
@@ -132,15 +125,15 @@ export const DEFAULTS = {
 export const CHART_CONFIG = {
   CHART_ID: 'mtb-specimen-type-chart',
   HEIGHT: 350,
-  Y_LABEL: 'Número de Casos',
+  Y_LABEL: { pt: 'Número de Casos', en: 'Number of cases' },
   COLORS: ['#f54a00', '#009689', '#104e64', '#ffba00', '#7B2D8E', '#7f7f7f'],
   SPECIMEN_TYPES: {
-    SPUTUM: { label: 'Expectoração', color: '#1f77b4' },
-    FECES: { label: 'Fezes', color: '#ff7f0e' },
-    URINE: { label: 'Urina', color: '#2ca02c' },
-    BLOOD: { label: 'Sangue', color: '#d62728' },
-    PLEURAL_FLUID: { label: 'Líquido Pleural', color: '#8e44ad' },
-    OTHER: { label: 'Outro', color: '#9467bd' },
+    SPUTUM: { label: { pt: 'Expectoração', en: 'Sputum' }, color: '#1f77b4' },
+    FECES: { label: { pt: 'Fezes', en: 'Stool' }, color: '#ff7f0e' },
+    URINE: { label: { pt: 'Urina', en: 'Urine' }, color: '#2ca02c' },
+    BLOOD: { label: { pt: 'Sangue', en: 'Blood' }, color: '#d62728' },
+    PLEURAL_FLUID: { label: { pt: 'Líquido Pleural', en: 'Pleural fluid' }, color: '#8e44ad' },
+    OTHER: { label: { pt: 'Outro', en: 'Other' }, color: '#9467bd' },
   },
 } as const;
 
@@ -152,6 +145,7 @@ export const UI_CONFIG = {
     { value: 'ultra', label: 'Ultra' },
     { value: 'xdr', label: 'XDR' },
   ],
+  MENU: MENU_LABELS,
   MAIN_CARD: {
     ID: 'mtb-specimen-type-main-card',
     REPORT_TYPE: 'national' as const,

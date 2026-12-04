@@ -1,5 +1,7 @@
 import * as XLSX from 'xlsx';
 import { ChartData } from './constants';
+import { getLocale } from '@repo/design_system/i18n/store';
+import { tr } from '@repo/design_system/i18n/locale';
 
 /**
  * Validate export data before processing
@@ -13,14 +15,14 @@ export const validateExportData = (data: ChartData[]): boolean => {
  */
 export const prepareChartDataForExcel = (data: ChartData[]): any[][] => {
   if (!validateExportData(data)) {
-    return [['Nenhum dado disponível para exportar']];
+    return [[tr(getLocale(), 'Nenhum dado disponível para exportar', 'No data available to export')]];
   }
 
   // Get all month columns (excluding 'Indicadores' column)
   const monthColumns = Object.keys(data[0]).filter(key => key !== 'Indicadores');
   
   // Create header row
-  const headers = ['Indicadores', ...monthColumns];
+  const headers = [tr(getLocale(), 'Indicadores', 'Indicators'), ...monthColumns];
   
   // Create data rows
   const rows = data.map(item => [
@@ -91,7 +93,7 @@ export const createAndSaveWorkbook = (
   filename: string
 ): void => {
   const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, worksheet, 'Principais Indicadores');
+  XLSX.utils.book_append_sheet(workbook, worksheet, tr(getLocale(), 'Principais Indicadores', 'Key Indicators'));
   XLSX.writeFile(workbook, filename);
 };
 
@@ -105,7 +107,7 @@ export const exportChartToExcel = (
 ): void => {
   try {
     if (!validateExportData(data)) {
-      throw new Error('Dados inválidos para exportação');
+      throw new Error(tr(getLocale(), 'Dados inválidos para exportação', 'Invalid data for export'));
     }
 
     // Prepare data
@@ -126,6 +128,6 @@ export const exportChartToExcel = (
     
   } catch (error) {
     console.error('Erro ao exportar para Excel:', error);
-    throw new Error('Falha ao exportar dados para Excel');
+    throw new Error(tr(getLocale(), 'Falha ao exportar dados para Excel', 'Failed to export data to Excel'));
   }
 };
